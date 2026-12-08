@@ -29,17 +29,17 @@
   animation: bgScroll 28s linear infinite;
 }
 
-/* Crisp Benzene Emblem Backdrop (matches #benzene-svg & donjara tile language) */
+/* Subtle Watermark Benzene Emblem (low-contrast background — Sakurai #165) */
 .title-ring-emblem {
   position: absolute;
   left: 50%;
   top: 47%;
-  width: min(560px, 84vmin);
-  height: min(560px, 84vmin);
+  width: min(620px, 88vmin);
+  height: min(620px, 88vmin);
   transform: translate(-50%, -50%);
   pointer-events: none;
-  opacity: 0.92;
-  animation: titleRingSpin 48s linear infinite;
+  opacity: 0.30;
+  animation: titleRingSpin 90s linear infinite;
 }
 @keyframes titleRingSpin {
   0%   { transform: translate(-50%, -50%) rotate(0deg); }
