@@ -1,0 +1,118 @@
+/* =========================================================================
+   RESET & FULL-VIEWPORT LOCK (Zero Scroll, Monitor / Arcade Game Canvas)
+   ========================================================================= */
+:root {
+  --z-board: 10;
+  --z-hud: 15;
+  --z-reach: 20;
+  --z-vertex-selected: 25;
+  --z-ben-overlay: 52;
+  --z-ben-sunburst: 53;
+  --z-fx: 55;
+  --z-ben-content: 56;
+  --z-flash: 59;
+  --z-modal: 70;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+html, body {
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", "Noto Sans JP", system-ui, sans-serif;
+  background: #0d4a6b;
+  color: #111827;
+}
+
+/* =========================================================================
+   GAME STAGE BACKGROUND (Bright, energetic lab-game tabletop with subtle hex motion)
+   ========================================================================= */
+#game-viewport {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  display: grid;
+  grid-template-rows: 64px 1fr 132px 30px;
+  background:
+    radial-gradient(circle at 50% 46%, #e0f2fe 0%, #bae6fd 38%, #38bdf8 82%, #0284c7 100%);
+}
+
+/* Scrolling subtle hex pattern for game energy (Sakurai #252) */
+#bg-pattern {
+  position: absolute;
+  inset: -80px;
+  opacity: 0.14;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='84' height='96' viewBox='0 0 84 96'%3E%3Cpolygon points='42,4 80,26 80,70 42,92 4,70 4,26' fill='none' stroke='%230c4a6e' stroke-width='3'/%3E%3C/svg%3E");
+  background-size: 84px 96px;
+  animation: bgScroll 28s linear infinite;
+}
+@keyframes bgScroll {
+  0% { transform: translate(0, 0); }
+  100% { transform: translate(84px, 96px); }
+}
+
+/* =========================================================================
+   FLASH & FX LAYERS (Sakurai #016 & #056 & #221: Black+White Flash, Crisp Polygons)
+   ========================================================================= */
+#fx-canvas {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: var(--z-fx);
+}
+#flash-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: var(--z-flash);
+  opacity: 0;
+}
+
+/* =========================================================================
+   SCREEN SHAKE VARIANTS (Sakurai #103: distinct patterns per intensity)
+   ========================================================================= */
+.shake-small { animation: shakeSmall 0.18s linear; }
+.shake-big   { animation: shakeBig 0.48s cubic-bezier(0.2, 0.9, 0.3, 1); }
+.shake-charge { animation: shakeCharge 0.09s linear infinite; }
+.shake-massive { animation: shakeMassive 0.52s cubic-bezier(0.2, 0.8, 0.3, 1); }
+
+@keyframes shakeSmall {
+  0%, 100% { transform: translate(0, 0); }
+  25% { transform: translate(0, -5px); }
+  55% { transform: translate(0, 4px); }
+  80% { transform: translate(0, -2px); }
+}
+@keyframes shakeBig {
+  0%, 100% { transform: translate(0, 0); }
+  12% { transform: translate(-14px, -9px) rotate(-0.8deg); }
+  26% { transform: translate(13px, 8px) rotate(0.7deg); }
+  42% { transform: translate(-10px, 7px) rotate(-0.5deg); }
+  58% { transform: translate(8px, -6px) rotate(0.4deg); }
+  76% { transform: translate(-4px, 3px); }
+}
+@keyframes shakeCharge {
+  0%   { transform: translate(0, 0); }
+  25%  { transform: translate(-2px, 1px); }
+  50%  { transform: translate(2px, -1px); }
+  75%  { transform: translate(-1px, -2px); }
+  100% { transform: translate(1px, 2px); }
+}
+@keyframes shakeMassive {
+  0%   { transform: translate(0, 0) rotate(0deg) scale(1.03); }
+  10%  { transform: translate(-18px, 12px) rotate(-1.6deg) scale(1.02); }
+  22%  { transform: translate(16px, -14px) rotate(1.4deg) scale(1.015); }
+  35%  { transform: translate(-12px, -9px) rotate(-1.0deg); }
+  50%  { transform: translate(10px, 8px) rotate(0.7deg); }
+  68%  { transform: translate(-6px, 4px) rotate(-0.3deg); }
+  85%  { transform: translate(3px, -2px) rotate(0deg); }
+  100% { transform: translate(0, 0) rotate(0deg) scale(1); }
+}
