@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>BENZENE!! — 芳香族ドンジャラ</title>
+  <script src="vendor/3Dmol-min.js" onerror="var s=document.createElement('script');s.src='https://3dmol.csb.pitt.edu/build/3Dmol-min.js';document.head.appendChild(s);"></script>
+  <script src="vendor/pubchem_3d_sdfs.js"></script>
   <style>
     /* =========================================================================
        RESET & FULL-VIEWPORT LOCK (Zero Scroll, Monitor / Arcade Game Canvas)
@@ -759,40 +761,123 @@
       font-size: 11px;
       font-weight: 900;
     }
-    #mol-sim-canvas {
+    .mol-viewport {
+      position: relative;
       flex: 1;
       width: 100%;
-      height: 265px;
-      display: block;
+      min-height: 270px;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 45%, #1e293b 0%, #0f172a 75%, #090d16 100%);
+    }
+    #mol-3dmol-stage {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
       cursor: grab;
     }
-    #mol-sim-canvas:active { cursor: grabbing; }
+    #mol-3dmol-stage:active { cursor: grabbing; }
+    #mol-fx-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 4;
+    }
+    .mol-src-badge {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      padding: 2px 7px;
+      border-radius: 99px;
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: #7dd3fc;
+      font-size: 9.5px;
+      font-weight: 800;
+      pointer-events: none;
+      z-index: 5;
+    }
+    .mol-drag-hint {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      padding: 2px 7px;
+      border-radius: 99px;
+      background: rgba(15, 23, 42, 0.65);
+      color: #94a3b8;
+      font-size: 9.5px;
+      font-weight: 800;
+      pointer-events: none;
+      z-index: 5;
+    }
+    .mol-rxn-banner {
+      position: absolute;
+      left: 10px;
+      right: 10px;
+      bottom: 10px;
+      padding: 7px 11px;
+      border-radius: 10px;
+      border: 2.5px solid #090d16;
+      background: rgba(15, 23, 42, 0.92);
+      color: #f8fafc;
+      font-size: 11.5px;
+      font-weight: 900;
+      line-height: 1.35;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      transform: translateY(10px) scale(0.96);
+      transition: opacity 0.2s, transform 0.2s cubic-bezier(0.18, 1.3, 0.4, 1);
+      pointer-events: none;
+      z-index: 6;
+    }
+    .mol-rxn-banner.show {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+    .mol-rxn-banner.is-react {
+      background: rgba(15, 23, 42, 0.94);
+      border-color: #facc15;
+    }
+    .mol-rxn-banner.is-none {
+      background: rgba(30, 41, 59, 0.92);
+      border-color: #64748b;
+      color: #cbd5e1;
+    }
     .mol-stage-foot {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 6px;
       padding: 7px 10px;
-      background: rgba(17, 24, 39, 0.94);
+      background: rgba(17, 24, 39, 0.96);
       border-top: 2.5px solid #334155;
     }
     .mol-sim-btn {
-      height: 28px;
-      padding: 0 9px;
+      height: 27px;
+      padding: 0 8px;
       border-radius: 7px;
       border: 2px solid #000000;
       background: #334155;
       color: #f8fafc;
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 900;
       cursor: pointer;
       white-space: nowrap;
       transition: background 0.1s, transform 0.08s;
     }
     .mol-sim-btn:hover { background: #475569; }
-    .mol-sim-btn.is-hot { background: #ef4444; color: #ffffff; }
+    .mol-sim-btn:active { transform: translateY(1px); }
+    .mol-sim-btn.is-active { background: #0284c7; color: #ffffff; }
+    .mol-sim-btn.rxn-fe { background: #4c1d95; color: #f5f3ff; }
+    .mol-sim-btn.rxn-fe:hover { background: #6d28d9; }
+    .mol-sim-btn.rxn-na { background: #0369a1; color: #f0f9ff; }
+    .mol-sim-btn.rxn-na:hover { background: #0284c7; }
+    .mol-sim-btn.rxn-br { background: #9a3412; color: #fff7ed; }
+    .mol-sim-btn.rxn-br:hover { background: #c2410c; }
     .mol-meta-txt {
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 900;
       color: #38bdf8;
       font-family: ui-monospace, monospace;
@@ -1066,18 +1151,29 @@
       </div>
 
       <div class="result-grid">
-        <!-- Left: 3D Molecular Physics Simulation -->
+        <!-- Left: 3Dmol.js Molecular Viewer + Qualitative Reagent Lab -->
         <div class="mol-stage-wrap">
           <div class="mol-stage-head">
-            <span>⚛ 3D 分子シミュレーション</span>
-            <span style="color:#94a3b8; font-size:10px;">ドラッグで回転</span>
+            <span>⚛ 3D 分子ビューア</span>
+            <div style="display:flex; gap:4px;">
+              <button id="btn-view-stick" class="mol-sim-btn is-active" style="height:21px; font-size:10px; padding:0 7px;" onclick="setMolViewMode('stick')">球棒</button>
+              <button id="btn-view-cpk" class="mol-sim-btn" style="height:21px; font-size:10px; padding:0 7px;" onclick="setMolViewMode('cpk')">空間充填</button>
+              <button id="btn-view-surf" class="mol-sim-btn" style="height:21px; font-size:10px; padding:0 7px;" onclick="setMolViewMode('surface')">分子表面</button>
+            </div>
           </div>
-          <canvas id="mol-sim-canvas" width="420" height="290"></canvas>
+          <div class="mol-viewport">
+            <div id="mol-3dmol-stage"></div>
+            <canvas id="mol-fx-canvas"></canvas>
+            <span id="mol-src-badge" class="mol-src-badge">PubChem 3D (MMFF94s)</span>
+            <span class="mol-drag-hint">ドラッグ回転 / ホイール拡大</span>
+            <div id="mol-rxn-banner" class="mol-rxn-banner"></div>
+          </div>
           <div class="mol-stage-foot">
-            <span id="mol-meta-txt" class="mol-meta-txt">C₆H₆ · 78.11</span>
+            <span id="mol-meta-txt" class="mol-meta-txt">C₆H₆ · 78.1</span>
             <div style="display:flex; gap:5px;">
-              <button id="btn-mol-heat" class="mol-sim-btn" onclick="toggleMolHeat()">🔥 加熱 (300K)</button>
-              <button class="mol-sim-btn" onclick="replayMolAssembly()">💥 再合成</button>
+              <button class="mol-sim-btn rxn-fe" onclick="runReagentTest('fecl3')" title="塩化鉄(III)水溶液：フェノール性-OHの呈色反応">🧪 FeCl₃</button>
+              <button class="mol-sim-btn rxn-na" onclick="runReagentTest('nahco3')" title="炭酸水素ナトリウム水溶液：強い酸性でCO₂発生">🫧 NaHCO₃</button>
+              <button class="mol-sim-btn rxn-br" onclick="runReagentTest('br2')" title="臭素水：フェノール・アニリン類の白色沈殿">❄️ Br₂水</button>
             </div>
           </div>
         </div>
@@ -1802,7 +1898,7 @@
       newRecEl.style.display = (isNew && finalScore > 0) ? 'inline-block' : 'none';
 
       panel.style.display = 'block';
-      startMolSim(state.ring);
+      startMolSim(state.ring, comp);
       SFX.fanfare(rank);
       setTimeout(() => SFX.stamp(), 200);
 
@@ -2101,19 +2197,11 @@
     });
 
     // =========================================================================
-    // 10. 3D MOLECULAR PHYSICS SIMULATION ENGINE (Pure Canvas 3D Toon CPK)
-    //     - Real 3D geometry for benzene + all 8 functional groups
-    //     - Spring-physics assembly animation (atoms fly in & bond!)
-    //     - Thermal vibration simulation (300K <-> 1200K) + Drag 3D rotation
+    // 10. 3D MOLECULAR VIEWER (3Dmol.js + PubChem MMFF94s 3D SDF)
+    //     & QUALITATIVE REAGENT LAB (FeCl3 / NaHCO3 / Br2 Emphasized FX)
     // =========================================================================
-    const ATOM_STYLE = {
-      C:  { r: 15, color: '#334155', hi: '#94a3b8', mass: 12.011 },
-      H:  { r: 9.5, color: '#f8fafc', hi: '#ffffff', mass: 1.008 },
-      O:  { r: 14, color: '#ef4444', hi: '#fca5a5', mass: 15.999 },
-      N:  { r: 14.5, color: '#3b82f6', hi: '#93c5fd', mass: 14.007 },
-      Cl: { r: 18, color: '#22c55e', hi: '#86efac', mass: 35.45 },
-      Br: { r: 20, color: '#b91c1c', hi: '#f87171', mass: 79.904 },
-      S:  { r: 18.5, color: '#eab308', hi: '#fef08a', mass: 32.06 },
+    const ATOM_MASS = {
+      C: 12.011, H: 1.008, O: 15.999, N: 14.007, Cl: 35.45, Br: 79.904, S: 32.06
     };
 
     const SUB_DIGITS = ['₀','₁','₂','₃','₄','₅','₆','₇','₈','₉'];
@@ -2121,37 +2209,25 @@
       return n <= 1 ? '' : String(n).split('').map(d => SUB_DIGITS[Number(d)]).join('');
     }
 
-    function buildMolecule3D(ring6) {
-      const atoms = []; // { el, tx, ty, tz, x, y, z, vx, vy, vz, phase, isCore }
-      const bonds = []; // { a, b, order }
-
-      const addAtom = (el, tx, ty, tz, isCore = false) => {
+    // Fallback 3D geometry -> V2000 SDF builder for unregistered custom compounds
+    function buildFallbackSdfAndMeta(ring6) {
+      const atoms = [];
+      const bonds = [];
+      const addAtom = (el, x, y, z) => {
         const idx = atoms.length;
-        // Start exploded outward for assembly spring animation!
-        const burst = isCore ? 1.45 : 3.2;
-        atoms.push({
-          el, tx, ty, tz,
-          x: tx * burst + (Math.random() - 0.5) * 1.4,
-          y: ty * burst + (Math.random() - 0.5) * 1.4,
-          z: tz * burst + (Math.random() - 0.5) * 2.2,
-          vx: 0, vy: 0, vz: 0,
-          phase: Math.random() * Math.PI * 2,
-          isCore
-        });
+        atoms.push({ el, x, y, z });
         return idx;
       };
 
-      // 6 Ring Carbons (R = 1.40 Å)
       const R = 1.40;
       for (let i = 0; i < 6; i++) {
         const ang = (i * 60 - 90) * (Math.PI / 180);
-        addAtom('C', Math.cos(ang) * R, Math.sin(ang) * R, 0, true);
+        addAtom('C', Math.cos(ang) * R, Math.sin(ang) * R, 0);
       }
       for (let i = 0; i < 6; i++) {
         bonds.push({ a: i, b: (i + 1) % 6, order: i % 2 === 0 ? 2 : 1 });
       }
 
-      // Attach each substituent along radial outward vector u = (ux, uy, 0), tangent t = (-uy, ux, 0), normal z = (0, 0, 1)
       for (let i = 0; i < 6; i++) {
         const ang = (i * 60 - 90) * (Math.PI / 180);
         const ux = Math.cos(ang), uy = Math.sin(ang);
@@ -2160,12 +2236,10 @@
         const g = ring6[i];
 
         if (g === 'H') {
-          const h = addAtom('H', cx + ux * 1.09, cy + uy * 1.09, 0);
-          bonds.push({ a: i, b: h, order: 1 });
+          bonds.push({ a: i, b: addAtom('H', cx + ux * 1.09, cy + uy * 1.09, 0), order: 1 });
         } else if (g === 'CH3') {
           const c = addAtom('C', cx + ux * 1.51, cy + uy * 1.51, 0);
           bonds.push({ a: i, b: c, order: 1 });
-          // 3 tetrahedral Hydrogens
           for (let k = 0; k < 3; k++) {
             const phi = (k * 120 + 30) * (Math.PI / 180);
             const h = addAtom('H',
@@ -2178,37 +2252,28 @@
         } else if (g === 'OH') {
           const o = addAtom('O', cx + ux * 1.38, cy + uy * 1.38, 0);
           bonds.push({ a: i, b: o, order: 1 });
-          const h = addAtom('H', cx + ux * 1.76 + tx * 0.85, cy + uy * 1.76 + ty * 0.85, 0.28);
-          bonds.push({ a: o, b: h, order: 1 });
+          bonds.push({ a: o, b: addAtom('H', cx + ux * 1.76 + tx * 0.85, cy + uy * 1.76 + ty * 0.85, 0.28), order: 1 });
         } else if (g === 'Cl') {
-          const cl = addAtom('Cl', cx + ux * 1.74, cy + uy * 1.74, 0);
-          bonds.push({ a: i, b: cl, order: 1 });
+          bonds.push({ a: i, b: addAtom('Cl', cx + ux * 1.74, cy + uy * 1.74, 0), order: 1 });
         } else if (g === 'Br') {
-          const br = addAtom('Br', cx + ux * 1.90, cy + uy * 1.90, 0);
-          bonds.push({ a: i, b: br, order: 1 });
+          bonds.push({ a: i, b: addAtom('Br', cx + ux * 1.90, cy + uy * 1.90, 0), order: 1 });
         } else if (g === 'NH2') {
           const n = addAtom('N', cx + ux * 1.40, cy + uy * 1.40, 0);
           bonds.push({ a: i, b: n, order: 1 });
-          const h1 = addAtom('H', cx + ux * 1.85 + tx * 0.78, cy + uy * 1.85 + ty * 0.78, 0.42);
-          const h2 = addAtom('H', cx + ux * 1.85 - tx * 0.78, cy + uy * 1.85 - ty * 0.78, 0.42);
-          bonds.push({ a: n, b: h1, order: 1 });
-          bonds.push({ a: n, b: h2, order: 1 });
+          bonds.push({ a: n, b: addAtom('H', cx + ux * 1.85 + tx * 0.78, cy + uy * 1.85 + ty * 0.78, 0.42), order: 1 });
+          bonds.push({ a: n, b: addAtom('H', cx + ux * 1.85 - tx * 0.78, cy + uy * 1.85 - ty * 0.78, 0.42), order: 1 });
         } else if (g === 'NO2') {
           const n = addAtom('N', cx + ux * 1.47, cy + uy * 1.47, 0);
           bonds.push({ a: i, b: n, order: 1 });
-          const o1 = addAtom('O', cx + ux * 2.08 + tx * 1.05, cy + uy * 2.08 + ty * 1.05, 0.16);
-          const o2 = addAtom('O', cx + ux * 2.08 - tx * 1.05, cy + uy * 2.08 - ty * 1.05, -0.16);
-          bonds.push({ a: n, b: o1, order: 2 });
-          bonds.push({ a: n, b: o2, order: 1 });
+          bonds.push({ a: n, b: addAtom('O', cx + ux * 2.08 + tx * 1.05, cy + uy * 2.08 + ty * 1.05, 0.22), order: 2 });
+          bonds.push({ a: n, b: addAtom('O', cx + ux * 2.08 - tx * 1.05, cy + uy * 2.08 - ty * 1.05, -0.22), order: 1 });
         } else if (g === 'COOH') {
           const c = addAtom('C', cx + ux * 1.50, cy + uy * 1.50, 0);
           bonds.push({ a: i, b: c, order: 1 });
-          const o1 = addAtom('O', cx + ux * 2.12 + tx * 1.04, cy + uy * 2.12 + ty * 1.04, 0.12);
-          const o2 = addAtom('O', cx + ux * 2.16 - tx * 1.04, cy + uy * 2.16 - ty * 1.04, -0.12);
+          const o1 = addAtom('O', cx + ux * 2.12 + tx * 1.04, cy + uy * 2.12 + ty * 1.04, 0.14);
+          const o2 = addAtom('O', cx + ux * 2.16 - tx * 1.04, cy + uy * 2.16 - ty * 1.04, -0.14);
           const h  = addAtom('H', cx + ux * 2.85 - tx * 0.85, cy + uy * 2.85 - ty * 0.85, -0.35);
-          bonds.push({ a: c, b: o1, order: 2 });
-          bonds.push({ a: c, b: o2, order: 1 });
-          bonds.push({ a: o2, b: h, order: 1 });
+          bonds.push({ a: c, b: o1, order: 2 }, { a: c, b: o2, order: 1 }, { a: o2, b: h, order: 1 });
         } else if (g === 'SO3H') {
           const s = addAtom('S', cx + ux * 1.76, cy + uy * 1.76, 0);
           bonds.push({ a: i, b: s, order: 1 });
@@ -2216,119 +2281,346 @@
           const o2 = addAtom('O', cx + ux * 2.35 - tx * 1.08, cy + uy * 2.35 - ty * 1.08, 0.65);
           const o3 = addAtom('O', cx + ux * 2.42, cy + uy * 2.42, -1.12);
           const h  = addAtom('H', cx + ux * 3.15, cy + uy * 3.15, -1.35);
-          bonds.push({ a: s, b: o1, order: 2 });
-          bonds.push({ a: s, b: o2, order: 2 });
-          bonds.push({ a: s, b: o3, order: 1 });
-          bonds.push({ a: o3, b: h, order: 1 });
+          bonds.push({ a: s, b: o1, order: 2 }, { a: s, b: o2, order: 2 }, { a: s, b: o3, order: 1 }, { a: o3, b: h, order: 1 });
         }
       }
 
-      // Compute exact chemical formula (Hill system: C, H, then alphabetical) & molar mass
       const counts = {};
       let mass = 0;
       atoms.forEach(a => {
         counts[a.el] = (counts[a.el] || 0) + 1;
-        mass += ATOM_STYLE[a.el].mass;
+        mass += ATOM_MASS[a.el] || 12;
       });
       const order = ['C', 'H', ...Object.keys(counts).filter(k => k !== 'C' && k !== 'H').sort()];
       const formula = order.filter(k => counts[k]).map(k => `${k}${toSub(counts[k])}`).join('');
 
-      return { atoms, bonds, formula, mass };
+      const pad = (v, w) => String(v).padStart(w, ' ');
+      const f10 = (n) => n.toFixed(4).padStart(10, ' ');
+      const lines = [
+        'CustomRing',
+        '  BenjaraGen',
+        '',
+        `${pad(atoms.length, 3)}${pad(bonds.length, 3)}  0  0  0  0  0  0  0  0999 V2000`,
+      ];
+      atoms.forEach(a => {
+        lines.push(`${f10(a.x)}${f10(a.y)}${f10(a.z)} ${a.el.padEnd(3, ' ')} 0  0  0  0  0  0  0  0  0  0  0  0`);
+      });
+      bonds.forEach(b => {
+        lines.push(`${pad(b.a + 1, 3)}${pad(b.b + 1, 3)}${pad(b.order, 3)}  0  0  0  0`);
+      });
+      lines.push('M  END');
+      return { sdf: lines.join('\n') + '\n', formula, mass };
     }
 
-    const molSim = {
-      running: false,
-      rafId: null,
-      mol: null,
-      rotX: 0.42,
-      rotY: 0.25,
-      velY: 0.014,
-      hotMode: false,
-      dragging: false,
-      lastX: 0,
-      lastY: 0,
-      time: 0,
+    const molLab = {
+      viewer: null,
+      ring6: null,
+      comp: null,
+      viewMode: 'stick',
+      fxRafId: null,
+      fxRunning: false,
+      fxParticles: [],
+      fxRipples: [],
+      fxGlowColor: null,
+      fxGlowAlpha: 0,
+      fxPrecipLevel: 0,
+      bannerTimer: null,
     };
 
-    function startMolSim(ring6) {
-      stopMolSim();
-      molSim.mol = buildMolecule3D(ring6);
-      molSim.rotX = 0.42;
-      molSim.rotY = -0.35;
-      molSim.velY = 0.015;
-      molSim.hotMode = false;
-      molSim.time = 0;
-      molSim.running = true;
-
-      const meta = document.getElementById('mol-meta-txt');
-      meta.textContent = `${molSim.mol.formula} · ${molSim.mol.mass.toFixed(1)} g/mol`;
-      const heatBtn = document.getElementById('btn-mol-heat');
-      heatBtn.classList.remove('is-hot');
-      heatBtn.textContent = '🔥 加熱 (300K)';
-
-      const canvas = document.getElementById('mol-sim-canvas');
-      if (canvas && !canvas.dataset.bound) {
-        canvas.dataset.bound = '1';
-        canvas.addEventListener('pointerdown', (e) => {
-          molSim.dragging = true;
-          molSim.lastX = e.clientX;
-          molSim.lastY = e.clientY;
-          canvas.setPointerCapture(e.pointerId);
-        });
-        canvas.addEventListener('pointermove', (e) => {
-          if (!molSim.dragging) return;
-          const dx = e.clientX - molSim.lastX;
-          const dy = e.clientY - molSim.lastY;
-          molSim.rotY += dx * 0.012;
-          molSim.rotX += dy * 0.012;
-          molSim.lastX = e.clientX;
-          molSim.lastY = e.clientY;
-        });
-        const endDrag = () => { molSim.dragging = false; };
-        canvas.addEventListener('pointerup', endDrag);
-        canvas.addEventListener('pointercancel', endDrag);
+    function applyMolViewStyle() {
+      const v = molLab.viewer;
+      if (!v) return;
+      v.removeAllSurfaces();
+      if (molLab.viewMode === 'cpk') {
+        v.setStyle({}, { sphere: { scale: 0.92, colorscheme: 'Jmol' } });
+      } else if (molLab.viewMode === 'surface') {
+        v.setStyle({}, { stick: { radius: 0.14, colorscheme: 'Jmol' }, sphere: { scale: 0.24, colorscheme: 'Jmol' } });
+        v.addSurface($3Dmol.SurfaceType.VDW, { opacity: 0.62, colorscheme: 'Jmol' });
+      } else {
+        v.setStyle({}, { stick: { radius: 0.16, colorscheme: 'Jmol' }, sphere: { scale: 0.28, colorscheme: 'Jmol' } });
       }
-
-      molSimLoop();
+      v.render();
     }
 
-    function stopMolSim() {
-      molSim.running = false;
-      if (molSim.rafId) {
-        cancelAnimationFrame(molSim.rafId);
-        molSim.rafId = null;
-      }
-    }
-
-    function toggleMolHeat() {
-      molSim.hotMode = !molSim.hotMode;
-      const b = document.getElementById('btn-mol-heat');
-      b.classList.toggle('is-hot', molSim.hotMode);
-      b.textContent = molSim.hotMode ? '🔥 超高温 (1200K!)' : '🔥 加熱 (300K)';
+    function setMolViewMode(mode) {
+      molLab.viewMode = mode;
+      ['stick', 'cpk', 'surface'].forEach(m => {
+        const id = m === 'surface' ? 'btn-view-surf' : `btn-view-${m}`;
+        const btn = document.getElementById(id);
+        if (btn) btn.classList.toggle('is-active', m === mode);
+      });
+      applyMolViewStyle();
       SFX.cursor();
     }
 
-    function replayMolAssembly() {
-      if (!molSim.mol) return;
-      molSim.mol.atoms.forEach(a => {
-        const burst = a.isCore ? 1.55 : 3.4;
-        a.x = a.tx * burst + (Math.random() - 0.5) * 1.4;
-        a.y = a.ty * burst + (Math.random() - 0.5) * 1.4;
-        a.z = a.tz * burst + (Math.random() - 0.5) * 2.2;
-        a.vx = 0; a.vy = 0; a.vz = 0;
+    function startMolSim(ring6, comp) {
+      stopMolSim();
+      molLab.ring6 = [...ring6];
+      molLab.comp = comp || null;
+      molLab.viewMode = 'stick';
+
+      ['stick', 'cpk', 'surface'].forEach(m => {
+        const id = m === 'surface' ? 'btn-view-surf' : `btn-view-${m}`;
+        const btn = document.getElementById(id);
+        if (btn) btn.classList.toggle('is-active', m === 'stick');
       });
-      SFX.place(3);
+
+      const banner = document.getElementById('mol-rxn-banner');
+      if (banner) banner.classList.remove('show', 'is-react', 'is-none');
+
+      const fallback = buildFallbackSdfAndMeta(ring6);
+      const meta = document.getElementById('mol-meta-txt');
+      if (meta) meta.textContent = `${fallback.formula} · ${fallback.mass.toFixed(1)}`;
+
+      // Lookup official NIH PubChem 3D (MMFF94s) SDF if known compound or pure benzene
+      const isPureBenzene = ring6.every(g => g === 'H');
+      const lookupKey = comp ? comp.name : (isPureBenzene ? 'ベンゼン' : null);
+      const pubchemSdf = (lookupKey && window.PUBCHEM_3D_SDFS) ? window.PUBCHEM_3D_SDFS[lookupKey] : null;
+      const sdf = pubchemSdf || fallback.sdf;
+
+      const srcBadge = document.getElementById('mol-src-badge');
+      if (srcBadge) {
+        srcBadge.textContent = pubchemSdf ? 'PubChem 3D (MMFF94s)' : '簡易生成モデル (未登録)';
+      }
+
+      const stage = document.getElementById('mol-3dmol-stage');
+      if (stage && window.$3Dmol) {
+        if (!molLab.viewer) {
+          molLab.viewer = $3Dmol.createViewer(stage, {
+            backgroundColor: '#0f172a',
+            antialias: true,
+          });
+        }
+        const v = molLab.viewer;
+        v.resize();
+        v.removeAllModels();
+        v.removeAllSurfaces();
+        v.addModel(sdf, 'sdf');
+        applyMolViewStyle();
+        v.zoomTo({}, 0);
+        v.zoom(0.88);
+        v.spin('y', 0.45);
+        v.render();
+      }
     }
 
-    function molSimLoop() {
-      if (!molSim.running || !molSim.mol) return;
-      molSim.time += 0.045;
+    function stopMolSim() {
+      if (molLab.viewer) {
+        molLab.viewer.spin(false);
+      }
+      molLab.fxRunning = false;
+      if (molLab.fxRafId) {
+        cancelAnimationFrame(molLab.fxRafId);
+        molLab.fxRafId = null;
+      }
+      molLab.fxParticles.length = 0;
+      molLab.fxRipples.length = 0;
+      molLab.fxGlowAlpha = 0;
+      molLab.fxPrecipLevel = 0;
+      if (molLab.bannerTimer) {
+        clearTimeout(molLab.bannerTimer);
+        molLab.bannerTimer = null;
+      }
+      const cEl = document.getElementById('mol-fx-canvas');
+      if (cEl) {
+        const ctx = cEl.getContext('2d');
+        ctx.clearRect(0, 0, cEl.width, cEl.height);
+      }
+    }
 
-      const canvas = document.getElementById('mol-sim-canvas');
-      if (!canvas) return;
+    // Scientifically accurate qualitative reagent evaluation (including HS chemistry exceptions!)
+    function evaluateReagent(ring6, comp, reagent) {
+      const hasOH = ring6.includes('OH');
+      const hasNH2 = ring6.includes('NH2');
+      const hasCOOH = ring6.includes('COOH');
+      const hasSO3H = ring6.includes('SO3H');
+      const no2Count = ring6.filter(g => g === 'NO2').length;
+      const isPicric = hasOH && no2Count >= 3;
+
+      if (reagent === 'fecl3') {
+        if (hasOH) {
+          return {
+            reacts: true,
+            kind: 'fecl3',
+            title: '🧪 呈色反応！フェノール性 -OH 検出！',
+            detail: '塩化鉄(III)水溶液と錯イオンをつくり、鮮やかな青紫〜赤紫色に呈色します。',
+          };
+        }
+        return {
+          reacts: false,
+          kind: 'none',
+          title: '反応なし（FeCl₃）',
+          detail: 'ベンゼン環に直接結合した -OH（フェノール性ヒドロキシ基）がないため呈色しません。',
+        };
+      }
+
+      if (reagent === 'nahco3') {
+        if (hasCOOH || hasSO3H) {
+          const grp = hasCOOH && hasSO3H ? '-COOH / -SO₃H' : (hasCOOH ? 'カルボキシ基 (-COOH)' : 'スルホ基 (-SO₃H)');
+          return {
+            reacts: true,
+            kind: 'nahco3',
+            title: '🫧 CO₂ 発生！シュワシュワ発泡！',
+            detail: `炭酸より強い酸性をもつ ${grp} のはたらきで、二酸化炭素が発生します。`,
+          };
+        }
+        if (isPicric) {
+          return {
+            reacts: true,
+            kind: 'nahco3',
+            title: '🫧 特例：強酸性により CO₂ 発生！',
+            detail: 'フェノール類ですが、3つの -NO₂ 基の強い電子求引性で強酸となり NaHCO₃ と反応します！',
+          };
+        }
+        if (hasOH) {
+          return {
+            reacts: false,
+            kind: 'none',
+            title: '反応なし（弱酸すぎる！）',
+            detail: 'フェノール性 -OH は炭酸より弱い酸なので、NaHCO₃ とは反応せず CO₂ は発生しません。',
+          };
+        }
+        return {
+          reacts: false,
+          kind: 'none',
+          title: '反応なし（NaHCO₃）',
+          detail: '炭酸より強い酸性の官能基がないため、CO₂ は発生しません。',
+        };
+      }
+
+      if (reagent === 'br2') {
+        // Check if any OH or NH2 has at least one open ortho (±1) or para (+3) H position
+        let hasOpenOrthoPara = false;
+        for (let i = 0; i < 6; i++) {
+          if (ring6[i] === 'OH' || ring6[i] === 'NH2') {
+            const o1 = ring6[(i + 1) % 6];
+            const o2 = ring6[(i + 5) % 6];
+            const pa = ring6[(i + 3) % 6];
+            if (o1 === 'H' || o2 === 'H' || pa === 'H') {
+              hasOpenOrthoPara = true;
+              break;
+            }
+          }
+        }
+        if (hasOpenOrthoPara) {
+          return {
+            reacts: true,
+            kind: 'br2',
+            title: '❄️ 白色沈殿を生成！（臭素化反応）',
+            detail: '-OH や -NH₂ の強いオルト・パラ配向性により、触媒なしでも瞬時に臭素が置換します！',
+          };
+        }
+        if (hasOH || hasNH2) {
+          return {
+            reacts: false,
+            kind: 'none',
+            title: '反応なし（2,4,6位がすべて置換済み！）',
+            detail: 'オルト・パラ位（2,4,6位）に空きの水素が残っていないため、これ以上臭素置換しません。',
+          };
+        }
+        return {
+          reacts: false,
+          kind: 'none',
+          title: '反応なし（Br₂水）',
+          detail: '-OH や -NH₂ のような強い活性化基がないため、鉄触媒なしの臭素水とは反応しません。',
+        };
+      }
+      return { reacts: false, kind: 'none', title: '反応なし', detail: '' };
+    }
+
+    function runReagentTest(reagent) {
+      if (!molLab.ring6) return;
+      const res = evaluateReagent(molLab.ring6, molLab.comp, reagent);
+
+      // Update result banner
+      const banner = document.getElementById('mol-rxn-banner');
+      if (banner) {
+        banner.innerHTML = `<div style="font-size:12px;">${res.title}</div><div style="font-size:10.5px; font-weight:700; opacity:0.9; margin-top:2px;">${res.detail}</div>`;
+        banner.classList.remove('is-react', 'is-none', 'show');
+        void banner.offsetWidth;
+        banner.classList.add(res.reacts ? 'is-react' : 'is-none', 'show');
+        if (molLab.bannerTimer) clearTimeout(molLab.bannerTimer);
+        molLab.bannerTimer = setTimeout(() => banner.classList.remove('show'), 5200);
+      }
+
+      // Play SFX & launch emphasized FX overlay
+      const cEl = document.getElementById('mol-fx-canvas');
+      const cw = (cEl && cEl.clientWidth) || 420;
+      const ch = (cEl && cEl.clientHeight) || 270;
+
+      if (res.kind === 'fecl3') {
+        SFX.fanfare('A');
+        molLab.fxGlowColor = 'rgba(147, 51, 234, 1)';
+        molLab.fxGlowAlpha = 0.65;
+        molLab.fxPrecipLevel = 0;
+        for (let k = 0; k < 3; k++) {
+          molLab.fxRipples.push({ x: cw / 2, y: ch / 2, r: 10 + k * 24, maxR: Math.max(cw, ch) * 0.72, color: '#a855f7', alpha: 0.9 - k * 0.2 });
+        }
+        for (let i = 0; i < 48; i++) {
+          const ang = Math.random() * Math.PI * 2;
+          const spd = 1.0 + Math.random() * 3.8;
+          molLab.fxParticles.push({
+            kind: 'sparkle', x: cw / 2, y: ch / 2,
+            vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd,
+            r: 2.5 + Math.random() * 4.5, life: 1, decay: 0.012 + Math.random() * 0.012,
+            color: i % 2 === 0 ? '#c084fc' : '#818cf8'
+          });
+        }
+      } else if (res.kind === 'nahco3') {
+        SFX.place(4);
+        molLab.fxGlowColor = 'rgba(56, 189, 248, 1)';
+        molLab.fxGlowAlpha = 0.38;
+        molLab.fxPrecipLevel = 0;
+        for (let i = 0; i < 72; i++) {
+          molLab.fxParticles.push({
+            kind: 'bubble',
+            x: 24 + Math.random() * (cw - 48),
+            y: ch + Math.random() * 90,
+            vx: (Math.random() - 0.5) * 0.7,
+            vy: -(2.2 + Math.random() * 3.4),
+            wobble: Math.random() * Math.PI * 2,
+            r: 3.5 + Math.random() * 7.5,
+            life: 1, decay: 0.008 + Math.random() * 0.008,
+            color: '#e0f2fe'
+          });
+        }
+      } else if (res.kind === 'br2') {
+        SFX.place(2);
+        molLab.fxGlowColor = 'rgba(248, 250, 252, 1)';
+        molLab.fxGlowAlpha = 0.35;
+        molLab.fxPrecipLevel = 1.0;
+        for (let i = 0; i < 85; i++) {
+          molLab.fxParticles.push({
+            kind: 'snow',
+            x: 16 + Math.random() * (cw - 32),
+            y: -Math.random() * 110,
+            vx: (Math.random() - 0.5) * 0.9,
+            vy: 1.6 + Math.random() * 2.6,
+            r: 2.5 + Math.random() * 4.2,
+            rot: Math.random() * Math.PI,
+            vrot: (Math.random() - 0.5) * 0.12,
+            life: 1, decay: 0.006 + Math.random() * 0.006,
+            color: '#ffffff'
+          });
+        }
+      } else {
+        SFX.pass();
+        molLab.fxRipples.push({ x: cw / 2, y: ch / 2, r: 12, maxR: 110, color: '#94a3b8', alpha: 0.55 });
+      }
+
+      if (!molLab.fxRunning) {
+        molLab.fxRunning = true;
+        molFxLoop();
+      }
+    }
+
+    function molFxLoop() {
+      if (!molLab.fxRunning) return;
+      const canvas = document.getElementById('mol-fx-canvas');
+      if (!canvas) { molLab.fxRunning = false; return; }
       const dpr = window.devicePixelRatio || 1;
       const cw = canvas.clientWidth || 420;
-      const ch = canvas.clientHeight || 280;
+      const ch = canvas.clientHeight || 270;
       if (canvas.width !== Math.round(cw * dpr) || canvas.height !== Math.round(ch * dpr)) {
         canvas.width = Math.round(cw * dpr);
         canvas.height = Math.round(ch * dpr);
@@ -2338,136 +2630,120 @@
       c.scale(dpr, dpr);
       c.clearRect(0, 0, cw, ch);
 
-      // Subtle sci-fi radar rings on background
-      c.strokeStyle = 'rgba(56, 189, 248, 0.12)';
-      c.lineWidth = 1.5;
-      c.beginPath(); c.arc(cw / 2, ch / 2, Math.min(cw, ch) * 0.38, 0, Math.PI * 2); c.stroke();
-      c.beginPath(); c.arc(cw / 2, ch / 2, Math.min(cw, ch) * 0.22, 0, Math.PI * 2); c.stroke();
-
-      // Auto-rotate gently when not dragging
-      if (!molSim.dragging) {
-        molSim.rotY += molSim.hotMode ? 0.026 : molSim.velY;
+      // Ambient color tint / aura
+      if (molLab.fxGlowAlpha > 0.005 && molLab.fxGlowColor) {
+        const grad = c.createRadialGradient(cw / 2, ch / 2, 10, cw / 2, ch / 2, Math.max(cw, ch) * 0.65);
+        grad.addColorStop(0, molLab.fxGlowColor.replace(', 1)', `, ${molLab.fxGlowAlpha * 0.52})`));
+        grad.addColorStop(1, molLab.fxGlowColor.replace(', 1)', `, ${molLab.fxGlowAlpha * 0.14})`));
+        c.fillStyle = grad;
+        c.fillRect(0, 0, cw, ch);
+        molLab.fxGlowAlpha *= 0.986;
+      } else {
+        molLab.fxGlowAlpha = 0;
       }
 
-      // Spring physics toward target equilibrium + thermal vibration!
-      const kSpring = 0.11;
-      const damping = 0.78;
-      const vibAmp = molSim.hotMode ? 0.14 : 0.022;
-      const vibFreq = molSim.hotMode ? 9.5 : 3.2;
+      // White precipitate bottom snowdrift layer
+      if (molLab.fxPrecipLevel > 0.01) {
+        const h = 34 * molLab.fxPrecipLevel;
+        const pGrad = c.createLinearGradient(0, ch - h, 0, ch);
+        pGrad.addColorStop(0, 'rgba(255, 255, 255, 0)');
+        pGrad.addColorStop(0.55, `rgba(241, 245, 249, ${0.55 * molLab.fxPrecipLevel})`);
+        pGrad.addColorStop(1, `rgba(255, 255, 255, ${0.88 * molLab.fxPrecipLevel})`);
+        c.fillStyle = pGrad;
+        c.fillRect(0, ch - h, cw, h);
+        molLab.fxPrecipLevel *= 0.992;
+      } else {
+        molLab.fxPrecipLevel = 0;
+      }
 
-      const cosX = Math.cos(molSim.rotX), sinX = Math.sin(molSim.rotX);
-      const cosY = Math.cos(molSim.rotY), sinY = Math.sin(molSim.rotY);
-
-      const fov = 360;
-      const camZ = 9.8;
-      const scaleFactor = Math.min(cw, ch) * 0.135;
-
-      const projected = molSim.mol.atoms.map((a, idx) => {
-        // Spring force to equilibrium
-        a.vx = (a.vx + (a.tx - a.x) * kSpring) * damping;
-        a.vy = (a.vy + (a.ty - a.y) * kSpring) * damping;
-        a.vz = (a.vz + (a.tz - a.z) * kSpring) * damping;
-        a.x += a.vx;
-        a.y += a.vy;
-        a.z += a.vz;
-
-        // Thermal vibration offset
-        const t = molSim.time * vibFreq + a.phase;
-        const vx = a.x + Math.sin(t * 1.1) * vibAmp;
-        const vy = a.y + Math.cos(t * 1.3) * vibAmp;
-        const vz = a.z + Math.sin(t * 0.9 + 1.2) * vibAmp;
-
-        // Rotate Y then X
-        const x1 = vx * cosY + vz * sinY;
-        const z1 = -vx * sinY + vz * cosY;
-        const y2 = vy * cosX - z1 * sinX;
-        const z2 = vy * sinX + z1 * cosX;
-
-        const persp = fov / (camZ - z2);
-        return {
-          idx, el: a.el,
-          sx: cw / 2 + x1 * persp * (scaleFactor / 36),
-          sy: ch / 2 + y2 * persp * (scaleFactor / 36),
-          z: z2,
-          persp: persp / 36
-        };
-      });
-
-      // Build render queue (bonds + atoms sorted back-to-front by Z)
-      const queue = [];
-      molSim.mol.bonds.forEach(b => {
-        const pa = projected[b.a];
-        const pb = projected[b.b];
-        queue.push({ kind: 'bond', z: (pa.z + pb.z) / 2 - 0.05, pa, pb, order: b.order });
-      });
-      projected.forEach(p => queue.push({ kind: 'atom', z: p.z, p }));
-      queue.sort((u, v) => u.z - v.z);
-
-      // Draw sorted 3D elements with crisp toon black outlines
-      queue.forEach(item => {
-        if (item.kind === 'bond') {
-          const { pa, pb, order } = item;
-          const dx = pb.sx - pa.sx, dy = pb.sy - pa.sy;
-          const len = Math.hypot(dx, dy) || 1;
-          const nx = -dy / len, ny = dx / len;
-          const drawStick = (ox, oy, w) => {
-            c.lineCap = 'round';
-            c.strokeStyle = '#090d16';
-            c.lineWidth = w + 4;
-            c.beginPath(); c.moveTo(pa.sx + ox, pa.sy + oy); c.lineTo(pb.sx + ox, pb.sy + oy); c.stroke();
-            c.strokeStyle = '#cbd5e1';
-            c.lineWidth = w;
-            c.beginPath(); c.moveTo(pa.sx + ox, pa.sy + oy); c.lineTo(pb.sx + ox, pb.sy + oy); c.stroke();
-          };
-          if (order === 2) {
-            drawStick(nx * 3.8, ny * 3.8, 3.6);
-            drawStick(-nx * 3.8, -ny * 3.8, 3.6);
-          } else {
-            drawStick(0, 0, 5.2);
-          }
-        } else {
-          const { p } = item;
-          const st = ATOM_STYLE[p.el];
-          const rad = Math.max(4, st.r * p.persp * 0.95);
-
-          // Sphere body with toon lighting gradient
-          const grad = c.createRadialGradient(p.sx - rad * 0.32, p.sy - rad * 0.32, rad * 0.12, p.sx, p.sy, rad);
-          grad.addColorStop(0, st.hi);
-          grad.addColorStop(0.65, st.color);
-          grad.addColorStop(1, '#0f172a');
-
-          c.beginPath();
-          c.arc(p.sx, p.sy, rad, 0, Math.PI * 2);
-          c.fillStyle = grad;
-          c.fill();
-          c.strokeStyle = '#090d16';
-          c.lineWidth = 2.6;
-          c.stroke();
-
-          // Element symbol on larger atoms
-          if (rad >= 11 && p.el !== 'H') {
-            c.fillStyle = (p.el === 'S' || p.el === 'Cl') ? '#111827' : '#ffffff';
-            c.font = `900 ${Math.round(rad * 0.85)}px sans-serif`;
-            c.textAlign = 'center';
-            c.textBaseline = 'middle';
-            c.fillText(p.el, p.sx, p.sy + 0.5);
-          }
+      // Expanding ripples
+      for (let i = molLab.fxRipples.length - 1; i >= 0; i--) {
+        const rp = molLab.fxRipples[i];
+        rp.r += 5.5;
+        rp.alpha *= 0.94;
+        if (rp.r >= rp.maxR || rp.alpha < 0.02) {
+          molLab.fxRipples.splice(i, 1);
+          continue;
         }
-      });
+        c.save();
+        c.globalAlpha = rp.alpha;
+        c.strokeStyle = rp.color;
+        c.lineWidth = 3.5;
+        c.beginPath();
+        c.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
+        c.stroke();
+        c.restore();
+      }
 
-      // Hot mode temperature glow border
-      if (molSim.hotMode) {
-        c.strokeStyle = 'rgba(239, 68, 68, 0.55)';
-        c.lineWidth = 6;
-        c.strokeRect(3, 3, cw - 6, ch - 6);
+      // Particles
+      for (let i = molLab.fxParticles.length - 1; i >= 0; i--) {
+        const p = molLab.fxParticles[i];
+        p.life -= p.decay;
+        if (p.life <= 0) {
+          molLab.fxParticles.splice(i, 1);
+          continue;
+        }
+        c.save();
+        c.globalAlpha = Math.min(1, p.life * 1.4);
+        if (p.kind === 'sparkle') {
+          p.x += p.vx; p.y += p.vy;
+          p.vx *= 0.97; p.vy *= 0.97;
+          c.fillStyle = p.color;
+          c.beginPath();
+          c.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          c.fill();
+        } else if (p.kind === 'bubble') {
+          p.wobble += 0.14;
+          p.x += p.vx + Math.sin(p.wobble) * 0.65;
+          p.y += p.vy;
+          if (p.y < -12) { p.life = 0; }
+          c.strokeStyle = '#bae6fd';
+          c.lineWidth = 1.8;
+          c.fillStyle = 'rgba(224, 242, 254, 0.38)';
+          c.beginPath();
+          c.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          c.fill();
+          c.stroke();
+          c.fillStyle = 'rgba(255,255,255,0.85)';
+          c.beginPath();
+          c.arc(p.x - p.r * 0.3, p.y - p.r * 0.3, p.r * 0.25, 0, Math.PI * 2);
+          c.fill();
+        } else if (p.kind === 'snow') {
+          p.x += p.vx + Math.sin(p.y * 0.04) * 0.4;
+          p.y += p.vy;
+          p.rot += p.vrot;
+          if (p.y > ch - 12) { p.vy *= 0.2; p.vx *= 0.5; }
+          c.translate(p.x, p.y);
+          c.rotate(p.rot);
+          c.fillStyle = '#ffffff';
+          c.fillRect(-p.r, -p.r, p.r * 2, p.r * 2);
+        }
+        c.restore();
       }
 
       c.restore();
-      molSim.rafId = requestAnimationFrame(molSimLoop);
+
+      if (molLab.fxParticles.length > 0 || molLab.fxRipples.length > 0 || molLab.fxGlowAlpha > 0 || molLab.fxPrecipLevel > 0) {
+        molLab.fxRafId = requestAnimationFrame(molFxLoop);
+      } else {
+        molLab.fxRunning = false;
+        molLab.fxRafId = null;
+      }
     }
 
     // Boot
     resetGame();
+    (function() {
+      const qs = new URLSearchParams(location.search);
+      const demo = qs.get('demo');
+      if (demo) {
+        const comp = COMPOUNDS.find(c => c.name === demo) || COMPOUNDS[0];
+        state.ring = [...comp.pattern];
+        state.inCutin = true;
+        document.getElementById('ben-overlay').classList.add('show');
+        revealResultPanel(comp);
+      }
+    })();
   </script>
 </body>
 </html>
