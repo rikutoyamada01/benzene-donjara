@@ -255,9 +255,9 @@
             <div id="res-trivia" class="res-trivia"></div>
           </div>
 
-          <div style="display:flex; flex-direction:column; gap:8px;">
-            <button class="btn-retry-big" onclick="resetGame()">もう一回あそぶ！ [Enter / Space]</button>
-            <button class="btn-settings-secondary" style="width:100%; height:34px; font-size:12px;" onclick="showTitleScreen()">🏠 タイトルへもどる</button>
+          <div style="display:flex; gap:8px; align-items:stretch;">
+            <button class="btn-retry-big" style="flex:1;" onclick="resetGame()">もう一回あそぶ！ [Enter / Space]</button>
+            <button class="btn-settings-secondary" style="height:auto; padding:0 12px; font-size:12px; white-space:nowrap;" onclick="showTitleScreen()" title="タイトル画面へもどる">🏠 タイトル</button>
           </div>
         </div>
       </div>
@@ -282,7 +282,7 @@
         <span style="font-size:16px; font-weight:900;">🏆 ハイスコア・ランキング</span>
         <div style="display:flex; gap:6px;">
           <button class="game-mini-btn" onclick="handleClearRanking()">リセット</button>
-          <button class="game-mini-btn" onclick="closeModals()">とじる</button>
+          <button class="game-mini-btn" onclick="closeModals()">とじる (Esc)</button>
         </div>
       </div>
       <div id="ranking-body" style="padding:16px; display:flex; flex-direction:column; gap:8px;"></div>
@@ -294,7 +294,6 @@
     <div class="modal-sheet settings-sheet">
       <div class="modal-head">
         <span id="settings-modal-title" style="font-size:16px; font-weight:900;">⚙️ ゲーム設定</span>
-        <button class="game-mini-btn" onclick="cancelSettingsChanges()">とじる (Esc)</button>
       </div>
 
       <div class="settings-body">
@@ -302,7 +301,7 @@
         <div class="settings-group">
           <div class="settings-group-title">
             <span>🎮 ゲームルール</span>
-            <span style="font-size:11px; color:#64748b;">次ゲームから反映</span>
+            <span id="settings-rule-badge" style="font-size:11px; color:#64748b;">すぐ反映</span>
           </div>
 
           <div class="settings-row">

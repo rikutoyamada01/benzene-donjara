@@ -15,8 +15,11 @@ window.addEventListener('keydown', (e) => {
     }
   }
   if (e.key === 'r' || e.key === 'R') {
-    if (anyModal) closeModals();
-    else openModal('recipe-modal');
+    if (anyModal) {
+      if (anyModal.id === 'recipe-modal') closeModals();
+    } else {
+      openModal('recipe-modal');
+    }
     return;
   }
   if (anyModal) return;

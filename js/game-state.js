@@ -56,19 +56,6 @@ function dealDraw() {
   state.selectedDraftIdx = 0;
 }
 
-function cycleDrawMode() {
-  state.drawMode = state.drawMode === 'single' ? 'draft' : 'single';
-  SFX.cursor();
-  resetGame();
-}
-
-function cycleMaxTurns() {
-  const seq = [6, 8, 10];
-  state.maxTurns = seq[(seq.indexOf(state.maxTurns) + 1) % seq.length];
-  SFX.cursor();
-  resetGame();
-}
-
 function resetGame() {
   clearActionTimers();
   clearCutinTimers();

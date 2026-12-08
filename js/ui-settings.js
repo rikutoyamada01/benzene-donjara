@@ -28,6 +28,10 @@ function renderSettingsModal() {
   if (titleEl) {
     titleEl.textContent = isPlaying ? '☰ メニュー・設定' : '⚙️ ゲーム設定';
   }
+  const ruleBadge = document.getElementById('settings-rule-badge');
+  if (ruleBadge) {
+    ruleBadge.textContent = isPlaying ? '変更時はやり直し' : 'すぐ反映';
+  }
 
   const singleBtn = document.getElementById('seg-mode-single');
   const draftBtn = document.getElementById('seg-mode-draft');
@@ -71,7 +75,7 @@ function renderSettingsModal() {
     `;
   } else if (pending) {
     footer.innerHTML = `
-      <button class="btn-settings-secondary" onclick="cancelSettingsChanges()">キャンセル</button>
+      <button class="btn-settings-secondary" onclick="cancelSettingsChanges()">キャンセル (Esc)</button>
       <button class="btn-settings-primary" onclick="applySettingsAndRestart()">✓ 適用してやり直す</button>
     `;
   } else {
@@ -81,7 +85,7 @@ function renderSettingsModal() {
         <button class="btn-settings-secondary" onclick="openRankingFromMenu()">🏆 ランキング</button>
         <button class="btn-settings-secondary" onclick="goToTitleFromMenu()">🏠 タイトルへ</button>
       </div>
-      <button class="btn-settings-primary" onclick="closeModals()">▶ ゲームにもどる</button>
+      <button class="btn-settings-primary" onclick="closeModals()">▶ ゲームにもどる (Esc)</button>
     `;
   }
 }
