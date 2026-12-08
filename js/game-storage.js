@@ -3,7 +3,12 @@
 // =========================================================================
 const RANK_KEY = 'benzene_arcade_rank_v2';
 function loadRanking() {
-  try { return JSON.parse(localStorage.getItem(RANK_KEY) || '[]'); } catch { return []; }
+  try {
+    const parsed = JSON.parse(localStorage.getItem(RANK_KEY) || '[]');
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
 }
 function saveScore(name, score, rank) {
   if (score <= 0) return false;

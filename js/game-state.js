@@ -11,10 +11,27 @@ const state = {
   selectedDraftIdx: 0,
   gameOver: false,
   inCutin: false,
+  isBusy: false,
   lastMatchedKey: null,
   placedCount: 0,
   cutinTimer: null,
 };
+
+const actionTimers = new Set();
+
+function scheduleActionTimer(fn, ms) {
+  const id = setTimeout(() => {
+    actionTimers.delete(id);
+    fn();
+  }, ms);
+  actionTimers.add(id);
+  return id;
+}
+
+function clearActionTimers() {
+  actionTimers.forEach(id => clearTimeout(id));
+  actionTimers.clear();
+}
 
 function drawWeighted(exclude = []) {
   const pool = DRAWABLE_KEYS.filter(k => !exclude.includes(k));
@@ -52,12 +69,15 @@ function cycleMaxTurns() {
 }
 
 function resetGame() {
+  clearActionTimers();
   clearCutinTimers();
+  cancelAllFx(true);
   state.ring = ['H', 'H', 'H', 'H', 'H', 'H'];
   state.selectedVertex = 0;
   state.turnsLeft = state.maxTurns;
   state.gameOver = false;
   state.inCutin = false;
+  state.isBusy = false;
   state.lastMatchedKey = null;
   state.placedCount = 0;
   dealDraw();
@@ -67,7 +87,7 @@ function resetGame() {
 }
 
 function consumeTurn() {
-  state.turnsLeft -= 1;
+  state.turnsLeft = Math.max(0, state.turnsLeft - 1);
   const comp = lookupCompound(state.ring);
   if (comp && comp.canonical !== state.lastMatchedKey) {
     state.lastMatchedKey = comp.canonical;
@@ -77,8 +97,12 @@ function consumeTurn() {
   }
 
   if (state.turnsLeft <= 0) {
+    state.isBusy = true;
     renderAll();
-    setTimeout(() => triggerBen(true), 240);
+    scheduleActionTimer(() => {
+      state.isBusy = false;
+      triggerBen(true);
+    }, 240);
   } else {
     dealDraw();
     renderAll();
@@ -86,10 +110,11 @@ function consumeTurn() {
 }
 
 function actionPlace() {
-  if (state.gameOver) return;
+  if (state.gameOver || state.isBusy) return;
   const gKey = state.drawnOptions[state.selectedDraftIdx];
   if (!gKey) return;
 
+  state.isBusy = true;
   const idx = state.selectedVertex;
   state.ring[idx] = gKey;
   state.placedCount += 1;
@@ -105,24 +130,27 @@ function actionPlace() {
     spawnHitMark(rect.left + rect.width / 2, rect.top + rect.height / 2, GROUPS[gKey].bg, false);
   }
 
-  setTimeout(() => consumeTurn(), 55);
+  scheduleActionTimer(() => {
+    state.isBusy = false;
+    consumeTurn();
+  }, 55);
 }
 
 function actionPass() {
-  if (state.gameOver) return;
+  if (state.gameOver || state.isBusy) return;
   SFX.pass();
   consumeTurn();
 }
 
 function actionRemoveToH() {
-  if (state.gameOver || state.ring[state.selectedVertex] === 'H') return;
+  if (state.gameOver || state.isBusy || state.ring[state.selectedVertex] === 'H') return;
   state.ring[state.selectedVertex] = 'H';
   SFX.remove();
   consumeTurn();
 }
 
 function selectVertex(i) {
-  if (state.gameOver) return;
+  if (state.gameOver || state.isBusy) return;
   state.selectedVertex = (i + 6) % 6;
   SFX.cursor();
   renderRing();
@@ -130,7 +158,7 @@ function selectVertex(i) {
 }
 
 function selectDraft(i) {
-  if (state.gameOver || state.drawMode !== 'draft') return;
+  if (state.gameOver || state.isBusy || state.drawMode !== 'draft') return;
   state.selectedDraftIdx = (i + state.drawnOptions.length) % state.drawnOptions.length;
   SFX.cursor();
   renderDrawnTiles();

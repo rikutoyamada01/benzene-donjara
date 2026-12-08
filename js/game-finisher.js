@@ -3,11 +3,15 @@
 // =========================================================================
 let currentBenComp = null;
 let cutinSubTimers = [];
+let currentCutinOnDone = null;
+let scoreAnimRafId = null;
 
 function clearCutinTimers() {
   if (state.cutinTimer) { clearTimeout(state.cutinTimer); state.cutinTimer = null; }
   cutinSubTimers.forEach(t => clearTimeout(t));
   cutinSubTimers.length = 0;
+  if (scoreAnimRafId) { cancelAnimationFrame(scoreAnimRafId); scoreAnimRafId = null; }
+  currentCutinOnDone = null;
   cancelAllFx();
   triggerShake('stop');
   const chargeBox = document.getElementById('yakuman-charge-box');
@@ -16,8 +20,16 @@ function clearCutinTimers() {
   if (overlay) overlay.classList.remove('is-blackout', 'is-subtle');
 }
 
+function skipBenCutin() {
+  if (!state.inCutin || !currentCutinOnDone) return;
+  const done = currentCutinOnDone;
+  currentCutinOnDone = null;
+  done();
+}
+
 function playBenCutin(comp, onDone) {
   clearCutinTimers();
+  currentCutinOnDone = onDone;
   const overlay = document.getElementById('ben-overlay');
   const sunburst = document.getElementById('sunburst');
   const chargeBox = document.getElementById('yakuman-charge-box');
@@ -169,7 +181,7 @@ function triggerBen(isAutoEnd = false) {
 
   // Flip-down animation on all 6 vertex tiles (like revealing Mahjong/Donjara tiles!)
   document.querySelectorAll('.vertex-slot').forEach((el, idx) => {
-    setTimeout(() => el.classList.add('ben-flip'), idx * 28);
+    cutinSubTimers.push(setTimeout(() => el.classList.add('ben-flip'), idx * 28));
   });
 
   playBenCutin(comp, () => revealResultPanel(comp));
@@ -242,13 +254,13 @@ function revealResultPanel(comp) {
   panel.style.display = 'block';
   startMolSim(state.ring, comp);
   SFX.fanfare(rank);
-  setTimeout(() => SFX.stamp(), 200);
+  cutinSubTimers.push(setTimeout(() => SFX.stamp(), 200));
 
   if (rank === 'SS' || rank === 'S') {
-    setTimeout(() => {
+    cutinSubTimers.push(setTimeout(() => {
       spawnConfettiBurst(window.innerWidth * 0.22, window.innerHeight * 0.3, 45);
       spawnConfettiBurst(window.innerWidth * 0.78, window.innerHeight * 0.3, 45);
-    }, 220);
+    }, 220));
   }
 
   // Fast arcade score count-up
@@ -261,11 +273,12 @@ function revealResultPanel(comp) {
     scoreEl.textContent = val.toLocaleString();
     if (t < 1) {
       if (now - lastTick > 48 && finalScore > 0) { SFX.tick(); lastTick = now; }
-      requestAnimationFrame(animScore);
+      scoreAnimRafId = requestAnimationFrame(animScore);
     } else {
+      scoreAnimRafId = null;
       scoreEl.textContent = finalScore.toLocaleString();
       if (finalScore > 0) SFX.done();
     }
   }
-  requestAnimationFrame(animScore);
+  scoreAnimRafId = requestAnimationFrame(animScore);
 }

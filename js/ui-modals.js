@@ -16,6 +16,8 @@ function handleClearRanking() {
 }
 
 function renderRecipeModal() {
+  const countEl = document.getElementById('recipe-count');
+  if (countEl) countEl.textContent = `全${COMPOUNDS.length}種`;
   const grid = document.getElementById('recipe-grid');
   grid.innerHTML = '';
   COMPOUNDS.forEach(c => {

@@ -195,6 +195,8 @@ function startMolSim(ring6, comp) {
     v.zoom(0.88);
     v.spin('y', 0.45);
     v.render();
+  } else if (stage) {
+    stage.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100%;color:#94a3b8;font-size:12px;font-weight:800;padding:12px;text-align:center;">3Dビューアを読み込めませんでした</div>';
   }
 }
 

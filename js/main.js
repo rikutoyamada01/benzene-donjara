@@ -14,7 +14,7 @@ window.addEventListener('keydown', (e) => {
   if (state.gameOver) {
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault();
-      if (state.inCutin) revealResultPanel(currentBenComp); // Instant skip!
+      if (state.inCutin) skipBenCutin(); // Instant skip (preserves replay vs initial callback)!
       else resetGame(); // Instant retry!
     }
     return;
@@ -40,7 +40,7 @@ function bootApp() {
   if (demo) {
     const comp = COMPOUNDS.find(c => c.name === demo) || COMPOUNDS[0];
     state.ring = [...comp.pattern];
-    renderRing();
+    renderAll();
     triggerBen(false);
   }
 }
