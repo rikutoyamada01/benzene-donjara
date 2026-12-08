@@ -23,13 +23,46 @@
   <!-- ================= TITLE SCREEN (Issue #4) ================= -->
   <section id="title-screen" aria-label="タイトル画面">
     <div id="title-bg-pattern"></div>
-    <div id="title-mol-stage" aria-hidden="true"></div>
+
+    <!-- Crisp Benzene Ring + Donjara Substituent Tiles Emblem (matches gameplay board) -->
+    <svg class="title-ring-emblem" viewBox="0 0 420 420" aria-hidden="true">
+      <g stroke="#111827" stroke-width="8" stroke-linecap="round">
+        <line x1="210" y1="108" x2="210" y2="54" />
+        <line x1="298" y1="159" x2="345" y2="132" />
+        <line x1="298" y1="261" x2="345" y2="288" />
+        <line x1="210" y1="312" x2="210" y2="366" />
+        <line x1="122" y1="261" x2="75" y2="288" />
+        <line x1="122" y1="159" x2="75" y2="132" />
+      </g>
+      <polygon points="210,108 298,159 298,261 210,312 122,261 122,159"
+        fill="rgba(17,24,39,0.16)" transform="translate(0, 9)" />
+      <polygon points="210,108 298,159 298,261 210,312 122,261 122,159"
+        fill="rgba(255,255,255,0.78)" stroke="#111827" stroke-width="9" stroke-linejoin="round" />
+      <circle cx="210" cy="210" r="62"
+        fill="none" stroke="#0284c7" stroke-width="7" stroke-dasharray="18 10" opacity="0.7" />
+      <!-- 6 Colorful Substituent Tiles around the ring -->
+      <g stroke="#111827" stroke-width="4">
+        <rect x="180" y="20" width="60" height="44" rx="10" fill="#fde047" />
+        <rect x="322" y="106" width="60" height="44" rx="10" fill="#bae6fd" />
+        <rect x="322" y="270" width="60" height="44" rx="10" fill="#bbf7d0" />
+        <rect x="180" y="356" width="60" height="44" rx="10" fill="#fed7aa" />
+        <rect x="38"  y="270" width="60" height="44" rx="10" fill="#fecdd3" />
+        <rect x="38"  y="106" width="60" height="44" rx="10" fill="#bfdbfe" />
+      </g>
+      <g font-size="16" font-weight="900" text-anchor="middle" dominant-baseline="central">
+        <text x="210" y="42"  fill="#713f12">NO₂</text>
+        <text x="352" y="128" fill="#0c4a6e">OH</text>
+        <text x="352" y="292" fill="#14532d">CH₃</text>
+        <text x="210" y="378" fill="#7c2d12">COOH</text>
+        <text x="68"  y="292" fill="#881337">Br</text>
+        <text x="68"  y="128" fill="#1e3a8a">NH₂</text>
+      </g>
+    </svg>
 
     <div class="title-main">
       <div class="title-logo-wrap">
-        <span class="title-badge">AROMATIC CHEMISTRY GAME</span>
+        <div class="title-sub-plate"><span>BENZENE DONJARA</span></div>
         <h1 class="title-logo">ベンジャラ</h1>
-        <div class="title-sub">BENZENE DONJARA</div>
       </div>
 
       <div class="title-howto" aria-label="あそびかた">
@@ -46,7 +79,12 @@
           onmouseenter="setTitleHelp('ゲームをはじめる！いまのルールですぐにあそべます')"
           onfocus="setTitleHelp('ゲームをはじめる！いまのルールですぐにあそべます')"
           onmouseleave="setTitleHelp()">
-          <span class="btn-title-start-main">▶ あそぶ！</span>
+          <span class="btn-title-start-main">
+            <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true">
+              <polygon points="13,2 3,14 11,14 9,22 21,10 13,10" fill="#ef4444" stroke="#111827" stroke-width="2.2" stroke-linejoin="round"/>
+            </svg>
+            あそぶ！
+          </span>
           <span id="title-rule-summary" class="btn-title-start-sub">[Enter / Space]  1枚引き・6ターン</span>
         </button>
 
