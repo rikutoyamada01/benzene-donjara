@@ -1,0 +1,384 @@
+/* =========================================================================
+   TOP HUD BAR (Skewed Arcade Plates, Crisp Black Outlines, Hard Shadows)
+   ========================================================================= */
+.hud-top {
+  position: relative;
+  z-index: var(--z-hud);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 16px 0;
+  gap: 10px;
+  flex-wrap: nowrap;
+}
+
+/* Turn Counter Plate */
+.turn-plate {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #111827;
+  color: #ffffff;
+  border: 3.5px solid #111827;
+  box-shadow: 4px 4px 0 #0c4a6e;
+  padding: 4px 12px;
+  transform: skewX(-10deg);
+  border-radius: 6px;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+.turn-plate > * { transform: skewX(10deg); }
+.turn-label {
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  color: #38bdf8;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+.turn-num {
+  font-size: 28px;
+  font-weight: 900;
+  color: #facc15;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 2px 2px 0 #713f12;
+  min-width: 22px;
+  text-align: center;
+}
+.turn-pips {
+  display: flex;
+  gap: 3px;
+}
+.turn-pip {
+  width: 8px;
+  height: 20px;
+  background: #334155;
+  border: 2px solid #000000;
+  border-radius: 3px;
+  transition: transform 0.15s, background 0.15s;
+}
+.turn-pip.active {
+  background: #facc15;
+  box-shadow: inset 0 -4px 0 #ca8a04;
+}
+.turn-pip.danger {
+  background: #ef4444;
+  box-shadow: inset 0 -4px 0 #991b1b;
+}
+
+/* Center Live Compound Banner (Pops dynamically when Yaku forms!) */
+.yaku-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 18px;
+  border: 3.5px solid #111827;
+  border-radius: 10px;
+  background: #ffffff;
+  box-shadow: 4px 4px 0 #111827;
+  transform: skewX(-8deg);
+  transition: background 0.18s, transform 0.18s;
+  justify-content: center;
+  white-space: nowrap;
+  flex-shrink: 1;
+  min-width: 0;
+}
+.yaku-banner > * { transform: skewX(8deg); white-space: nowrap; }
+.yaku-banner.yaku-active {
+  background: #fef08a;
+  box-shadow: 5px 5px 0 #111827;
+  animation: bannerPop 0.32s cubic-bezier(0.18, 1.35, 0.4, 1);
+}
+@keyframes bannerPop {
+  0% { transform: skewX(-8deg) scale(0.82); }
+  60% { transform: skewX(-8deg) scale(1.08); }
+  100% { transform: skewX(-8deg) scale(1); }
+}
+.yaku-rank-tag {
+  font-size: 11px;
+  font-weight: 900;
+  padding: 2px 7px;
+  border-radius: 4px;
+  border: 2.5px solid #111827;
+  background: #f97316;
+  color: #ffffff;
+  display: none;
+  flex-shrink: 0;
+}
+.yaku-banner.yaku-active .yaku-rank-tag { display: inline-block; }
+.yaku-name-txt {
+  font-size: clamp(14px, 1.6vw, 19px);
+  font-weight: 900;
+  color: #111827;
+  letter-spacing: 0.01em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.yaku-pt-txt {
+  font-size: clamp(14px, 1.5vw, 18px);
+  font-weight: 900;
+  color: #dc2626;
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+
+/* Top-right compact utility buttons */
+.hud-tools {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+.game-mini-btn {
+  height: 36px;
+  padding: 0 9px;
+  background: #ffffff;
+  color: #111827;
+  border: 3px solid #111827;
+  border-radius: 8px;
+  box-shadow: 0 3px 0 #111827;
+  font-size: 12px;
+  font-weight: 900;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: transform 0.08s, box-shadow 0.08s, background 0.1s;
+}
+.game-mini-btn:hover { background: #fef9c3; }
+.game-mini-btn:active { transform: translateY(3px); box-shadow: 0 0 0 #111827; }
+.game-mini-btn.is-on { background: #38bdf8; color: #111827; }
+
+/* =========================================================================
+   BOTTOM CONSOLE DOCK (Donjara Hand + Big A-Button Action + BEN!! Lever)
+   ========================================================================= */
+.hud-bottom {
+  position: relative;
+  z-index: var(--z-hud);
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: 0 18px 8px;
+  gap: 14px;
+}
+
+/* Drawn Tile Tray (Physical Mahjong/Donjara Stand) */
+.hand-dock {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  background: #1e293b;
+  border: 4px solid #111827;
+  border-radius: 16px;
+  box-shadow: 0 6px 0 #0f172a;
+  padding: 20px 14px 10px;
+  position: relative;
+  flex-shrink: 0;
+}
+.hand-dock-tag {
+  position: absolute;
+  top: -15px;
+  left: 12px;
+  z-index: var(--z-board);
+  background: #38bdf8;
+  color: #111827;
+  border: 2.5px solid #111827;
+  border-radius: 6px;
+  padding: 1px 10px;
+  font-size: 11px;
+  font-weight: 900;
+  white-space: nowrap;
+  box-shadow: 2px 2px 0 #111827;
+}
+
+/* Physical Donjara Tile */
+.donjara-tile {
+  width: 78px;
+  height: 86px;
+  border-radius: 12px;
+  border: 3.5px solid #111827;
+  box-shadow: 0 6px 0 #111827;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  position: relative;
+  transition: transform 0.12s cubic-bezier(0.2, 1.4, 0.4, 1), box-shadow 0.12s;
+}
+.donjara-tile:hover { transform: translateY(-3px); }
+.donjara-tile.chosen {
+  transform: translateY(-4px) scale(1.03);
+  box-shadow: 0 0 0 4px #facc15, 0 8px 0 #111827;
+}
+.tile-pt-pill {
+  position: absolute;
+  top: 4px;
+  right: 5px;
+  font-size: 10px;
+  font-weight: 900;
+  background: rgba(17, 24, 39, 0.85);
+  color: #facc15;
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+.tile-formula { font-size: 22px; font-weight: 900; line-height: 1; margin-top: 6px; }
+.tile-jp { font-size: 10px; font-weight: 800; margin-top: 4px; }
+
+/* Center Action Cluster (Big Primary "PLACE" Button = GameCube A-Button philosophy, Sakurai #145) */
+.action-cluster {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  justify-content: center;
+  max-width: 440px;
+  min-width: 0;
+}
+
+.btn-primary-place {
+  flex: 1.5;
+  height: 78px;
+  background: #22c55e;
+  color: #ffffff;
+  border: 4px solid #111827;
+  border-radius: 18px;
+  box-shadow: 0 7px 0 #111827;
+  font-size: 20px;
+  font-weight: 900;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-shadow: 0 2px 0 #14532d;
+  white-space: nowrap;
+  transition: transform 0.08s, box-shadow 0.08s, background 0.1s;
+}
+.btn-primary-place:hover { background: #16a34a; }
+.btn-primary-place:active { transform: translateY(6px); box-shadow: 0 1px 0 #111827; }
+
+.sub-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+}
+.btn-sub-action {
+  height: 35px;
+  padding: 0 10px;
+  border: 3px solid #111827;
+  border-radius: 10px;
+  box-shadow: 0 4px 0 #111827;
+  font-size: 13px;
+  font-weight: 900;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  white-space: nowrap;
+  transition: transform 0.08s, box-shadow 0.08s;
+}
+.btn-sub-action:active { transform: translateY(3px); box-shadow: 0 1px 0 #111827; }
+.btn-sub-action:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+.btn-pass { background: #e2e8f0; color: #111827; }
+.btn-pass:hover { background: #cbd5e1; }
+.btn-remove { background: #fda4af; color: #881337; }
+.btn-remove:hover:not(:disabled) { background: #fb7185; color: #ffffff; }
+
+/* HUGE "BEN!!" FINISHER BUTTON (Right Bottom) */
+.btn-ben-finisher {
+  width: 240px;
+  height: 86px;
+  border-radius: 20px;
+  border: 4px solid #111827;
+  font-weight: 900;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.1s, box-shadow 0.1s, background 0.15s;
+  position: relative;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.btn-ben-finisher:disabled {
+  background: #94a3b8;
+  color: #334155;
+  box-shadow: 0 5px 0 #1e293b;
+  cursor: not-allowed;
+  opacity: 0.72;
+}
+.btn-ben-finisher:not(:disabled) {
+  background: linear-gradient(180deg, #fde047 0%, #f59e0b 100%);
+  color: #111827;
+  box-shadow: 0 8px 0 #111827, 0 0 0 4px #ffffff;
+  animation: benButtonPulse 0.72s ease-in-out infinite;
+}
+.btn-ben-finisher:not(:disabled):active {
+  transform: translateY(7px) !important;
+  box-shadow: 0 1px 0 #111827 !important;
+}
+@keyframes benButtonPulse {
+  0%, 100% { transform: scale(1) translateY(0); }
+  50% { transform: scale(1.045) translateY(-3px); }
+}
+.ben-btn-big {
+  font-size: 28px;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.ben-btn-sub {
+  font-size: 11px;
+  margin-top: 4px;
+  font-weight: 900;
+  white-space: nowrap;
+  max-width: 92%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* =========================================================================
+   BOTTOM HELP BAR (Sakurai #227: Always show plain-Japanese control help)
+   ========================================================================= */
+.help-footer {
+  z-index: var(--z-hud);
+  background: #111827;
+  color: #e2e8f0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 0 14px;
+  border-top: 3px solid #000000;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.key-cap {
+  display: inline-block;
+  background: #f8fafc;
+  color: #111827;
+  border: 2px solid #000000;
+  border-radius: 4px;
+  padding: 0 5px;
+  font-size: 11px;
+  font-weight: 900;
+  margin-right: 4px;
+  font-family: ui-monospace, monospace;
+}
+
+@media (max-width: 960px) {
+  .btn-ben-finisher { width: 175px; }
+  .ben-btn-big { font-size: 22px; }
+}
