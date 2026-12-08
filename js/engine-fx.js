@@ -323,9 +323,28 @@ function fxLoop() {
   }
 }
 
+let reducedMotion = false;
+
+function isReducedMotion() {
+  return reducedMotion;
+}
+
+function setReducedMotion(enabled) {
+  reducedMotion = Boolean(enabled);
+  if (reducedMotion) triggerShake('stop');
+  return reducedMotion;
+}
+
 // Black & White 2-frame impact flash (Sakurai #221: works on bright backgrounds!)
 function impactFlash(mode = false) {
   const fl = document.getElementById('flash-layer');
+  if (!fl) return;
+  if (reducedMotion) {
+    fl.style.background = '#ffffff';
+    fl.style.opacity = mode ? '0.18' : '0.10';
+    scheduleFxTimer(() => { fl.style.opacity = '0'; }, 55);
+    return;
+  }
   if (mode === 'yakuman') {
     // Sakurai #221: Black -> Pure White -> Blazing Yellow alternating contrast flash!
     fl.style.background = '#000000';
@@ -356,8 +375,9 @@ function impactFlash(mode = false) {
 
 function triggerShake(mode = false) {
   const vp = document.getElementById('game-viewport');
+  if (!vp) return;
   vp.classList.remove('shake-small', 'shake-big', 'shake-charge', 'shake-massive');
-  if (mode === 'stop') return;
+  if (mode === 'stop' || reducedMotion) return;
   void vp.offsetWidth;
   if (mode === 'charge') vp.classList.add('shake-charge');
   else if (mode === 'massive') vp.classList.add('shake-massive');

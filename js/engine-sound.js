@@ -128,8 +128,16 @@ const SFX = {
   done() { tone(1046.5, 'triangle', 0.34, 0.18, 0); tone(1567.98, 'sine', 0.36, 0.14, 0.04); }
 };
 
-function toggleSound() {
-  soundOn = !soundOn;
-  if (soundOn) SFX.cursor();
+function isSoundEnabled() {
   return soundOn;
+}
+
+function setSoundEnabled(enabled, playTest = false) {
+  soundOn = Boolean(enabled);
+  if (soundOn && playTest) SFX.cursor();
+  return soundOn;
+}
+
+function toggleSound() {
+  return setSoundEnabled(!soundOn, true);
 }

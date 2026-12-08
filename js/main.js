@@ -3,13 +3,33 @@
 // =========================================================================
 window.addEventListener('keydown', (e) => {
   const anyModal = document.querySelector('.game-modal.open');
-  if (e.key === 'Escape' && anyModal) { closeModals(); return; }
+  if (e.key === 'Escape') {
+    if (anyModal) {
+      if (anyModal.id === 'settings-modal') cancelSettingsChanges();
+      else closeModals();
+      return;
+    }
+    if (state.screen === 'playing' && !state.inCutin) {
+      openSettingsModal();
+      return;
+    }
+  }
   if (e.key === 'r' || e.key === 'R') {
     if (anyModal) closeModals();
     else openModal('recipe-modal');
     return;
   }
   if (anyModal) return;
+
+  if (state.screen === 'title') {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      startGameFromTitle();
+    } else if (e.key === 's' || e.key === 'S') {
+      openSettingsModal();
+    }
+    return;
+  }
 
   if (state.gameOver) {
     if (e.key === 'Enter' || e.key === ' ') {
@@ -34,14 +54,26 @@ window.addEventListener('keydown', (e) => {
 // Boot
 function bootApp() {
   initFx();
-  resetGame();
+
+  const saved = loadSettings();
+  state.drawMode = saved.drawMode;
+  state.maxTurns = saved.maxTurns;
+  setSoundEnabled(saved.soundOn, false);
+  setReducedMotion(saved.reducedMotion);
+
   const qs = new URLSearchParams(location.search);
   const demo = qs.get('demo');
   if (demo) {
+    const titleEl = document.getElementById('title-screen');
+    if (titleEl) titleEl.classList.add('is-hidden');
+    state.screen = 'playing';
+    resetGame();
     const comp = COMPOUNDS.find(c => c.name === demo) || COMPOUNDS[0];
     state.ring = [...comp.pattern];
     renderAll();
     triggerBen(false);
+  } else {
+    showTitleScreen();
   }
 }
 

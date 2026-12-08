@@ -2,6 +2,7 @@
 // 4. GAME STATE & CORE LOOP
 // =========================================================================
 const state = {
+  screen: 'title', // 'title' | 'playing'
   ring: ['H', 'H', 'H', 'H', 'H', 'H'],
   selectedVertex: 0,
   maxTurns: 6,

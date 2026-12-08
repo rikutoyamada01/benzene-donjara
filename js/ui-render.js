@@ -13,19 +13,7 @@ const VERTEX_COORDS = [0, 1, 2, 3, 4, 5].map(i => {
   };
 });
 
-function handleToggleSound() {
-  const enabled = toggleSound();
-  const b = document.getElementById('btn-sound');
-  if (b) {
-    b.textContent = enabled ? '🔊 音' : '🔇 消音';
-    b.classList.toggle('is-on', enabled);
-  }
-}
-
 function renderTopHud() {
-  document.getElementById('btn-mode').textContent = state.drawMode === 'single' ? '🎲 1枚' : '🃏 3択';
-  document.getElementById('btn-turns').textContent = `⏱ ${state.maxTurns}T`;
-
   document.getElementById('turn-num').textContent = state.turnsLeft;
   const pips = document.getElementById('turn-pips');
   pips.innerHTML = '';
