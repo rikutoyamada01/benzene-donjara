@@ -13,6 +13,8 @@
   --z-flash: 59;
   --z-title: 60;
   --z-modal: 70;
+  --z-transition: 85;
+  --z-loader: 95;
 }
 
 *, *::before, *::after {
@@ -116,4 +118,115 @@ html, body {
   68%  { transform: translate(-6px, 4px) rotate(-0.3deg); }
   85%  { transform: translate(3px, -2px) rotate(0deg); }
   100% { transform: translate(0, 0) rotate(0deg) scale(1); }
+}
+
+/* =========================================================================
+   BOOT LOADER & HEXAGON SCREEN TRANSITION (Sakurai #044 & #078)
+   ========================================================================= */
+#boot-loader {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-loader);
+  background: radial-gradient(circle at 50% 46%, #e0f2fe 0%, #38bdf8 75%, #0284c7 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  transition: opacity 0.22s ease, visibility 0.22s ease;
+}
+#boot-loader.is-done {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.loader-hex {
+  width: 76px;
+  height: 76px;
+  animation: loaderSpin 1.1s linear infinite;
+}
+@keyframes loaderSpin {
+  0%   { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+.loader-text {
+  background: #111827;
+  color: #fde047;
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.16em;
+  padding: 4px 14px;
+  border-radius: 999px;
+  border: 2.5px solid #ffffff;
+  box-shadow: 0 3px 0 #111827;
+}
+
+/* Crisp Hexagon Wipe Transition (~320ms total: fast & arcade-snappy!) */
+#screen-transition {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-transition);
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  visibility: hidden;
+}
+#screen-transition.is-active {
+  visibility: visible;
+  opacity: 1;
+}
+.transition-hex-wipe {
+  width: 170vmax;
+  height: 170vmax;
+  background: #111827;
+  clip-path: polygon(50% 0%, 93.3% 25%, 93.3% 75%, 50% 100%, 6.7% 75%, 6.7% 25%);
+  transform: scale(0) rotate(-30deg);
+  transition: transform 0.16s cubic-bezier(0.4, 0, 0.2, 1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: inset 0 0 0 18px #fde047;
+}
+#screen-transition.is-closing .transition-hex-wipe {
+  transform: scale(1.08) rotate(0deg);
+}
+#screen-transition.is-opening .transition-hex-wipe {
+  transform: scale(0) rotate(30deg);
+  transition: transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.transition-emblem {
+  width: 96px;
+  height: 96px;
+  opacity: 0;
+  transform: scale(0.7);
+  transition: opacity 0.1s ease, transform 0.12s ease;
+}
+#screen-transition.is-closing .transition-emblem {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* Snappy Gameplay Stage Pop-In after Transition */
+#game-viewport.stage-enter #ring-board {
+  animation: boardPopIn 0.26s cubic-bezier(0.18, 0.92, 0.32, 1.15);
+}
+#game-viewport.stage-enter .hud-top {
+  animation: hudSlideDown 0.22s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+#game-viewport.stage-enter .hud-bottom {
+  animation: hudSlideUp 0.24s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+@keyframes boardPopIn {
+  0%   { opacity: 0; transform: scale(0.86); }
+  100% { opacity: 1; transform: scale(1); }
+}
+@keyframes hudSlideDown {
+  0%   { opacity: 0; transform: translateY(-18px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+@keyframes hudSlideUp {
+  0%   { opacity: 0; transform: translateY(20px); }
+  100% { opacity: 1; transform: translateY(0); }
 }

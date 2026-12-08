@@ -76,8 +76,9 @@ function bootApp() {
     renderAll();
     triggerBen(false);
   } else {
-    showTitleScreen();
+    showTitleScreen(false);
   }
+  hideBootLoader();
 }
 
 if (document.readyState === 'loading') {
