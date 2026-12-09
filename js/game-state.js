@@ -2,6 +2,7 @@
 // 4. GAME STATE & CORE LOOP
 // =========================================================================
 const state = {
+  screen: 'title', // 'title' | 'playing'
   ring: ['H', 'H', 'H', 'H', 'H', 'H'],
   selectedVertex: 0,
   maxTurns: 6,
@@ -53,19 +54,6 @@ function dealDraw() {
     state.drawnOptions = [drawWeighted()];
   }
   state.selectedDraftIdx = 0;
-}
-
-function cycleDrawMode() {
-  state.drawMode = state.drawMode === 'single' ? 'draft' : 'single';
-  SFX.cursor();
-  resetGame();
-}
-
-function cycleMaxTurns() {
-  const seq = [6, 8, 10];
-  state.maxTurns = seq[(seq.indexOf(state.maxTurns) + 1) % seq.length];
-  SFX.cursor();
-  resetGame();
 }
 
 function resetGame() {

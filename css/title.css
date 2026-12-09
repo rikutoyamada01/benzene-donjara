@@ -1,0 +1,263 @@
+/* =========================================================================
+   TITLE SCREEN (Unified with Gameplay Arcade Tabletop — Sakurai #111)
+   ========================================================================= */
+#title-screen {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-title);
+  display: grid;
+  grid-template-rows: 1fr 30px;
+  overflow: hidden;
+  /* Exact same bright lab-tabletop backdrop as #game-viewport for seamless transition */
+  background:
+    radial-gradient(circle at 50% 46%, #e0f2fe 0%, #bae6fd 38%, #38bdf8 82%, #0284c7 100%);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+#title-screen.is-hidden {
+  opacity: 0;
+  pointer-events: none;
+  transform: scale(1.02);
+}
+
+#title-bg-pattern {
+  position: absolute;
+  inset: -80px;
+  opacity: 0.14;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='84' height='96' viewBox='0 0 84 96'%3E%3Cpolygon points='42,4 80,26 80,70 42,92 4,70 4,26' fill='none' stroke='%230c4a6e' stroke-width='3'/%3E%3C/svg%3E");
+  background-size: 84px 96px;
+  animation: bgScroll 28s linear infinite;
+}
+
+/* Subtle Watermark Benzene Emblem (low-contrast background — Sakurai #165) */
+.title-ring-emblem {
+  position: absolute;
+  left: 50%;
+  top: 47%;
+  width: min(620px, 88vmin);
+  height: min(620px, 88vmin);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  opacity: 0.30;
+  animation: titleRingSpin 90s linear infinite;
+}
+@keyframes titleRingSpin {
+  0%   { transform: translate(-50%, -50%) rotate(0deg); }
+  100% { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+.title-main {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 20px 24px 12px;
+}
+
+/* Hero Logo — skewed arcade plate + crisp black outline + hard shadow */
+.title-logo-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  animation: titleFloat 3.2s ease-in-out infinite;
+}
+@keyframes titleFloat {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-5px); }
+}
+
+.title-sub-plate {
+  display: inline-block;
+  background: #111827;
+  color: #fde047;
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.22em;
+  padding: 4px 16px;
+  border: 3px solid #111827;
+  box-shadow: 4px 4px 0 #0c4a6e;
+  transform: skewX(-10deg);
+  margin-bottom: 8px;
+}
+.title-sub-plate > span {
+  display: inline-block;
+  transform: skewX(10deg);
+}
+
+.title-logo {
+  font-size: clamp(68px, 11.5vw, 122px);
+  font-weight: 900;
+  line-height: 1.02;
+  letter-spacing: 0.04em;
+  color: #fde047;
+  -webkit-text-stroke: 5px #111827;
+  paint-order: stroke fill;
+  text-shadow:
+    6px 7px 0 #111827,
+    10px 12px 0 rgba(12, 74, 110, 0.28);
+  transform: skewX(-8deg);
+}
+
+/* 3-Step Mini How-To Plate (matches white crisp plates of gameplay HUD) */
+.title-howto {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  background: #ffffff;
+  color: #111827;
+  border: 3.5px solid #111827;
+  border-radius: 12px;
+  padding: 8px 18px;
+  box-shadow: 5px 5px 0 #111827;
+  font-size: 13.5px;
+  font-weight: 900;
+}
+.title-howto-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.title-howto-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  background: #111827;
+  color: #fde047;
+  font-size: 12px;
+  font-weight: 900;
+}
+.title-howto-arrow {
+  color: #0284c7;
+  font-size: 13px;
+}
+
+/* Primary Start Button — matches .btn-ben-finisher / .btn-primary-place arcade feel */
+.title-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  margin-top: 4px;
+}
+
+.btn-title-start {
+  width: min(360px, 84vw);
+  padding: 15px 26px;
+  background: linear-gradient(180deg, #fde047 0%, #f59e0b 100%);
+  color: #111827;
+  border: 4.5px solid #111827;
+  border-radius: 14px;
+  box-shadow: 6px 6px 0 #111827;
+  transform: skewX(-6deg);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.12s ease;
+}
+.btn-title-start > * {
+  transform: skewX(6deg);
+}
+.btn-title-start:hover,
+.btn-title-start:focus-visible {
+  filter: brightness(1.05);
+  transform: skewX(-6deg) translate(-2px, -2px);
+  box-shadow: 8px 8px 0 #111827;
+  outline: none;
+}
+.btn-title-start:active {
+  transform: skewX(-6deg) translate(4px, 4px);
+  box-shadow: 2px 2px 0 #111827;
+}
+.btn-title-start-main {
+  font-size: 30px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  line-height: 1.1;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.btn-title-start-sub {
+  font-size: 12px;
+  font-weight: 900;
+  color: #7c2d12;
+  letter-spacing: 0.04em;
+}
+
+/* Secondary Buttons — matches .game-mini-btn crisp white plates */
+.title-sub-buttons {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.btn-title-sub {
+  min-width: 118px;
+  height: 42px;
+  padding: 0 16px;
+  background: #ffffff;
+  color: #111827;
+  border: 3px solid #111827;
+  border-radius: 10px;
+  box-shadow: 4px 4px 0 #111827;
+  font-size: 14px;
+  font-weight: 900;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.1s ease;
+}
+.btn-title-sub:hover,
+.btn-title-sub:focus-visible {
+  background: #fef9c3;
+  transform: translate(-1px, -1px);
+  box-shadow: 5px 5px 0 #111827;
+  outline: none;
+}
+.btn-title-sub:active {
+  transform: translate(3px, 3px);
+  box-shadow: 1px 1px 0 #111827;
+}
+
+/* Bottom Help Bar — identical height & tone to gameplay .help-footer */
+.title-help-bar {
+  position: relative;
+  z-index: 2;
+  background: #0f172a;
+  color: #e2e8f0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 0 16px;
+  font-size: 12px;
+  font-weight: 800;
+  border-top: 2px solid #1e293b;
+}
+.title-help-pill {
+  background: #fde047;
+  color: #111827;
+  font-size: 10.5px;
+  font-weight: 900;
+  padding: 1px 7px;
+  border-radius: 4px;
+}
+
+@media (max-width: 720px) {
+  .title-howto { font-size: 11.5px; padding: 7px 12px; }
+  .btn-title-start-main { font-size: 24px; }
+}

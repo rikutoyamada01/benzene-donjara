@@ -22,3 +22,30 @@ function saveScore(name, score, rank) {
 function clearRanking() {
   try { localStorage.removeItem(RANK_KEY); } catch {}
 }
+
+const SETTINGS_KEY = 'benzene_arcade_settings_v1';
+const DEFAULT_SETTINGS = {
+  drawMode: 'single',
+  maxTurns: 6,
+  soundOn: true,
+  reducedMotion: false,
+};
+
+function loadSettings() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}');
+    if (!raw || typeof raw !== 'object') return { ...DEFAULT_SETTINGS };
+    return {
+      drawMode: raw.drawMode === 'draft' ? 'draft' : 'single',
+      maxTurns: [6, 8, 10].includes(raw.maxTurns) ? raw.maxTurns : 6,
+      soundOn: typeof raw.soundOn === 'boolean' ? raw.soundOn : true,
+      reducedMotion: typeof raw.reducedMotion === 'boolean' ? raw.reducedMotion : false,
+    };
+  } catch {
+    return { ...DEFAULT_SETTINGS };
+  }
+}
+
+function saveSettings(settings) {
+  try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch {}
+}

@@ -3,10 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BENZENE!! — 芳香族ドンジャラ</title>
+  <title>ベンジャラ — 芳香族ドンジャラ</title>
   <script src="vendor/3Dmol-min.js" onerror="var s=document.createElement('script');s.src='https://3dmol.csb.pitt.edu/build/3Dmol-min.js';document.head.appendChild(s);"></script>
   <script src="vendor/pubchem_3d_sdfs.js"></script>
   <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/title.css" />
   <link rel="stylesheet" href="css/hud.css" />
   <link rel="stylesheet" href="css/board.css" />
   <link rel="stylesheet" href="css/ben-overlay.css" />
@@ -14,17 +15,121 @@
 </head>
 <body>
 
+  <!-- Boot Loading Splash (fades out immediately when initialized — Sakurai #078) -->
+  <div id="boot-loader" aria-live="polite">
+    <svg class="loader-hex" viewBox="0 0 100 100" aria-hidden="true">
+      <polygon points="50,8 86,29 86,71 50,92 14,71 14,29"
+        fill="#ffffff" stroke="#111827" stroke-width="7" stroke-linejoin="round" />
+      <circle cx="50" cy="50" r="22" fill="none" stroke="#0284c7" stroke-width="6" stroke-dasharray="14 8" />
+    </svg>
+    <div class="loader-text">読み込み中…</div>
+  </div>
+
+  <!-- Hexagon Wipe Screen Transition (fast 320ms arcade transition) -->
+  <div id="screen-transition" aria-hidden="true">
+    <div class="transition-hex-wipe">
+      <svg class="transition-emblem" viewBox="0 0 100 100">
+        <polygon points="50,8 86,29 86,71 50,92 14,71 14,29"
+          fill="none" stroke="#fde047" stroke-width="7" stroke-linejoin="round" />
+        <circle cx="50" cy="50" r="22" fill="none" stroke="#38bdf8" stroke-width="6" stroke-dasharray="12 8" />
+      </svg>
+    </div>
+  </div>
+
   <!-- Crisp Particle & Hit-Mark Canvas -->
   <canvas id="fx-canvas"></canvas>
   <!-- Black+White Impact Flash Layer -->
   <div id="flash-layer"></div>
+
+  <!-- ================= TITLE SCREEN (Issue #4) ================= -->
+  <section id="title-screen" aria-label="タイトル画面">
+    <div id="title-bg-pattern"></div>
+
+    <!-- Subtle Watermark Benzene Emblem (low contrast so foreground UI stays crisp — Sakurai #165) -->
+    <svg class="title-ring-emblem" viewBox="0 0 420 420" aria-hidden="true">
+      <g stroke="#ffffff" stroke-width="6" stroke-linecap="round" opacity="0.75">
+        <line x1="210" y1="108" x2="210" y2="52" />
+        <line x1="298" y1="159" x2="346" y2="131" />
+        <line x1="298" y1="261" x2="346" y2="289" />
+        <line x1="210" y1="312" x2="210" y2="368" />
+        <line x1="122" y1="261" x2="74"  y2="289" />
+        <line x1="122" y1="159" x2="74"  y2="131" />
+      </g>
+      <polygon points="210,108 298,159 298,261 210,312 122,261 122,159"
+        fill="rgba(255,255,255,0.22)" stroke="#ffffff" stroke-width="8" stroke-linejoin="round" />
+      <circle cx="210" cy="210" r="62"
+        fill="none" stroke="#ffffff" stroke-width="6" stroke-dasharray="18 12" opacity="0.8" />
+      <g fill="#ffffff" opacity="0.75">
+        <circle cx="210" cy="44"  r="11" />
+        <circle cx="354" cy="127" r="11" />
+        <circle cx="354" cy="293" r="11" />
+        <circle cx="210" cy="376" r="11" />
+        <circle cx="66"  cy="293" r="11" />
+        <circle cx="66"  cy="127" r="11" />
+      </g>
+    </svg>
+
+    <div class="title-main">
+      <div class="title-logo-wrap">
+        <div class="title-sub-plate"><span>BENZENE DONJARA</span></div>
+        <h1 class="title-logo">ベンジャラ</h1>
+      </div>
+
+      <div class="title-howto" aria-label="あそびかた">
+        <span class="title-howto-step"><span class="title-howto-num">1</span>官能基をひく</span>
+        <span class="title-howto-arrow">▶</span>
+        <span class="title-howto-step"><span class="title-howto-num">2</span>ベンゼン環におく</span>
+        <span class="title-howto-arrow">▶</span>
+        <span class="title-howto-step"><span class="title-howto-num">3</span>役ができたら「ベン！！」</span>
+      </div>
+
+      <div class="title-actions">
+        <button id="btn-title-start" class="btn-title-start"
+          onclick="startGameFromTitle()"
+          onmouseenter="setTitleHelp('ゲームをはじめる！いまのルールですぐにあそべます')"
+          onfocus="setTitleHelp('ゲームをはじめる！いまのルールですぐにあそべます')"
+          onmouseleave="setTitleHelp()">
+          <span class="btn-title-start-main">
+            <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true">
+              <polygon points="13,2 3,14 11,14 9,22 21,10 13,10" fill="#ef4444" stroke="#111827" stroke-width="2.2" stroke-linejoin="round"/>
+            </svg>
+            あそぶ！
+          </span>
+          <span id="title-rule-summary" class="btn-title-start-sub">[Enter / Space]  1枚引き・6ターン</span>
+        </button>
+
+        <div class="title-sub-buttons">
+          <button class="btn-title-sub"
+            onclick="openModal('recipe-modal')"
+            onmouseenter="setTitleHelp('つくれる全34種の化合物（役）とスコアをかくにんできます')"
+            onfocus="setTitleHelp('つくれる全34種の化合物（役）とスコアをかくにんできます')"
+            onmouseleave="setTitleHelp()">📖 役一覧</button>
+          <button class="btn-title-sub"
+            onclick="openModal('ranking-modal')"
+            onmouseenter="setTitleHelp('これまでに出したハイスコアのきろくを見ます')"
+            onfocus="setTitleHelp('これまでに出したハイスコアのきろくを見ます')"
+            onmouseleave="setTitleHelp()">🏆 ランキング</button>
+          <button class="btn-title-sub"
+            onclick="openSettingsModal()"
+            onmouseenter="setTitleHelp('牌のひき方やターン数、おとや演出のつよさをかえます')"
+            onfocus="setTitleHelp('牌のひき方やターン数、おとや演出のつよさをかえます')"
+            onmouseleave="setTitleHelp()">⚙️ 設定</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="title-help-bar">
+      <span class="title-help-pill">ガイド</span>
+      <span id="title-help-text">官能基をくみあわせて有名化合物をつくるゲームです（Enter / Space ですぐスタート！）</span>
+    </div>
+  </section>
 
   <div id="game-viewport">
     <div id="bg-pattern"></div>
 
     <!-- ================= TOP HUD ================= -->
     <header class="hud-top">
-      <!-- Left: Turns -->
+      <!-- Left: Turns (Game Status Only) -->
       <div class="turn-plate">
         <div>
           <div class="turn-label">のこり</div>
@@ -41,14 +146,10 @@
         <span id="yaku-pt-txt" class="yaku-pt-txt">0 pt</span>
       </div>
 
-      <!-- Right: Compact Game Tools -->
-      <div class="hud-tools">
-        <button id="btn-mode" class="game-mini-btn" onclick="cycleDrawMode()" title="引き方を切り替え">🎲 1枚</button>
-        <button id="btn-turns" class="game-mini-btn" onclick="cycleMaxTurns()" title="ターン数を切り替え">⏱ 6T</button>
-        <button class="game-mini-btn" onclick="openModal('recipe-modal')">📖 役</button>
-        <button class="game-mini-btn" onclick="openModal('ranking-modal')">🏆 順位</button>
-        <button id="btn-sound" class="game-mini-btn is-on" onclick="handleToggleSound()">🔊 音</button>
-        <button class="game-mini-btn" onclick="resetGame()" title="やり直す">↻</button>
+      <!-- Right: Focused 2-Button Tools (Reference + System Menu) -->
+      <div class="hud-tools" style="gap: 10px;">
+        <button class="game-mini-btn" onclick="openModal('recipe-modal')" title="役一覧をみる (R)">📖 役一覧</button>
+        <button id="btn-menu" class="game-mini-btn" onclick="openSettingsModal()" title="メニュー・設定をひらく (Esc)">☰ メニュー</button>
       </div>
     </header>
 
@@ -128,6 +229,7 @@
       <span><span class="key-cap">D</span>Hにもどす(-1T)</span>
       <span><span class="key-cap">Space</span>ベン！(アガリ)</span>
       <span><span class="key-cap">R</span>役一覧</span>
+      <span><span class="key-cap">Esc</span>メニュー</span>
     </footer>
   </div>
 
@@ -201,7 +303,10 @@
             <div id="res-trivia" class="res-trivia"></div>
           </div>
 
-          <button class="btn-retry-big" onclick="resetGame()">もう一回あそぶ！ [Enter / Space]</button>
+          <div style="display:flex; gap:8px; align-items:stretch;">
+            <button class="btn-retry-big" style="flex:1;" onclick="resetGame()">もう一回あそぶ！ [Enter / Space]</button>
+            <button class="btn-settings-secondary" style="height:auto; padding:0 12px; font-size:12px; white-space:nowrap;" onclick="showTitleScreen()" title="タイトル画面へもどる">🏠 タイトル</button>
+          </div>
         </div>
       </div>
     </div>
@@ -225,10 +330,87 @@
         <span style="font-size:16px; font-weight:900;">🏆 ハイスコア・ランキング</span>
         <div style="display:flex; gap:6px;">
           <button class="game-mini-btn" onclick="handleClearRanking()">リセット</button>
-          <button class="game-mini-btn" onclick="closeModals()">とじる</button>
+          <button class="game-mini-btn" onclick="closeModals()">とじる (Esc)</button>
         </div>
       </div>
       <div id="ranking-body" style="padding:16px; display:flex; flex-direction:column; gap:8px;"></div>
+    </div>
+  </div>
+
+  <!-- ================= SETTINGS / PAUSE MENU MODAL (Issue #2 & #5) ================= -->
+  <div id="settings-modal" class="game-modal" onclick="if(event.target===this) cancelSettingsChanges()">
+    <div class="modal-sheet settings-sheet">
+      <div class="modal-head">
+        <span id="settings-modal-title" style="font-size:16px; font-weight:900;">⚙️ ゲーム設定</span>
+      </div>
+
+      <div class="settings-body">
+        <!-- Section 1: Rules -->
+        <div class="settings-group">
+          <div class="settings-group-title">
+            <span>🎮 ゲームルール</span>
+            <span id="settings-rule-badge" style="font-size:11px; color:#64748b;">すぐ反映</span>
+          </div>
+
+          <div class="settings-row">
+            <div class="settings-row-label">牌のひき方</div>
+            <div class="settings-seg">
+              <button id="seg-mode-single" class="seg-btn is-active" onclick="selectSettingDrawMode('single')">🎲 1枚引き</button>
+              <button id="seg-mode-draft" class="seg-btn" onclick="selectSettingDrawMode('draft')">🃏 3択ドラフト</button>
+            </div>
+            <div id="settings-mode-hint" class="settings-hint">1ターンに1枚ランダムにひきます。運とひらめきのスタンダードモードです。</div>
+          </div>
+
+          <div class="settings-row">
+            <div class="settings-row-label">ターン数</div>
+            <div class="settings-seg">
+              <button id="seg-turns-6" class="seg-btn is-active" onclick="selectSettingMaxTurns(6)">6ターン</button>
+              <button id="seg-turns-8" class="seg-btn" onclick="selectSettingMaxTurns(8)">8ターン</button>
+              <button id="seg-turns-10" class="seg-btn" onclick="selectSettingMaxTurns(10)">10ターン</button>
+            </div>
+          </div>
+
+          <div id="settings-pending-note" class="settings-pending-note">
+            ⚠ ルールを変更しました。「適用してやり直す」を押すと新しいルールで最初から始まります。
+          </div>
+        </div>
+
+        <!-- Section 2: Sound & Accessibility -->
+        <div class="settings-group">
+          <div class="settings-group-title">
+            <span>🔊 サウンド・演出</span>
+            <span style="font-size:11px; color:#16a34a;">その場で反映</span>
+          </div>
+
+          <div class="settings-row">
+            <div class="settings-row-label">効果音</div>
+            <div class="settings-seg">
+              <button id="seg-sound-on" class="seg-btn is-active" onclick="selectSettingSound(true)">🔊 ON</button>
+              <button id="seg-sound-off" class="seg-btn" onclick="selectSettingSound(false)">🔇 OFF</button>
+            </div>
+          </div>
+
+          <div class="settings-row">
+            <div class="settings-row-label">画面揺れ・フラッシュ演出</div>
+            <div class="settings-seg">
+              <button id="seg-motion-std" class="seg-btn is-active" onclick="selectSettingReducedMotion(false)">⚡ 標準</button>
+              <button id="seg-motion-low" class="seg-btn" onclick="selectSettingReducedMotion(true)">🌿 ひかえめ</button>
+            </div>
+            <div class="settings-hint">光や揺れが気になるときは「ひかえめ」にすると見やすくなります。</div>
+          </div>
+        </div>
+
+        <!-- Section 3: Controller / Joy-Con slot -->
+        <div class="settings-group">
+          <div class="settings-group-title"><span>🕹 操作・コントローラー</span></div>
+          <div class="settings-device-box">
+            <span>🎮 Joy-Con（WebHID）接続</span>
+            <span class="settings-chip-soon">今後のアップデートで対応予定</span>
+          </div>
+        </div>
+      </div>
+
+      <div id="settings-footer" class="settings-footer"></div>
     </div>
   </div>
 
@@ -243,6 +425,8 @@
   <script src="js/game-finisher.js"></script>
   <script src="js/ui-render.js"></script>
   <script src="js/ui-modals.js"></script>
+  <script src="js/ui-title.js"></script>
+  <script src="js/ui-settings.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>
