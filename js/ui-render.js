@@ -31,15 +31,18 @@ function renderTopHud() {
   const ptTxt = document.getElementById('yaku-pt-txt');
 
   if (comp) {
+    const early = calcEarlyFinishScore(comp.score, state.turnsLeft, state.maxTurns);
     banner.classList.add('yaku-active');
     rankTag.textContent = `RANK ${comp.rank}`;
     nameTxt.textContent = comp.name;
-    ptTxt.textContent = `${comp.score.toLocaleString()} pt`;
+    ptTxt.textContent = early.bonusPt > 0
+      ? `${early.finalScore.toLocaleString()} pt (+${early.pct}%)`
+      : `${comp.score.toLocaleString()} pt`;
   } else {
     banner.classList.remove('yaku-active');
     const fb = calcFallbackScore(state.ring);
     nameTxt.textContent = fb.parts.length === 0 ? 'ベンゼン' : '合成ちゅう…（役なし）';
-    ptTxt.textContent = `${fb.sum} pt`;
+    ptTxt.textContent = '0 pt';
   }
 }
 
@@ -138,7 +141,7 @@ function renderDrawnTiles() {
     tile.style.color = g.fg;
     tile.onclick = () => selectDraft(idx);
     tile.innerHTML = `
-      <span class="tile-pt-pill">+${g.basePt}</span>
+      <span class="tile-pt-pill">${g.directing}</span>
       <span class="tile-formula">${g.html}</span>
       <span class="tile-jp">${g.name}</span>
     `;
@@ -154,8 +157,9 @@ function renderBottomControls() {
   const benBtn = document.getElementById('btn-ben');
   const benSub = document.getElementById('ben-btn-sub');
   if (comp && !state.gameOver) {
+    const early = calcEarlyFinishScore(comp.score, state.turnsLeft, state.maxTurns);
     benBtn.disabled = false;
-    benSub.textContent = `${comp.name} (${comp.score}pt) [Space]`;
+    benSub.textContent = `${comp.name} (${early.finalScore.toLocaleString()}pt) [Space]`;
   } else {
     benBtn.disabled = true;
     benSub.textContent = '役ができたら Space';

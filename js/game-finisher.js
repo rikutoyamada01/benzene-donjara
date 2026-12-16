@@ -221,13 +221,18 @@ function revealResultPanel(comp) {
   let recName = '';
 
   if (comp) {
-    finalScore = comp.score;
+    const early = calcEarlyFinishScore(comp.score, state.turnsLeft, state.maxTurns);
+    finalScore = early.finalScore;
     rank = comp.rank;
     recName = comp.name;
     catEl.textContent = comp.cat;
     nameEl.textContent = comp.name;
     iupacEl.textContent = comp.iupac;
-    breakdownEl.textContent = `役成立ボーナス：${comp.score.toLocaleString()} pt（のこり${state.turnsLeft}ターンでベン！）`;
+    if (early.bonusPt > 0) {
+      breakdownEl.textContent = `基本点 ${comp.score.toLocaleString()} pt ＋ 早上がり +${early.bonusPt.toLocaleString()} pt（+${early.pct}%・のこり${state.turnsLeft}T）`;
+    } else {
+      breakdownEl.textContent = `役成立スコア：${comp.score.toLocaleString()} pt（のこり0ターン）`;
+    }
     triviaEl.textContent = `🧪 ${comp.trivia}`;
     rankLetter.textContent = rank;
 
@@ -236,13 +241,13 @@ function revealResultPanel(comp) {
     stamp.style.color = rank === 'SS' ? '#ffffff' : '#111827';
   } else {
     const fb = calcFallbackScore(state.ring);
-    finalScore = fb.sum;
+    finalScore = 0;
     recName = fb.parts.length === 0 ? 'ベンゼン' : '未登録化合物';
-    catEl.textContent = '役なし（官能基の珍しさ合算）';
-    nameEl.textContent = fb.parts.length === 0 ? 'ただのベンゼン' : '未知の芳香族化合物';
-    iupacEl.textContent = fb.parts.length === 0 ? '置換基なし' : `構成：${state.ring.filter(g => g !== 'H').join(' + ')}`;
-    breakdownEl.textContent = fb.parts.length ? `珍しさ合算：${fb.parts.join(' + ')}` : 'まずは1つ置換基をおいてみよう！';
-    triviaEl.textContent = '🧪 役にならなくても、配置した官能基の珍しさでスコアが入ります。次は画面右の「あと1手！」ガイドを頼りに有名化合物を狙ってみよう！';
+    catEl.textContent = '役なし（0 pt）';
+    nameEl.textContent = fb.parts.length === 0 ? 'ただのベンゼン' : '未登録の芳香族化合物';
+    iupacEl.textContent = fb.parts.length === 0 ? '置換基なし' : `構成：${fb.parts.join(' + ')}`;
+    breakdownEl.textContent = fb.parts.length ? '登録された役が成立しなかったため 0 pt' : 'まずは1つ置換基をおいてみよう！';
+    triviaEl.textContent = '🧪 登録されている役を成立させるとスコアが入ります。次は画面右の「あと1手！」ガイドを頼りに有名化合物を狙ってみよう！';
     rankLetter.textContent = '-';
     stamp.style.background = '#cbd5e1';
     stamp.style.color = '#334155';
