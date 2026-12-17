@@ -44,7 +44,7 @@ function handleClearRanking() {
   renderRankingModal();
 }
 
-// Calm Monochrome Mini Benzene Ring SVG (single accent #0284c7 for substituent positions)
+// Mini Benzene Ring SVG (matches main #benzene-svg palette per DESIGN.md)
 function buildMiniRingSvg(pattern) {
   const cx = 30, cy = 30, rHex = 15, rSub = 23;
   const hexPts = [];
@@ -58,15 +58,15 @@ function buildMiniRingSvg(pattern) {
     if (pattern[i] !== 'H') {
       const sx = cx + Math.cos(rad) * rSub;
       const sy = cy + Math.sin(rad) * rSub;
-      lines.push(`<line x1="${hx.toFixed(1)}" y1="${hy.toFixed(1)}" x2="${sx.toFixed(1)}" y2="${sy.toFixed(1)}" stroke="#334155" stroke-width="2" stroke-linecap="round"/>`);
-      dots.push(`<circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="4.6" fill="#0284c7" stroke="#111827" stroke-width="1.8"/>`);
+      lines.push(`<line x1="${hx.toFixed(1)}" y1="${hy.toFixed(1)}" x2="${sx.toFixed(1)}" y2="${sy.toFixed(1)}" stroke="#111827" stroke-width="2.4" stroke-linecap="round"/>`);
+      dots.push(`<circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="4.8" fill="#fde047" stroke="#111827" stroke-width="2"/>`);
     }
   }
   return `
     <svg class="recipe-mini-svg" viewBox="0 0 60 60" aria-hidden="true">
       ${lines.join('')}
-      <polygon points="${hexPts.join(' ')}" fill="#ffffff" stroke="#334155" stroke-width="2.2" stroke-linejoin="round"/>
-      <circle cx="${cx}" cy="${cy}" r="7.5" fill="none" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="3.5 3"/>
+      <polygon points="${hexPts.join(' ')}" fill="#ffffff" stroke="#111827" stroke-width="2.5" stroke-linejoin="round"/>
+      <circle cx="${cx}" cy="${cy}" r="7.5" fill="none" stroke="#0284c7" stroke-width="2" stroke-dasharray="3.5 3"/>
       ${dots.join('')}
     </svg>
   `;
