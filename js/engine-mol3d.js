@@ -138,14 +138,10 @@ function applyMolLabels() {
     v.addLabel(atom.elem, {
       position: { x: atom.x, y: atom.y, z: atom.z },
       fontColor: '#ffffff',
-      fontSize: 12,
+      fontSize: 13,
       font: 'sans-serif',
-      backgroundColor: 'rgba(15, 23, 42, 0.82)',
-      backgroundOpacity: 0.82,
-      borderThickness: 1.5,
-      borderColor: '#38bdf8',
+      showBackground: false,
       inFront: true,
-      showBackground: true,
       alignment: 'center',
     });
   });
