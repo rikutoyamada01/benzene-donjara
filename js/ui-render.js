@@ -129,8 +129,12 @@ function renderRing() {
 function renderDrawnTiles() {
   const box = document.getElementById('drawn-tiles');
   const tag = document.getElementById('hand-dock-tag');
-  tag.textContent = state.drawMode === 'draft' ? '3択からえらぶ (Q/E)' : 'ひいた牌';
+  const isDraft = state.drawMode === 'draft';
+  tag.textContent = isDraft ? '3択からえらぶ (1-3)' : 'ひいた牌';
   box.innerHTML = '';
+
+  const draftHelp = document.getElementById('help-draft-key');
+  if (draftHelp) draftHelp.style.display = isDraft ? 'inline' : 'none';
 
   state.drawnOptions.forEach((gKey, idx) => {
     const g = GROUPS[gKey];
@@ -141,6 +145,7 @@ function renderDrawnTiles() {
     tile.style.color = g.fg;
     tile.onclick = () => selectDraft(idx);
     tile.innerHTML = `
+      ${isDraft ? `<span class="tile-key-badge">${idx + 1}</span>` : ''}
       <span class="tile-pt-pill">${g.directing}</span>
       <span class="tile-formula">${g.html}</span>
       <span class="tile-jp">${g.name}</span>

@@ -17,8 +17,8 @@
   border: 5px solid #111827;
   border-radius: 20px;
   box-shadow: 10px 10px 0 #111827;
-  width: min(760px, 94vw);
-  max-height: 82vh;
+  width: min(860px, 95vw);
+  max-height: 86vh;
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -30,20 +30,377 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 10px;
+  flex-shrink: 0;
 }
+
+/* Recipe Filter Bar (#19) */
+.recipe-filter-bar {
+  background: #f1f5f9;
+  border-bottom: 3px solid #111827;
+  padding: 10px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+}
+.recipe-filter-chips {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.filter-chip {
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 2.5px solid #111827;
+  font-size: 12px;
+  font-weight: 900;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  opacity: 0.72;
+  box-shadow: 0 2px 0 #111827;
+  transition: transform 0.08s, opacity 0.1s, box-shadow 0.08s;
+}
+.filter-chip:hover {
+  opacity: 1;
+  transform: translateY(-1px);
+}
+.filter-chip.is-active {
+  opacity: 1;
+  transform: translateY(-2px);
+  box-shadow: 0 0 0 3px #facc15, 0 4px 0 #111827;
+}
+.recipe-filter-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.filter-util-btn {
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 7px;
+  border: 2.5px solid #111827;
+  background: #ffffff;
+  color: #111827;
+  font-size: 11.5px;
+  font-weight: 900;
+  cursor: pointer;
+  box-shadow: 0 2px 0 #111827;
+  white-space: nowrap;
+  transition: background 0.1s, transform 0.08s;
+}
+.filter-util-btn:hover:not(:disabled) { background: #fef9c3; }
+.filter-util-btn:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 0 0 #111827; }
+.filter-util-btn:disabled { opacity: 0.42; cursor: not-allowed; }
+.filter-util-btn.is-accent { background: #e0f2fe; color: #0c4a6e; }
+.filter-util-btn.is-accent:hover:not(:disabled) { background: #bae6fd; }
+
+/* Minimalist Scannable Recipe Grid (Sakurai #018, #145, #238) */
 .modal-grid {
-  padding: 14px;
+  padding: 14px 16px;
   overflow-y: auto;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
   gap: 10px;
+  flex: 1;
+  min-height: 0;
+  align-content: start;
 }
 .recipe-item {
   background: #f8fafc;
+  border: 3px solid #111827;
+  border-radius: 12px;
+  padding: 10px 12px;
+  box-shadow: 4px 4px 0 #111827;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  text-align: left;
+  transition: transform 0.08s, background 0.1s, box-shadow 0.08s;
+}
+.recipe-item:hover, .recipe-item:focus-visible {
+  background: #fef9c3;
+  transform: translate(-1px, -2px);
+  box-shadow: 5px 6px 0 #111827;
+  outline: none;
+}
+.recipe-item:active {
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0 #111827;
+}
+.recipe-mini-svg {
+  width: 56px;
+  height: 56px;
+  flex-shrink: 0;
+}
+.recipe-card-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.recipe-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.recipe-rank-pill {
+  font-size: 10px;
+  font-weight: 900;
+  padding: 1px 7px;
+  border-radius: 5px;
+  border: 2px solid #111827;
+  line-height: 1.3;
+  flex-shrink: 0;
+}
+.recipe-rank-pill.rank-SS { background: #ef4444; color: #ffffff; }
+.recipe-rank-pill.rank-S  { background: #f59e0b; color: #111827; }
+.recipe-rank-pill.rank-A  { background: #38bdf8; color: #111827; }
+.recipe-rank-pill.rank-B  { background: #22c55e; color: #111827; }
+.recipe-card-pt {
+  font-size: 15px;
+  font-weight: 900;
+  color: #dc2626;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.recipe-card-name {
+  font-size: 13.5px;
+  font-weight: 900;
+  color: #111827;
+  line-height: 1.25;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.recipe-card-dots {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.recipe-sub-mini {
+  font-size: 10px;
+  font-weight: 900;
+  padding: 1px 5px;
+  border-radius: 4px;
+  border: 1.5px solid #111827;
+  line-height: 1.25;
+}
+.recipe-empty {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 36px 16px;
+  color: #475569;
+  font-weight: 800;
+  font-size: 14px;
+}
+
+/* Fixed Bottom 1-line Help & Controls Bar (Sakurai #227) */
+.modal-help-footer {
+  background: #111827;
+  color: #f8fafc;
+  padding: 9px 16px;
+  border-top: 3px solid #000000;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  flex-shrink: 0;
+}
+.modal-help-pill {
+  background: #facc15;
+  color: #111827;
+  font-size: 10.5px;
+  font-weight: 900;
+  padding: 2px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.modal-help-text {
+  font-size: 12px;
+  font-weight: 700;
+  color: #e2e8f0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 2nd-Layer Recipe Detail Modal (#16, #19) */
+#recipe-detail-modal {
+  z-index: calc(var(--z-modal) + 5);
+  background: rgba(15, 23, 42, 0.56);
+}
+.detail-sheet {
+  width: min(720px, 94vw);
+  max-height: 86vh;
+}
+.detail-body {
+  padding: 18px 20px;
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: 230px 1fr;
+  gap: 20px;
+  align-items: start;
+}
+.detail-struct-box {
+  background: #f0f9ff;
+  border: 3px solid #111827;
+  border-radius: 14px;
+  padding: 10px;
+  box-shadow: 4px 4px 0 #111827;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+.detail-struct-svg {
+  width: 200px;
+  height: 200px;
+  overflow: visible;
+}
+.detail-node-hit {
+  cursor: help;
+}
+.detail-struct-cap {
+  font-size: 11px;
+  font-weight: 800;
+  color: #0369a1;
+  text-align: center;
+}
+.detail-info {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+.detail-badges {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.detail-cat-badge {
+  font-size: 11.5px;
+  font-weight: 900;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: #e0f2fe;
+  color: #0369a1;
+  border: 2px solid #0284c7;
+  cursor: help;
+}
+.detail-name {
+  font-size: 26px;
+  font-weight: 900;
+  color: #111827;
+  line-height: 1.15;
+}
+.detail-iupac-box {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #f8fafc;
+  border: 2px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 4px 10px;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #334155;
+  align-self: flex-start;
+  cursor: help;
+}
+.detail-iupac-label {
+  background: #111827;
+  color: #facc15;
+  font-size: 10px;
+  font-weight: 900;
+  padding: 1px 6px;
+  border-radius: 4px;
+}
+.detail-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.detail-stat-card {
+  background: #111827;
+  color: #ffffff;
   border: 2.5px solid #111827;
   border-radius: 10px;
   padding: 8px 10px;
-  box-shadow: 3px 3px 0 #cbd5e1;
+  text-align: center;
+  cursor: help;
+  transition: transform 0.08s, border-color 0.1s;
+}
+.detail-stat-card:hover {
+  transform: translateY(-2px);
+  border-color: #facc15;
+}
+.detail-stat-label {
+  font-size: 10px;
+  font-weight: 800;
+  color: #94a3b8;
+}
+.detail-stat-val {
+  font-size: 16px;
+  font-weight: 900;
+  color: #facc15;
+  margin-top: 2px;
+  font-variant-numeric: tabular-nums;
+}
+.detail-groups {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.detail-group-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border-radius: 8px;
+  border: 2px solid #111827;
+  font-size: 12px;
+  font-weight: 900;
+  cursor: help;
+  box-shadow: 2px 2px 0 #111827;
+}
+.detail-dir-tag {
+  font-size: 10px;
+  background: rgba(17, 24, 39, 0.85);
+  color: #facc15;
+  padding: 0 5px;
+  border-radius: 4px;
+}
+.detail-trivia {
+  background: #f0f9ff;
+  border: 3px solid #0284c7;
+  border-radius: 12px;
+  padding: 10px 12px;
+  font-size: 13px;
+  line-height: 1.55;
+  font-weight: 700;
+  color: #0c4a6e;
+}
+@media (max-width: 680px) {
+  .detail-body {
+    grid-template-columns: 1fr;
+  }
+  .detail-struct-box {
+    max-width: 240px;
+    margin: 0 auto;
+  }
 }
 
 /* Settings / Pause Modal (Issue #2 & #5) */
