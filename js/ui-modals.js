@@ -102,11 +102,11 @@ function buildDetailRingSvg(pattern) {
          onmouseenter="setDetailHelp('${safeHelp}')"
          onmouseleave="setDetailHelp()">
         <circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="${rNode}"
-          fill="${isH ? '#ffffff' : '#e0f2fe'}" stroke="${isH ? '#cbd5e1' : '#111827'}" stroke-width="${isH ? 1.8 : 2.6}"
+          fill="${isH ? '#ffffff' : g.bg}" stroke="${isH ? '#cbd5e1' : '#111827'}" stroke-width="${isH ? 1.8 : 2.8}"
           ${isH ? 'stroke-dasharray="3 2"' : ''}/>
         <text x="${sx.toFixed(1)}" y="${(sy + 4).toFixed(1)}"
           text-anchor="middle" font-size="${isH ? 9.5 : (labelText.length >= 4 ? 9.5 : 11.5)}"
-          font-weight="900" fill="${isH ? '#94a3b8' : '#0f172a'}">${labelText}</text>
+          font-weight="900" fill="${isH ? '#94a3b8' : g.fg}">${labelText}</text>
         <text x="${(cx + Math.cos(rad) * (rHex - 11)).toFixed(1)}" y="${(cy + Math.sin(rad) * (rHex - 11) + 3.5).toFixed(1)}"
           text-anchor="middle" font-size="9.5" font-weight="900" fill="#64748b">${i + 1}</text>
       </g>
@@ -332,6 +332,8 @@ function renderRecipeDetail() {
       const g = GROUPS[gKey];
       const pill = document.createElement('span');
       pill.className = 'detail-group-pill';
+      pill.style.background = g.bg;
+      pill.style.color = g.fg;
       pill.innerHTML = `
         <span>${g.html} ${g.name}${cnt > 1 ? ` ×${cnt}` : ''}</span>
         <span class="detail-dir-tag">${g.directing}</span>

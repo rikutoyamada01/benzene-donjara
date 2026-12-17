@@ -296,6 +296,11 @@
   gap: 8px;
   flex-wrap: wrap;
 }
+/* 2nd-Layer Progressive Color Disclosure: unlock full rank colors matching Result Stamp */
+#recipe-detail-modal .recipe-rank-pill.rank-SS { background: #ef4444; color: #ffffff; }
+#recipe-detail-modal .recipe-rank-pill.rank-S  { background: #f59e0b; color: #111827; }
+#recipe-detail-modal .recipe-rank-pill.rank-A  { background: #38bdf8; color: #111827; }
+#recipe-detail-modal .recipe-rank-pill.rank-B  { background: #22c55e; color: #111827; }
 .detail-cat-badge {
   font-size: 11px;
   font-weight: 900;
@@ -370,7 +375,8 @@
   transition: background 0.1s;
 }
 .detail-group-pill:hover {
-  background: var(--hover-yellow);
+  transform: translateY(-1px);
+  filter: brightness(0.97);
 }
 .detail-dir-tag {
   font-size: 10px;
