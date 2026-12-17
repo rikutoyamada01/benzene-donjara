@@ -101,8 +101,8 @@
         <div class="title-sub-buttons">
           <button class="btn-title-sub"
             onclick="openModal('recipe-modal')"
-            onmouseenter="setTitleHelp('つくれる全34種の化合物（役）とスコアをかくにんできます')"
-            onfocus="setTitleHelp('つくれる全34種の化合物（役）とスコアをかくにんできます')"
+            onmouseenter="setTitleHelp('つくれる全26種の化合物（役）とスコアをかくにんできます')"
+            onfocus="setTitleHelp('つくれる全26種の化合物（役）とスコアをかくにんできます')"
             onmouseleave="setTitleHelp()">📖 役一覧</button>
           <button class="btn-title-sub"
             onclick="openModal('ranking-modal')"
@@ -223,7 +223,8 @@
 
     <!-- ================= FOOTER HELP BAR ================= -->
     <footer class="help-footer">
-      <span><span class="key-cap">←</span><span class="key-cap">→</span><span class="key-cap">1-6</span>ばしょをえらぶ</span>
+      <span><span class="key-cap">←</span><span class="key-cap">→</span><span class="key-cap">↑</span><span class="key-cap">↓</span>ばしょをえらぶ</span>
+      <span id="help-draft-key" style="display:none;"><span class="key-cap">1-3</span>牌をえらぶ</span>
       <span><span class="key-cap">Enter</span>おく・こうかん</span>
       <span><span class="key-cap">X</span>パス</span>
       <span><span class="key-cap">D</span>Hにもどす(-1T)</span>
@@ -264,20 +265,23 @@
         <div class="mol-stage-wrap">
           <div class="mol-stage-head">
             <span>⚛ 3D 分子ビューア</span>
-            <div style="display:flex; gap:4px;">
-              <button id="btn-view-stick" class="mol-sim-btn is-active" style="height:21px; font-size:10px; padding:0 7px;" onclick="setMolViewMode('stick')">球棒</button>
-              <button id="btn-view-cpk" class="mol-sim-btn" style="height:21px; font-size:10px; padding:0 7px;" onclick="setMolViewMode('cpk')">空間充填</button>
-              <button id="btn-view-surf" class="mol-sim-btn" style="height:21px; font-size:10px; padding:0 7px;" onclick="setMolViewMode('surface')">分子表面</button>
+            <div class="mol-head-controls">
+              <button id="btn-view-stick" class="mol-sim-btn is-active" style="height:22px; font-size:10px; padding:0 6px;" onclick="setMolViewMode('stick')">球棒</button>
+              <button id="btn-view-cpk" class="mol-sim-btn" style="height:22px; font-size:10px; padding:0 6px;" onclick="setMolViewMode('cpk')">空間充填</button>
+              <button id="btn-view-surf" class="mol-sim-btn" style="height:22px; font-size:10px; padding:0 6px;" onclick="setMolViewMode('surface')">表面</button>
+              <span class="mol-head-divider" aria-hidden="true"></span>
+              <button id="btn-mol-labels" class="mol-sim-btn is-active" style="height:22px; font-size:10px; padding:0 6px;" onclick="toggleMolLabels()" title="元素記号の表示切替">元素記号</button>
+              <button id="btn-mol-spin" class="mol-sim-btn is-active" style="height:22px; font-size:10px; padding:0 6px;" onclick="toggleMolSpin()" title="自動回転のON/OFF">🔄 回転</button>
             </div>
           </div>
           <div class="mol-viewport">
             <div id="mol-3dmol-stage"></div>
             <span id="mol-src-badge" class="mol-src-badge">PubChem 3D (MMFF94s)</span>
-            <span class="mol-drag-hint">ドラッグ回転 / ホイール拡大</span>
+            <span class="mol-drag-hint">ドラッグ回転（中停止） / ホイール拡大</span>
           </div>
           <div class="mol-stage-foot">
             <span id="mol-meta-txt" class="mol-meta-txt">C₆H₆ · 78.1 g/mol</span>
-            <button id="btn-replay-finisher" class="mol-sim-btn" onclick="replayBenFinisher()">▶ 演出をもう一回</button>
+            <button id="btn-replay-finisher" class="btn-replay-prominent" onclick="replayBenFinisher()">▶ 演出をもう一回みる</button>
           </div>
         </div>
 
@@ -312,14 +316,94 @@
     </div>
   </div>
 
-  <!-- ================= RECIPE BOOK MODAL ================= -->
+  <!-- ================= RECIPE BOOK MODAL (#16, #19) ================= -->
   <div id="recipe-modal" class="game-modal" onclick="if(event.target===this) closeModals()">
     <div class="modal-sheet">
       <div class="modal-head">
-        <span style="font-size:16px; font-weight:900;">📖 化合物（役）一覧 — <span id="recipe-count">全34種</span></span>
+        <span style="font-size:16px; font-weight:900;">📖 化合物（役）一覧 — <span id="recipe-count">全26種</span></span>
         <button class="game-mini-btn" onclick="closeModals()">とじる (Esc)</button>
       </div>
+      <div class="recipe-filter-bar" aria-label="置換基で絞り込み">
+        <div id="recipe-filter-chips" class="recipe-filter-chips"></div>
+        <div class="recipe-filter-actions">
+          <button id="btn-recipe-board-filter" type="button" class="filter-util-btn is-accent"
+            onclick="applyBoardRecipeFilter()"
+            onmouseenter="setRecipeHelp('いまベンゼン環に置いている置換基をすべて含む役だけに絞り込みます')"
+            onmouseleave="setRecipeHelp()">🎯 今の盤面で絞る</button>
+          <button id="btn-recipe-clear-filter" type="button" class="filter-util-btn"
+            onclick="clearRecipeFilter()"
+            onmouseenter="setRecipeHelp('絞り込みを解除して全26種の役を表示します')"
+            onmouseleave="setRecipeHelp()">クリア</button>
+        </div>
+      </div>
       <div id="recipe-grid" class="modal-grid"></div>
+      <div class="modal-help-footer" aria-live="polite">
+        <span class="modal-help-pill">ガイド</span>
+        <span id="recipe-help-text" class="modal-help-text">カードをクリック：くわしく見る ／ 置換基チップ：複数えらんで絞り込み ／ Esc：とじる</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= RECIPE DETAIL MODAL (2nd Layer — #16, #19) ================= -->
+  <div id="recipe-detail-modal" class="game-modal" onclick="if(event.target===this) closeRecipeDetail()">
+    <div class="modal-sheet detail-sheet">
+      <div class="modal-head">
+        <button type="button" class="game-mini-btn" onclick="closeRecipeDetail()"
+          onmouseenter="setDetailHelp('役一覧にもどります（Escキーでももどれます）')"
+          onmouseleave="setDetailHelp()">← 一覧にもどる</button>
+        <div style="display:flex; align-items:center; gap:6px;">
+          <button id="btn-detail-prev" type="button" class="game-mini-btn" onclick="stepRecipeDetail(-1)"
+            onmouseenter="setDetailHelp('ひとつ前の役を表示します（←キー）')"
+            onmouseleave="setDetailHelp()">◀ まえ</button>
+          <span id="detail-index-label" style="font-size:12px; font-weight:900; color:#facc15; min-width:48px; text-align:center;">1 / 26</span>
+          <button id="btn-detail-next" type="button" class="game-mini-btn" onclick="stepRecipeDetail(1)"
+            onmouseenter="setDetailHelp('つぎの役を表示します（→キー）')"
+            onmouseleave="setDetailHelp()">つぎ ▶</button>
+        </div>
+      </div>
+      <div class="detail-body">
+        <div class="detail-struct-box">
+          <div id="detail-svg-wrap"></div>
+          <div id="detail-struct-cap" class="detail-struct-cap"></div>
+        </div>
+        <div class="detail-info">
+          <div class="detail-badges">
+            <span id="detail-rank-pill" class="recipe-rank-pill rank-SS">RANK SS</span>
+            <span id="detail-cat-badge" class="detail-cat-badge">4置換・伝説の大役</span>
+          </div>
+          <h3 id="detail-name" class="detail-name">ピクリン酸</h3>
+          <div id="detail-iupac-box" class="detail-iupac-box">
+            <span class="detail-iupac-label">正式名</span>
+            <span id="detail-iupac-text">2,4,6-トリニトロフェノール</span>
+          </div>
+          <div class="detail-stats">
+            <div class="detail-stat-card"
+              onmouseenter="setDetailHelp('基本スコア：残りターンに応じてさらに最大+30%の早上がりボーナスが加算されます')"
+              onmouseleave="setDetailHelp()">
+              <div class="detail-stat-label">基本スコア</div>
+              <div id="detail-stat-score" class="detail-stat-val">0 pt</div>
+            </div>
+            <div class="detail-stat-card"
+              onmouseenter="setDetailHelp('達成確率（6T）：6ターン以内に必要な牌を引き切れる確率。低いほど高得点！')"
+              onmouseleave="setDetailHelp()">
+              <div class="detail-stat-label">6T達成確率</div>
+              <div id="detail-stat-prob" class="detail-stat-val">0%</div>
+            </div>
+            <div class="detail-stat-card"
+              onmouseenter="setDetailHelp('合成障壁（Σσ+）：ハメット則による現実の作りにくさ。プラスが大きいほど高得点！')"
+              onmouseleave="setDetailHelp()">
+              <div class="detail-stat-label">合成障壁 Σσ+</div>
+              <div id="detail-stat-hammett" class="detail-stat-val">0.00</div>
+            </div>
+          </div>
+          <div id="detail-groups" class="detail-groups"></div>
+          <div id="detail-trivia" class="detail-trivia"></div>
+        </div>
+      </div>
+      <div class="modal-help-footer" aria-live="polite">
+        <span class="modal-help-pill">解説</span>
+        <span id="detail-help-text" class="modal-help-text">属性や置換基にカーソルを合わせると1行解説が出ます ／ ←→：前後の役 ／ Esc：一覧へもどる</span>
+      </div>
     </div>
   </div>
 

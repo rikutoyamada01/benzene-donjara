@@ -5,6 +5,7 @@ let currentBenComp = null;
 let cutinSubTimers = [];
 let currentCutinOnDone = null;
 let scoreAnimRafId = null;
+let resultPanelOpenedAt = 0;
 
 function clearCutinTimers() {
   if (state.cutinTimer) { clearTimeout(state.cutinTimer); state.cutinTimer = null; }
@@ -195,6 +196,7 @@ function replayBenFinisher() {
     clearCutinTimers();
     document.getElementById('cutin-box').style.display = 'none';
     document.getElementById('result-panel').style.display = 'block';
+    resultPanelOpenedAt = performance.now();
     if (molLab.viewer) { molLab.viewer.resize(); molLab.viewer.render(); }
   });
 }
@@ -227,7 +229,9 @@ function revealResultPanel(comp) {
     recName = comp.name;
     catEl.textContent = comp.cat;
     nameEl.textContent = comp.name;
-    iupacEl.textContent = comp.iupac;
+    iupacEl.textContent = comp.iupac && comp.iupac !== comp.name
+      ? `正式名（IUPAC）：${comp.iupac}`
+      : `IUPAC名：${comp.iupac}`;
     if (early.bonusPt > 0) {
       breakdownEl.textContent = `基本点 ${comp.score.toLocaleString()} pt ＋ 早上がり +${early.bonusPt.toLocaleString()} pt（+${early.pct}%・のこり${state.turnsLeft}T）`;
     } else {
@@ -257,6 +261,7 @@ function revealResultPanel(comp) {
   newRecEl.style.display = (isNew && finalScore > 0) ? 'inline-block' : 'none';
 
   panel.style.display = 'block';
+  resultPanelOpenedAt = performance.now();
   startMolSim(state.ring, comp);
   SFX.fanfare(rank);
   cutinSubTimers.push(setTimeout(() => SFX.stamp(), 200));

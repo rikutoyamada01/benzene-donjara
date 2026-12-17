@@ -15,8 +15,8 @@
 /* Ring wrapper dynamically scales to available height so it NEVER overlaps top/bottom HUD */
 #ring-board {
   position: relative;
-  width: min(440px, calc(100vh - 268px), calc(100vw - 40px));
-  height: min(440px, calc(100vh - 268px), calc(100vw - 40px));
+  width: min(430px, calc(100vh - 276px), calc(100vw - 40px));
+  height: min(430px, calc(100vh - 276px), calc(100vw - 40px));
   min-width: 240px;
   min-height: 240px;
 }
@@ -44,10 +44,10 @@
   transition: transform 0.1s cubic-bezier(0.2, 1.4, 0.4, 1), box-shadow 0.1s;
 }
 .vertex-slot:hover {
-  transform: translate(-50%, -54%) scale(1.05);
+  transform: translate(-50%, -50%) scale(1.06);
 }
 .vertex-slot.selected {
-  transform: translate(-50%, -55%) scale(1.13);
+  transform: translate(-50%, -50%) scale(1.13);
   border-color: #111827;
   box-shadow: 0 0 0 5px #facc15, 0 0 0 8.5px #111827, 0 10px 20px rgba(0, 0, 0, 0.35);
   z-index: var(--z-vertex-selected);
