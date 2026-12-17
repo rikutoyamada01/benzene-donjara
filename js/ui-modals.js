@@ -1,5 +1,5 @@
 // =========================================================================
-// 8. MODALS (2-Layer Interactive Recipe Book + Hover 1-Line Help — Sakurai #018, #227)
+// 8. MODALS (2-Layer Calm Interactive Recipe Book + Hover 1-Line Help — Sakurai #018, #132, #227)
 // =========================================================================
 const recipeUi = {
   selectedGroups: new Set(),
@@ -11,9 +11,9 @@ const RECIPE_DEFAULT_HELP = 'カードをクリック：くわしく見る ／ �
 const DETAIL_DEFAULT_HELP = '属性や置換基にカーソルを合わせると1行解説が出ます ／ ←→：前後の役 ／ Esc：一覧へもどる';
 
 const RANK_HELP = {
-  SS: 'ランク SS（2,500 pt〜）：最高難易度の伝説の大役！専用役満演出が発動します',
-  S:  'ランク S（1,500〜2,490 pt）：3〜4置換の大役！専用の強演出が発動します',
-  A:  'ランク A（500〜1,490 pt）：2置換の定番・有名化合物。狙いやすさと点数のバランスが◎',
+  SS: 'ランク SS（2,500 pt〜）：最高難易度の伝説の大役。専用役満演出が発動します',
+  S:  'ランク S（1,500〜2,490 pt）：3〜4置換の大役。専用の強演出が発動します',
+  A:  'ランク A（500〜1,490 pt）：2置換の定番・有名化合物。狙いやすさと点数のバランスが良好',
   B:  'ランク B（〜490 pt）：1置換の基本役。手早くアガって早上がりボーナスも狙えます',
 };
 
@@ -44,7 +44,7 @@ function handleClearRanking() {
   renderRankingModal();
 }
 
-// Mini Benzene Ring SVG for Scannable Recipe Cards (Sakurai #238)
+// Calm Monochrome Mini Benzene Ring SVG (single accent #0284c7 for substituent positions)
 function buildMiniRingSvg(pattern) {
   const cx = 30, cy = 30, rHex = 15, rSub = 23;
   const hexPts = [];
@@ -55,20 +55,18 @@ function buildMiniRingSvg(pattern) {
     const hx = cx + Math.cos(rad) * rHex;
     const hy = cy + Math.sin(rad) * rHex;
     hexPts.push(`${hx.toFixed(1)},${hy.toFixed(1)}`);
-    const gKey = pattern[i];
-    if (gKey !== 'H') {
+    if (pattern[i] !== 'H') {
       const sx = cx + Math.cos(rad) * rSub;
       const sy = cy + Math.sin(rad) * rSub;
-      const g = GROUPS[gKey];
-      lines.push(`<line x1="${hx.toFixed(1)}" y1="${hy.toFixed(1)}" x2="${sx.toFixed(1)}" y2="${sy.toFixed(1)}" stroke="#111827" stroke-width="2.2" stroke-linecap="round"/>`);
-      dots.push(`<circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="5.2" fill="${g.bg}" stroke="#111827" stroke-width="2"/>`);
+      lines.push(`<line x1="${hx.toFixed(1)}" y1="${hy.toFixed(1)}" x2="${sx.toFixed(1)}" y2="${sy.toFixed(1)}" stroke="#334155" stroke-width="2" stroke-linecap="round"/>`);
+      dots.push(`<circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="4.6" fill="#0284c7" stroke="#111827" stroke-width="1.8"/>`);
     }
   }
   return `
     <svg class="recipe-mini-svg" viewBox="0 0 60 60" aria-hidden="true">
       ${lines.join('')}
-      <polygon points="${hexPts.join(' ')}" fill="#ffffff" stroke="#111827" stroke-width="2.4" stroke-linejoin="round"/>
-      <circle cx="${cx}" cy="${cy}" r="8.2" fill="none" stroke="#0284c7" stroke-width="2" stroke-dasharray="4 3"/>
+      <polygon points="${hexPts.join(' ')}" fill="#ffffff" stroke="#334155" stroke-width="2.2" stroke-linejoin="round"/>
+      <circle cx="${cx}" cy="${cy}" r="7.5" fill="none" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="3.5 3"/>
       ${dots.join('')}
     </svg>
   `;
@@ -91,24 +89,24 @@ function buildDetailRingSvg(pattern) {
     const gKey = pattern[i];
     const g = GROUPS[gKey];
     const isH = gKey === 'H';
-    sticks.push(`<line x1="${hx.toFixed(1)}" y1="${hy.toFixed(1)}" x2="${sx.toFixed(1)}" y2="${sy.toFixed(1)}" stroke="${isH ? '#94a3b8' : '#111827'}" stroke-width="${isH ? 2 : 4}" stroke-linecap="round"/>`);
+    sticks.push(`<line x1="${hx.toFixed(1)}" y1="${hy.toFixed(1)}" x2="${sx.toFixed(1)}" y2="${sy.toFixed(1)}" stroke="${isH ? '#cbd5e1' : '#111827'}" stroke-width="${isH ? 2 : 3.5}" stroke-linecap="round"/>`);
 
     const labelText = gKey.replace('CH3', 'CH₃').replace('NH2', 'NH₂').replace('NO2', 'NO₂').replace('SO3H', 'SO₃H');
     const helpMsg = isH
       ? `${i + 1}位：H（すいそ・未置換の位置）`
       : `${i + 1}位：${g.desc}`;
     const safeHelp = helpMsg.replace(/'/g, '&#39;');
-    const rNode = isH ? 13 : 20;
+    const rNode = isH ? 12 : 20;
     nodes.push(`
       <g class="detail-node-hit"
          onmouseenter="setDetailHelp('${safeHelp}')"
          onmouseleave="setDetailHelp()">
         <circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="${rNode}"
-          fill="${g.bg}" stroke="${isH ? '#94a3b8' : '#111827'}" stroke-width="${isH ? 2 : 3}"
+          fill="${isH ? '#ffffff' : '#e0f2fe'}" stroke="${isH ? '#cbd5e1' : '#111827'}" stroke-width="${isH ? 1.8 : 2.6}"
           ${isH ? 'stroke-dasharray="3 2"' : ''}/>
-        <text x="${sx.toFixed(1)}" y="${(sy + (isH ? 4 : 4)).toFixed(1)}"
-          text-anchor="middle" font-size="${isH ? 10 : (labelText.length >= 4 ? 9.5 : 11.5)}"
-          font-weight="900" fill="${g.fg}">${labelText}</text>
+        <text x="${sx.toFixed(1)}" y="${(sy + 4).toFixed(1)}"
+          text-anchor="middle" font-size="${isH ? 9.5 : (labelText.length >= 4 ? 9.5 : 11.5)}"
+          font-weight="900" fill="${isH ? '#94a3b8' : '#0f172a'}">${labelText}</text>
         <text x="${(cx + Math.cos(rad) * (rHex - 11)).toFixed(1)}" y="${(cy + Math.sin(rad) * (rHex - 11) + 3.5).toFixed(1)}"
           text-anchor="middle" font-size="9.5" font-weight="900" fill="#64748b">${i + 1}</text>
       </g>
@@ -117,8 +115,8 @@ function buildDetailRingSvg(pattern) {
   return `
     <svg class="detail-struct-svg" viewBox="0 0 200 200" aria-label="化合物の2D構造図">
       ${sticks.join('')}
-      <polygon points="${hexPts.join(' ')}" fill="#ffffff" stroke="#111827" stroke-width="4.5" stroke-linejoin="round"/>
-      <circle cx="${cx}" cy="${cy}" r="22" fill="none" stroke="#0284c7" stroke-width="3.5" stroke-dasharray="8 5"/>
+      <polygon points="${hexPts.join(' ')}" fill="#ffffff" stroke="#111827" stroke-width="4" stroke-linejoin="round"/>
+      <circle cx="${cx}" cy="${cy}" r="22" fill="none" stroke="#0284c7" stroke-width="3" stroke-dasharray="8 5"/>
       ${nodes.join('')}
     </svg>
   `;
@@ -155,8 +153,6 @@ function renderRecipeModal() {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = `filter-chip ${active ? 'is-active' : ''}`;
-      btn.style.background = g.bg;
-      btn.style.color = g.fg;
       btn.innerHTML = `${g.html}`;
       btn.onclick = () => toggleRecipeFilter(gKey);
       btn.onmouseenter = () => setRecipeHelp(`${g.desc}（クリックで絞り込み${active ? '解除' : ''}）`);
@@ -196,7 +192,6 @@ function renderRecipeModal() {
   }
 
   list.forEach((c, idx) => {
-    const uniqSubs = [...new Set(c.pattern.filter(g => g !== 'H'))];
     const card = document.createElement('button');
     card.type = 'button';
     card.className = 'recipe-item';
@@ -212,31 +207,18 @@ function renderRecipeModal() {
       ${buildMiniRingSvg(c.pattern)}
       <div class="recipe-card-body">
         <div class="recipe-card-top">
-          <span class="recipe-rank-pill rank-${c.rank}" data-rank="${c.rank}">RANK ${c.rank}</span>
+          <span class="recipe-rank-pill rank-${c.rank}">RANK ${c.rank}</span>
           <span class="recipe-card-pt">${c.score.toLocaleString()} pt</span>
         </div>
         <div class="recipe-card-name">${c.name}</div>
-        <div class="recipe-card-dots">
-          ${uniqSubs.map(gKey => {
-            const g = GROUPS[gKey];
-            const cnt = c.pattern.filter(x => x === gKey).length;
-            return `<span class="recipe-sub-mini" data-group="${gKey}" style="background:${g.bg}; color:${g.fg};">${g.html}${cnt > 1 ? `×${cnt}` : ''}</span>`;
-          }).join('')}
-        </div>
       </div>
     `;
 
-    // Interactive inner badges update the 1-line bottom help bar on hover
     const rankEl = card.querySelector('.recipe-rank-pill');
     if (rankEl) {
       rankEl.onmouseenter = (ev) => { ev.stopPropagation(); setRecipeHelp(RANK_HELP[c.rank]); };
       rankEl.onmouseleave = () => setRecipeHelp(cardHelp);
     }
-    card.querySelectorAll('.recipe-sub-mini').forEach(subEl => {
-      const gKey = subEl.dataset.group;
-      subEl.onmouseenter = (ev) => { ev.stopPropagation(); setRecipeHelp(GROUPS[gKey].desc); };
-      subEl.onmouseleave = () => setRecipeHelp(cardHelp);
-    });
 
     grid.appendChild(card);
   });
@@ -309,26 +291,29 @@ function renderRecipeDetail() {
   const nameEl = document.getElementById('detail-name');
   if (nameEl) nameEl.textContent = c.name;
 
+  const scoreInline = document.getElementById('detail-score-inline');
+  if (scoreInline) scoreInline.textContent = `${c.score.toLocaleString()} pt`;
+
   const iupacBox = document.getElementById('detail-iupac-box');
   const iupacText = document.getElementById('detail-iupac-text');
   if (iupacBox && iupacText) {
     if (c.iupac && c.iupac !== c.name) {
-      iupacBox.style.display = 'inline-flex';
       iupacText.textContent = c.iupac;
       iupacBox.onmouseenter = () => setDetailHelp(`IUPAC正式名：慣用名「${c.name}」の体系的な化学名です`);
       iupacBox.onmouseleave = () => setDetailHelp();
     } else {
-      iupacBox.style.display = 'inline-flex';
       iupacText.textContent = `${c.iupac}（慣用名と同一）`;
       iupacBox.onmouseenter = () => setDetailHelp('IUPAC命名法でもそのまま使われる正式名です');
       iupacBox.onmouseleave = () => setDetailHelp();
     }
   }
 
-  const scoreEl = document.getElementById('detail-stat-score');
+  // Collapse advanced score math section by default (progressive disclosure)
+  const moreBox = document.getElementById('detail-more-box');
+  if (moreBox) moreBox.open = false;
+
   const probEl = document.getElementById('detail-stat-prob');
   const hamEl = document.getElementById('detail-stat-hammett');
-  if (scoreEl) scoreEl.textContent = `${c.score.toLocaleString()} pt`;
   if (probEl) {
     const pct = c.drawProb * 100;
     probEl.textContent = pct >= 1 ? `${pct.toFixed(1)}%` : `${pct.toFixed(2)}%`;
@@ -347,8 +332,6 @@ function renderRecipeDetail() {
       const g = GROUPS[gKey];
       const pill = document.createElement('span');
       pill.className = 'detail-group-pill';
-      pill.style.background = g.bg;
-      pill.style.color = g.fg;
       pill.innerHTML = `
         <span>${g.html} ${g.name}${cnt > 1 ? ` ×${cnt}` : ''}</span>
         <span class="detail-dir-tag">${g.directing}</span>
@@ -360,7 +343,7 @@ function renderRecipeDetail() {
   }
 
   const triviaEl = document.getElementById('detail-trivia');
-  if (triviaEl) triviaEl.textContent = `🧪 ${c.trivia}`;
+  if (triviaEl) triviaEl.textContent = c.trivia;
 
   setDetailHelp();
 }
@@ -374,11 +357,11 @@ function renderRankingModal() {
     return;
   }
   list.forEach((r, i) => {
-    const medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `${i + 1}位`;
+    const medalClass = i < 3 ? `rank-medal rank-${i + 1}` : 'rank-medal';
     const row = document.createElement('div');
     row.style.cssText = 'display:flex; justify-content:space-between; align-items:center; padding:10px 14px; background:#f8fafc; border:2.5px solid #111827; border-radius:10px; font-weight:900;';
     row.innerHTML = `
-      <span>${medal}　${r.name}</span>
+      <span style="display:inline-flex; align-items:center;"><span class="${medalClass}">${i + 1}</span>${r.name}</span>
       <span style="color:#dc2626; font-size:16px;">${r.score.toLocaleString()} pt</span>
     `;
     body.appendChild(row);

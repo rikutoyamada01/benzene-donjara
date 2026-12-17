@@ -26,7 +26,7 @@ function renderSettingsModal() {
   const isPlaying = state.screen === 'playing';
   const titleEl = document.getElementById('settings-modal-title');
   if (titleEl) {
-    titleEl.textContent = isPlaying ? '☰ メニュー・設定' : '⚙️ ゲーム設定';
+    titleEl.textContent = isPlaying ? 'メニュー・設定' : 'ゲーム設定';
   }
   const ruleBadge = document.getElementById('settings-rule-badge');
   if (ruleBadge) {
@@ -76,16 +76,16 @@ function renderSettingsModal() {
   } else if (pending) {
     footer.innerHTML = `
       <button class="btn-settings-secondary" onclick="cancelSettingsChanges()">キャンセル (Esc)</button>
-      <button class="btn-settings-primary" onclick="applySettingsAndRestart()">✓ 適用してやり直す</button>
+      <button class="btn-settings-primary" onclick="applySettingsAndRestart()">適用してやり直す</button>
     `;
   } else {
     footer.innerHTML = `
       <div class="settings-footer-spacer">
-        <button class="btn-settings-secondary" onclick="restartFromMenu()">↻ やり直す</button>
-        <button class="btn-settings-secondary" onclick="openRankingFromMenu()">🏆 ランキング</button>
-        <button class="btn-settings-secondary" onclick="goToTitleFromMenu()">🏠 タイトルへ</button>
+        <button class="btn-settings-secondary" onclick="restartFromMenu()"><svg class="ui-ic ic-sm" aria-hidden="true"><use href="#ic-rotate"/></svg> やり直す</button>
+        <button class="btn-settings-secondary" onclick="openRankingFromMenu()"><svg class="ui-ic ic-sm" aria-hidden="true"><use href="#ic-trophy"/></svg> ランキング</button>
+        <button class="btn-settings-secondary" onclick="goToTitleFromMenu()"><svg class="ui-ic ic-sm" aria-hidden="true"><use href="#ic-home"/></svg> タイトルへ</button>
       </div>
-      <button class="btn-settings-primary" onclick="closeModals()">▶ ゲームにもどる (Esc)</button>
+      <button class="btn-settings-primary" onclick="closeModals()"><svg class="ui-ic ic-sm" aria-hidden="true"><use href="#ic-play"/></svg> ゲームにもどる (Esc)</button>
     `;
   }
 }

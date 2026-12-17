@@ -139,7 +139,7 @@ function playBenCutin(comp, onDone) {
   // Rank SS (Yakuman) & Rank S: Dramatic Phase 0 "Tame" (Anticipation Blackout -> Explosive Release!)
   if (rank === 'SS') {
     overlay.classList.add('is-blackout');
-    warnTitle.textContent = '⚠ 役 満 確 定 ⚠';
+    warnTitle.textContent = '【 役 満 確 定 】';
     warnTitle.style.color = '#fde047';
     warnSub.textContent = comp.name === 'ピクリン酸' ? '2,4,6-TRINITROPHENOL // DETONATION IMMINENT' : '2,4,6-TRINITROTOLUENE // LOCK-ON COMPLETE';
     warnBand.style.borderColor = '#ef4444';
@@ -152,7 +152,7 @@ function playBenCutin(comp, onDone) {
     state.cutinTimer = setTimeout(onDone, 2750);
   } else if (rank === 'S') {
     overlay.classList.add('is-blackout');
-    warnTitle.textContent = '⚡ 大 役 確 定 ⚡';
+    warnTitle.textContent = '【 大 役 確 定 】';
     warnTitle.style.color = '#7dd3fc';
     warnSub.textContent = `${comp.iupac.toUpperCase()}`;
     warnBand.style.borderColor = '#38bdf8';
@@ -237,7 +237,7 @@ function revealResultPanel(comp) {
     } else {
       breakdownEl.textContent = `役成立スコア：${comp.score.toLocaleString()} pt（のこり0ターン）`;
     }
-    triviaEl.textContent = `🧪 ${comp.trivia}`;
+    triviaEl.textContent = comp.trivia;
     rankLetter.textContent = rank;
 
     const stampBg = { SS: '#ef4444', S: '#f59e0b', A: '#38bdf8', B: '#22c55e' }[rank] || '#94a3b8';
@@ -251,7 +251,7 @@ function revealResultPanel(comp) {
     nameEl.textContent = fb.parts.length === 0 ? 'ただのベンゼン' : '未登録の芳香族化合物';
     iupacEl.textContent = fb.parts.length === 0 ? '置換基なし' : `構成：${fb.parts.join(' + ')}`;
     breakdownEl.textContent = fb.parts.length ? '登録された役が成立しなかったため 0 pt' : 'まずは1つ置換基をおいてみよう！';
-    triviaEl.textContent = '🧪 登録されている役を成立させるとスコアが入ります。次は画面右の「あと1手！」ガイドを頼りに有名化合物を狙ってみよう！';
+    triviaEl.textContent = '登録されている役を成立させるとスコアが入ります。次は画面右の「あと1手！」ガイドを頼りに有名化合物を狙ってみよう！';
     rankLetter.textContent = '-';
     stamp.style.background = '#cbd5e1';
     stamp.style.color = '#334155';
