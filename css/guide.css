@@ -1,0 +1,484 @@
+/* =========================================================================
+   1-PAGE HOW-TO-PLAY MODAL & INTERACTIVE TUTORIAL HUD (DESIGN.md Compliant)
+   ========================================================================= */
+
+/* --- 1-Page Arcade Instruction Card Modal (#guide-modal) --- */
+.guide-sheet {
+  width: min(860px, 95vw);
+  max-height: 88vh;
+}
+
+.guide-body {
+  padding: 14px 16px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow-y: auto;
+  background: var(--surface-sub);
+}
+
+/* Top Row: 3-Step Visual Flow */
+.guide-steps-row {
+  display: grid;
+  grid-template-columns: 1fr 22px 1fr 22px 1fr;
+  align-items: stretch;
+  gap: 6px;
+}
+
+.guide-step-arrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--lab-blue);
+}
+
+.guide-step-card {
+  background: var(--surface);
+  border: 3px solid var(--ink);
+  border-radius: 12px;
+  box-shadow: 3px 3px 0 var(--ink);
+  padding: 10px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.guide-step-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.guide-step-num {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  background: var(--ink);
+  color: var(--accent-yellow);
+  font-size: 13px;
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.guide-step-title {
+  font-size: 13.5px;
+  font-weight: 900;
+  color: var(--ink);
+  line-height: 1.25;
+}
+
+.guide-step-diagram {
+  background: var(--lab-tint);
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  height: 76px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 6px;
+}
+
+.guide-step-diagram svg {
+  height: 66px;
+  width: auto;
+  max-width: 100%;
+  display: block;
+}
+
+.guide-step-desc {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-sub);
+  line-height: 1.45;
+}
+
+.guide-step-desc strong {
+  color: var(--ink);
+  font-weight: 900;
+}
+
+/* Bottom Row: 2-Column Rules & Tips */
+.guide-bottom-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.guide-panel {
+  background: var(--surface);
+  border: 3px solid var(--ink);
+  border-radius: 12px;
+  box-shadow: 3px 3px 0 var(--ink);
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.guide-panel-title {
+  font-size: 12.5px;
+  font-weight: 900;
+  color: var(--lab-blue);
+  letter-spacing: 0.03em;
+  border-bottom: 2px solid var(--surface-muted);
+  padding-bottom: 5px;
+}
+
+.guide-rule-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.45;
+}
+
+.guide-rule-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+}
+
+.guide-bullet {
+  width: 7px;
+  height: 7px;
+  border-radius: 2px;
+  background: var(--lab-blue);
+  border: 1.5px solid var(--ink);
+  margin-top: 5px;
+  flex-shrink: 0;
+}
+
+.guide-bullet.is-warn {
+  background: var(--score-red);
+}
+
+.guide-rot-box {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--lab-tint);
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  padding: 6px 10px;
+}
+
+.guide-rot-box svg {
+  width: 126px;
+  height: 50px;
+  flex-shrink: 0;
+}
+
+.guide-rot-caption {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--ink);
+  line-height: 1.38;
+}
+
+.guide-rot-caption span {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-sub);
+  margin-top: 1px;
+}
+
+.guide-warn-pill {
+  display: inline-block;
+  background: #fee2e2;
+  color: var(--score-red);
+  border: 1.5px solid var(--ink);
+  border-radius: 5px;
+  padding: 0 5px;
+  font-size: 11px;
+  font-weight: 900;
+}
+
+/* Guide Modal Footer Actions */
+.guide-actions-bar {
+  background: var(--surface-muted);
+  border-top: 3px solid var(--ink);
+  padding: 10px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.btn-guide-tutorial {
+  height: 40px;
+  padding: 0 18px;
+  border-radius: 10px;
+  border: 3px solid var(--ink);
+  background: var(--accent-yellow);
+  color: var(--ink);
+  font-size: 13.5px;
+  font-weight: 900;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  box-shadow: 0 4px 0 var(--ink);
+  transition: transform 0.06s, box-shadow 0.06s, filter 0.1s;
+}
+
+.btn-guide-tutorial:hover {
+  filter: brightness(1.04);
+}
+
+.btn-guide-tutorial:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--ink);
+}
+
+.btn-guide-close {
+  height: 40px;
+  padding: 0 18px;
+  border-radius: 10px;
+  border: 3px solid var(--ink);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 900;
+  cursor: pointer;
+  box-shadow: 0 4px 0 var(--ink);
+  transition: transform 0.06s, box-shadow 0.06s, background 0.1s;
+}
+
+.btn-guide-close:hover {
+  background: var(--hover-yellow);
+}
+
+.btn-guide-close:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--ink);
+}
+
+/* --- Interactive Tutorial HUD Panel (#tutorial-hud) --- */
+.tutorial-hud {
+  position: absolute;
+  left: 16px;
+  top: 12px;
+  width: min(304px, 28vw);
+  background: var(--surface);
+  border: 4px solid var(--ink);
+  border-radius: 14px;
+  box-shadow: 5px 5px 0 var(--ink);
+  padding: 11px 13px 12px;
+  z-index: var(--z-reach);
+  display: none;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.tutorial-hud.is-visible {
+  display: flex;
+}
+
+.tutorial-hud.is-nudge {
+  animation: tutNudge 0.28s ease;
+}
+
+@keyframes tutNudge {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-6px); }
+  60% { transform: translateX(6px); }
+}
+
+.tutorial-hud-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.tutorial-hud-meta {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.tutorial-badge {
+  background: var(--ink);
+  color: var(--accent-yellow);
+  font-size: 11px;
+  font-weight: 900;
+  padding: 2px 8px;
+  border-radius: 6px;
+  letter-spacing: 0.04em;
+}
+
+.tutorial-step-num {
+  font-size: 12px;
+  font-weight: 900;
+  color: var(--lab-blue);
+  font-family: ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.tutorial-exit-btn {
+  height: 24px;
+  padding: 0 9px;
+  border-radius: 6px;
+  border: 2px solid var(--ink);
+  background: var(--surface-muted);
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 900;
+  cursor: pointer;
+  box-shadow: 0 2px 0 var(--ink);
+}
+
+.tutorial-exit-btn:hover {
+  background: var(--hover-yellow);
+}
+
+.tutorial-exit-btn:active {
+  transform: translateY(1px);
+  box-shadow: 0 1px 0 var(--ink);
+}
+
+.tutorial-dots {
+  display: flex;
+  gap: 5px;
+}
+
+.tutorial-dot {
+  flex: 1;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--surface-muted);
+  border: 1.5px solid var(--ink);
+}
+
+.tutorial-dot.is-done {
+  background: var(--action-green);
+}
+
+.tutorial-dot.is-current {
+  background: var(--accent-yellow);
+}
+
+.tutorial-title {
+  font-size: 13.5px;
+  font-weight: 900;
+  color: var(--ink);
+  line-height: 1.3;
+}
+
+.tutorial-body {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-sub);
+  line-height: 1.48;
+}
+
+.tutorial-body strong {
+  color: var(--ink);
+  font-weight: 900;
+}
+
+.tutorial-action-hint {
+  background: var(--lab-tint);
+  border: 2px solid var(--lab-blue);
+  border-radius: 8px;
+  padding: 6px 9px;
+  font-size: 12px;
+  font-weight: 900;
+  color: var(--ink);
+  line-height: 1.35;
+}
+
+.tutorial-action-hint.is-warn {
+  background: #fef9c3;
+  border-color: var(--ink);
+  color: var(--score-red);
+}
+
+/* --- Tutorial Target Highlighting --- */
+.tut-spotlight {
+  outline: 4px solid var(--accent-yellow) !important;
+  outline-offset: 3px;
+  animation: tutPulse 1.05s ease-in-out infinite;
+}
+
+.vertex-slot.tut-target {
+  box-shadow: 0 0 0 4px var(--accent-yellow), 0 5px 0 var(--ink) !important;
+  animation: tutVertexPulse 0.95s ease-in-out infinite;
+}
+
+@keyframes tutPulse {
+  0%, 100% { outline-color: #fde047; outline-offset: 3px; }
+  50% { outline-color: #f97316; outline-offset: 6px; }
+}
+
+@keyframes tutVertexPulse {
+  0%, 100% { transform: translate(-50%, -50%) scale(1); }
+  50% { transform: translate(-50%, -50%) scale(1.1); }
+}
+
+body.reduced-motion .tut-spotlight,
+body.reduced-motion .vertex-slot.tut-target,
+body.reduced-motion .tutorial-hud.is-nudge {
+  animation: none;
+}
+
+/* Result screen tutorial completion badge */
+.res-tut-badge {
+  display: none;
+  background: var(--accent-yellow);
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 900;
+  padding: 2px 9px;
+  border-radius: 99px;
+  border: 2px solid var(--ink);
+}
+
+.res-tut-badge.is-visible {
+  display: inline-block;
+}
+
+/* Responsive adjustments */
+@media (max-width: 980px) {
+  .tutorial-hud {
+    left: 10px;
+    top: 6px;
+    width: min(250px, 32vw);
+    padding: 9px 10px;
+  }
+}
+
+@media (max-width: 760px) {
+  .guide-steps-row {
+    grid-template-columns: 1fr;
+  }
+  .guide-step-arrow {
+    display: none;
+  }
+  .guide-bottom-grid {
+    grid-template-columns: 1fr;
+  }
+  .guide-actions-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .btn-guide-tutorial,
+  .btn-guide-close {
+    justify-content: center;
+  }
+  .tutorial-hud {
+    position: fixed;
+    left: 10px;
+    right: 10px;
+    top: 68px;
+    width: auto;
+  }
+}

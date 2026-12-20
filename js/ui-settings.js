@@ -82,6 +82,7 @@ function renderSettingsModal() {
     footer.innerHTML = `
       <div class="settings-footer-spacer">
         <button class="btn-settings-secondary" onclick="restartFromMenu()"><svg class="ui-ic ic-sm" aria-hidden="true"><use href="#ic-rotate"/></svg> やり直す</button>
+        <button class="btn-settings-secondary" onclick="startTutorialFromMenu()"><svg class="ui-ic ic-sm" aria-hidden="true"><use href="#ic-help"/></svg> チュートリアル</button>
         <button class="btn-settings-secondary" onclick="openRankingFromMenu()"><svg class="ui-ic ic-sm" aria-hidden="true"><use href="#ic-trophy"/></svg> ランキング</button>
         <button class="btn-settings-secondary" onclick="goToTitleFromMenu()"><svg class="ui-ic ic-sm" aria-hidden="true"><use href="#ic-home"/></svg> タイトルへ</button>
       </div>
@@ -135,6 +136,7 @@ function selectSettingReducedMotion(enabled) {
 }
 
 function applySettingsAndRestart() {
+  if (typeof endTutorial === 'function') endTutorial(false);
   state.drawMode = settingsDraft.drawMode;
   state.maxTurns = settingsDraft.maxTurns;
   persistSettings();
@@ -153,7 +155,16 @@ function cancelSettingsChanges() {
 function restartFromMenu() {
   closeModals();
   SFX.cursor();
-  resetGame();
+  if (typeof isTutorialActive === 'function' && isTutorialActive()) {
+    beginTutorialSession();
+  } else {
+    resetGame();
+  }
+}
+
+function startTutorialFromMenu() {
+  closeModals();
+  startTutorial();
 }
 
 function openRankingFromMenu() {

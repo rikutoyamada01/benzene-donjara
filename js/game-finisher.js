@@ -176,6 +176,8 @@ function triggerBen(isAutoEnd = false) {
   if (state.gameOver) return;
   const comp = lookupCompound(state.ring);
   if (!isAutoEnd && !comp) return;
+  if (!isAutoEnd && typeof canTutorialPerform === 'function' && !canTutorialPerform('ben', state.selectedVertex)) return;
+  if (!isAutoEnd && typeof onTutorialActionCompleted === 'function') onTutorialActionCompleted('ben', state.selectedVertex);
 
   state.gameOver = true;
   currentBenComp = comp;
@@ -217,6 +219,8 @@ function revealResultPanel(comp) {
   const breakdownEl = document.getElementById('res-breakdown');
   const triviaEl = document.getElementById('res-trivia');
   const newRecEl = document.getElementById('res-new-rec');
+  const tutBadgeEl = document.getElementById('res-tut-badge');
+  const retryBtnEl = document.getElementById('btn-result-retry');
 
   let finalScore = 0;
   let rank = 'NONE';
@@ -257,8 +261,13 @@ function revealResultPanel(comp) {
     stamp.style.color = '#334155';
   }
 
-  const isNew = saveScore(recName, finalScore, rank);
+  const tutMode = typeof isTutorialActive === 'function' && isTutorialActive();
+  const isNew = tutMode ? false : saveScore(recName, finalScore, rank);
   newRecEl.style.display = (isNew && finalScore > 0) ? 'inline-block' : 'none';
+  if (tutBadgeEl) tutBadgeEl.classList.toggle('is-visible', tutMode);
+  if (retryBtnEl) {
+    retryBtnEl.textContent = tutMode ? '本番をあそぶ！ [Enter / Space]' : 'もう一回あそぶ！ [Enter / Space]';
+  }
 
   panel.style.display = 'block';
   resultPanelOpenedAt = performance.now();

@@ -9,6 +9,7 @@ const recipeUi = {
 
 const RECIPE_DEFAULT_HELP = 'カードをクリック：くわしく見る ／ 置換基チップ：複数えらんで絞り込み ／ Esc：とじる';
 const DETAIL_DEFAULT_HELP = '属性や置換基にカーソルを合わせると1行解説が出ます ／ ←→：前後の役 ／ Esc：一覧へもどる';
+const GUIDE_DEFAULT_HELP = 'はじめての方は左下の「チュートリアルで体験する」がおすすめです ／ ?キーでいつでも開けます';
 
 const RANK_HELP = {
   SS: 'ランク SS（2,500 pt〜）：最高難易度の伝説の大役。専用役満演出が発動します',
@@ -27,9 +28,15 @@ function setDetailHelp(text) {
   if (el) el.textContent = text || DETAIL_DEFAULT_HELP;
 }
 
+function setGuideHelp(text) {
+  const el = document.getElementById('guide-help-text');
+  if (el) el.textContent = text || GUIDE_DEFAULT_HELP;
+}
+
 function openModal(id) {
   if (id === 'recipe-modal') renderRecipeModal();
   if (id === 'ranking-modal') renderRankingModal();
+  if (id === 'guide-modal') setGuideHelp();
   document.getElementById(id).classList.add('open');
   SFX.cursor();
 }

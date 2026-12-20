@@ -176,4 +176,5 @@ function renderAll() {
   renderRing();
   renderDrawnTiles();
   renderBottomControls();
+  if (typeof renderTutorialHud === 'function') renderTutorialHud();
 }

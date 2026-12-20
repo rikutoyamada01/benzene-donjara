@@ -35,6 +35,15 @@ window.addEventListener('keydown', (e) => {
     }
     return;
   }
+  if (e.key === '?' || e.key === 'h' || e.key === 'H') {
+    if (e.repeat) return;
+    if (anyModal) {
+      if (anyModal.id === 'guide-modal') closeModals();
+    } else {
+      openModal('guide-modal');
+    }
+    return;
+  }
   if (anyModal) return;
 
   if (state.screen === 'title') {
@@ -55,7 +64,7 @@ window.addEventListener('keydown', (e) => {
       if (state.inCutin) {
         skipBenCutin(); // Instant skip (preserves replay vs initial callback)!
       } else if (performance.now() - resultPanelOpenedAt >= 350) {
-        resetGame(); // Instant retry after short anti-accidental-skip guard!
+        handleResultRetry(); // Instant retry (or exit tutorial to real game) after short guard!
       }
     }
     return;

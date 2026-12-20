@@ -56,6 +56,7 @@ function applyTitleScreenImmediate() {
   cancelAllFx(true);
   stopMolSim();
   closeModals();
+  if (typeof endTutorial === 'function' && isTutorialActive()) endTutorial(true);
 
   state.screen = 'title';
   state.gameOver = false;
