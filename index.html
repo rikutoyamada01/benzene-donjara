@@ -115,6 +115,15 @@
           <span id="title-rule-summary" class="btn-title-start-sub">[Enter / Space]  1枚引き・6ターン</span>
         </button>
 
+        <button id="btn-title-tutorial" class="btn-title-tutorial"
+          onclick="startTutorial()"
+          onmouseenter="setTitleHelp('はじめての方におすすめ！本編と同じ盤面で40秒の体験チュートリアルをはじめます')"
+          onfocus="setTitleHelp('はじめての方におすすめ！本編と同じ盤面で40秒の体験チュートリアルをはじめます')"
+          onmouseleave="setTitleHelp()">
+          <span class="btn-title-tut-badge">はじめての方</span>
+          <span class="btn-title-tut-label"><svg class="ui-ic ic-sm" aria-hidden="true"><use href="#ic-play"/></svg> 40秒チュートリアルで体験！</span>
+        </button>
+
         <div class="title-sub-buttons">
           <button class="btn-title-sub btn-title-guide"
             onclick="openModal('guide-modal')"
@@ -345,6 +354,7 @@
             </div>
 
             <div id="res-trivia" class="res-trivia"></div>
+            <div id="res-tut-praise" class="res-tut-praise">操作マスター！早上がりも安全撤退もバッチリ。本番でハイスコアをねらおう！</div>
           </div>
 
           <div style="display:flex; gap:8px; align-items:stretch;">
@@ -560,22 +570,22 @@
               <span class="guide-step-title">ひいて、おく</span>
             </div>
             <div class="guide-step-diagram" aria-hidden="true">
-              <svg viewBox="0 0 180 68">
+              <svg viewBox="0 0 184 68">
                 <!-- Drawn tile -->
-                <rect x="6" y="16" width="38" height="36" rx="7" fill="#bae6fd" stroke="#111827" stroke-width="2.5"/>
-                <text x="25" y="38" text-anchor="middle" font-size="13" font-weight="900" fill="#0c4a6e">OH</text>
+                <rect x="4" y="15" width="40" height="38" rx="7" fill="#bae6fd" stroke="#111827" stroke-width="2.5"/>
+                <text x="24" y="39" text-anchor="middle" font-size="14" font-weight="900" fill="#0c4a6e">OH</text>
                 <!-- Arrow -->
-                <path d="M52 34 H76 M70 28 L77 34 L70 40" fill="none" stroke="#0284c7" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M51 34 H74 M68 28 L75 34 L68 40" fill="none" stroke="#0284c7" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
                 <!-- Benzene ring with slot 1 highlighted -->
-                <line x1="126" y1="20" x2="126" y2="11" stroke="#111827" stroke-width="2.5" stroke-linecap="round"/>
-                <polygon points="126,20 144,30 144,48 126,58 108,48 108,30" fill="#ffffff" stroke="#111827" stroke-width="2.8" stroke-linejoin="round"/>
-                <circle cx="126" cy="39" r="9" fill="none" stroke="#0284c7" stroke-width="2" stroke-dasharray="4 3"/>
-                <circle cx="126" cy="10" r="9.5" fill="#fde047" stroke="#111827" stroke-width="2.2"/>
-                <text x="126" y="13.5" text-anchor="middle" font-size="8.5" font-weight="900" fill="#111827">OH</text>
-                <text x="158" y="25" font-size="9" font-weight="900" fill="#475569">1〜6位</text>
+                <line x1="118" y1="21" x2="118" y2="11" stroke="#111827" stroke-width="2.5" stroke-linecap="round"/>
+                <polygon points="118,21 136,31 136,49 118,59 100,49 100,31" fill="#ffffff" stroke="#111827" stroke-width="2.8" stroke-linejoin="round"/>
+                <circle cx="118" cy="40" r="9" fill="none" stroke="#0284c7" stroke-width="2" stroke-dasharray="4 3"/>
+                <circle cx="118" cy="11" r="10.5" fill="#fde047" stroke="#111827" stroke-width="2.2"/>
+                <text x="118" y="15" text-anchor="middle" font-size="10.5" font-weight="900" fill="#111827">OH</text>
+                <text x="142" y="25" font-size="11" font-weight="900" fill="#475569">1〜6位</text>
               </svg>
             </div>
-            <p class="guide-step-desc">毎ターンひいたパーツ（官能基）を、6角形のすきな場所（1〜6位）に<strong>「おく！」</strong>（ダブルクリックでもOK）。</p>
+            <p class="guide-step-desc">ひいたパーツを6角形のすきな場所（1〜6位）に<strong>「おく！」</strong>（ダブルクリックOK）。</p>
           </div>
 
           <div class="guide-step-arrow" aria-hidden="true">
@@ -589,24 +599,24 @@
               <span class="guide-step-title">役をつくる</span>
             </div>
             <div class="guide-step-diagram" aria-hidden="true">
-              <svg viewBox="0 0 212 68">
+              <svg viewBox="0 0 216 68">
                 <!-- 1-sub ring -->
-                <polygon points="30,22 44,30 44,46 30,54 16,46 16,30" fill="#ffffff" stroke="#111827" stroke-width="2.4" stroke-linejoin="round"/>
-                <circle cx="30" cy="38" r="7" fill="none" stroke="#0284c7" stroke-width="1.8" stroke-dasharray="3 2.5"/>
-                <circle cx="30" cy="13" r="6.5" fill="#bae6fd" stroke="#111827" stroke-width="2"/>
-                <text x="30" y="65" text-anchor="middle" font-size="9" font-weight="900" fill="#475569">1個でも役!</text>
+                <polygon points="30,20 44,28 44,44 30,52 16,44 16,28" fill="#ffffff" stroke="#111827" stroke-width="2.4" stroke-linejoin="round"/>
+                <circle cx="30" cy="36" r="7" fill="none" stroke="#0284c7" stroke-width="1.8" stroke-dasharray="3 2.5"/>
+                <circle cx="30" cy="11" r="6.5" fill="#bae6fd" stroke="#111827" stroke-width="2"/>
+                <text x="30" y="65" text-anchor="middle" font-size="10.5" font-weight="900" fill="#475569">1個で役!</text>
                 <!-- Upgrade arrow -->
-                <path d="M56 36 H80 M74 30 L81 36 L74 42" fill="none" stroke="#0284c7" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M55 36 H77 M71 30 L78 36 L71 42" fill="none" stroke="#0284c7" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
                 <!-- 2-sub ring -->
-                <polygon points="108,22 122,30 122,46 108,54 94,46 94,30" fill="#fef9c3" stroke="#111827" stroke-width="2.4" stroke-linejoin="round"/>
-                <circle cx="108" cy="38" r="7" fill="none" stroke="#f59e0b" stroke-width="1.8" stroke-dasharray="3 2.5"/>
-                <circle cx="108" cy="13" r="6.5" fill="#bae6fd" stroke="#111827" stroke-width="2"/>
-                <circle cx="108" cy="61" r="6.5" fill="#fde047" stroke="#111827" stroke-width="2"/>
-                <text x="168" y="34" text-anchor="middle" font-size="11" font-weight="900" fill="#dc2626">点数UP!</text>
-                <text x="168" y="48" text-anchor="middle" font-size="9.5" font-weight="900" fill="#111827">2〜4個で大役</text>
+                <polygon points="104,20 118,28 118,44 104,52 90,44 90,28" fill="#fef9c3" stroke="#111827" stroke-width="2.4" stroke-linejoin="round"/>
+                <circle cx="104" cy="36" r="7" fill="none" stroke="#f59e0b" stroke-width="1.8" stroke-dasharray="3 2.5"/>
+                <circle cx="104" cy="11" r="6.5" fill="#bae6fd" stroke="#111827" stroke-width="2"/>
+                <circle cx="104" cy="60" r="6.5" fill="#fde047" stroke="#111827" stroke-width="2"/>
+                <text x="169" y="33" text-anchor="middle" font-size="12.5" font-weight="900" fill="#dc2626">点数UP!</text>
+                <text x="169" y="49" text-anchor="middle" font-size="11" font-weight="900" fill="#111827">2〜4個で大役</text>
               </svg>
             </div>
-            <p class="guide-step-desc"><strong>1個おくだけでも有名な化学物質（＝役）</strong>が完成！さらに組み合わせて2〜4個の大役もねらえます。</p>
+            <p class="guide-step-desc"><strong>1個だけでも役が完成！</strong>さらに組み合わせて2〜4個の大役もねらえます。</p>
           </div>
 
           <div class="guide-step-arrow" aria-hidden="true">
@@ -620,15 +630,15 @@
               <span class="guide-step-title">「ベン！！」でアガリ</span>
             </div>
             <div class="guide-step-diagram" aria-hidden="true">
-              <svg viewBox="0 0 184 68">
-                <rect x="8" y="12" width="84" height="44" rx="10" fill="#fde047" stroke="#111827" stroke-width="3"/>
-                <text x="50" y="39" text-anchor="middle" font-size="16" font-weight="900" fill="#111827">ベン！！</text>
-                <rect x="102" y="13" width="76" height="20" rx="5" fill="#111827"/>
-                <text x="140" y="26.5" text-anchor="middle" font-size="9.5" font-weight="900" fill="#fde047">早上がりボーナス</text>
-                <text x="140" y="51" text-anchor="middle" font-size="14" font-weight="900" fill="#dc2626">最大 +30%</text>
+              <svg viewBox="0 0 188 68">
+                <rect x="6" y="12" width="84" height="44" rx="10" fill="#fde047" stroke="#111827" stroke-width="3"/>
+                <text x="48" y="40" text-anchor="middle" font-size="16" font-weight="900" fill="#111827">ベン！！</text>
+                <rect x="98" y="12" width="84" height="21" rx="5" fill="#111827"/>
+                <text x="140" y="26.5" text-anchor="middle" font-size="10.5" font-weight="900" fill="#fde047">早上がりボーナス</text>
+                <text x="140" y="52" text-anchor="middle" font-size="15" font-weight="900" fill="#dc2626">最大 +30%</text>
               </svg>
             </div>
-            <p class="guide-step-desc">役ができたら好きな時に<strong>「ベン！！」</strong>！のこりターンが多いほど<strong>早上がりボーナス</strong>が加算されます。</p>
+            <p class="guide-step-desc">役ができたら<strong>「ベン！！」</strong>！のこりターンが多いほど<strong>早上がりボーナス</strong>！</p>
           </div>
         </div>
 
@@ -652,12 +662,12 @@
               </svg>
               <div class="guide-rot-caption">
                 回転・裏返ししても同じ役！
-                <span>位置関係（となり・1つおき・向かい側）だけで判定</span>
+                <span>となり・1つおき・向かい側だけで判定</span>
               </div>
             </div>
             <ul class="guide-rule-list">
-              <li><span class="guide-bullet"></span><span>すでにあるパーツの上から<strong>上書き交換OK</strong>。</span></li>
-              <li><span class="guide-bullet"></span><span>いらない牌は<strong>「パス」</strong>、消したい牌は<strong>「Hにもどす」</strong>（各1ターン消費）。</span></li>
+              <li><span class="guide-bullet"></span><span><strong>上書きOK</strong>：置いたパーツの上から交換できます。</span></li>
+              <li><span class="guide-bullet"></span><span><strong>パス / Hにもどす</strong>：不要牌を流す・消す（各1T消費）。</span></li>
             </ul>
           </div>
 
@@ -665,9 +675,9 @@
           <div class="guide-panel">
             <div class="guide-panel-title">化学を知らなくても勝てるコツ</div>
             <ul class="guide-rule-list">
-              <li><span class="guide-bullet"></span><span>右に出る<strong>「あと1手で完成！」</strong>をクリックすると、置く場所を自動で選んでくれます。</span></li>
-              <li><span class="guide-bullet"></span><span><strong>「役一覧」→「今の盤面で絞る」</strong>で、今あるパーツから狙える役だけを表示できます。</span></li>
-              <li><span class="guide-bullet is-warn"></span><span><span class="guide-warn-pill">注意</span> のこり0ターンで役がないと <strong>0 pt</strong>！大役が間に合わないときは「Hにもどす」や早上がりで手堅く点を取りましょう。</span></li>
+              <li><span class="guide-bullet"></span><span><strong>「あと1手で完成！」</strong>：押すと置く場所を自動選択。</span></li>
+              <li><span class="guide-bullet"></span><span><strong>「役一覧」→「今の盤面で絞る」</strong>：狙える役だけ表示。</span></li>
+              <li><span class="guide-bullet is-warn"></span><span><span class="guide-warn-pill">注意</span> <strong>0ターンで役なしは 0 pt</strong>！撤退や早上がりで回避。</span></li>
             </ul>
           </div>
         </div>

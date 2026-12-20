@@ -366,15 +366,66 @@
   background: var(--accent-yellow);
 }
 
+/* Title Screen Direct Tutorial CTA (Sakurai #085 & #145) */
+.btn-title-tutorial {
+  width: min(360px, 84vw);
+  height: 44px;
+  padding: 0 16px;
+  background: var(--surface);
+  color: var(--ink);
+  border: 3.5px solid var(--ink);
+  border-radius: 12px;
+  box-shadow: 4px 4px 0 var(--ink);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.1s ease;
+}
+
+.btn-title-tutorial:hover,
+.btn-title-tutorial:focus-visible {
+  background: var(--hover-yellow);
+  transform: translate(-1px, -1px);
+  box-shadow: 5px 5px 0 var(--ink);
+  outline: none;
+}
+
+.btn-title-tutorial:active {
+  transform: translate(3px, 3px);
+  box-shadow: 1px 1px 0 var(--ink);
+}
+
+.btn-title-tut-badge {
+  background: var(--lab-blue);
+  color: #ffffff;
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+  padding: 1px 7px;
+  font-size: 11px;
+  font-weight: 900;
+  white-space: nowrap;
+}
+
+.btn-title-tut-label {
+  font-size: 14px;
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+
 .tutorial-title {
-  font-size: 13.5px;
+  font-size: 15px;
   font-weight: 900;
   color: var(--ink);
   line-height: 1.3;
 }
 
 .tutorial-body {
-  font-size: 12px;
+  font-size: 13.5px;
   font-weight: 700;
   color: var(--text-sub);
   line-height: 1.48;
@@ -385,12 +436,20 @@
   font-weight: 900;
 }
 
+.tut-em {
+  color: var(--score-red);
+  font-weight: 900;
+  background: #fef9c3;
+  padding: 0 4px;
+  border-radius: 4px;
+}
+
 .tutorial-action-hint {
   background: var(--lab-tint);
-  border: 2px solid var(--lab-blue);
+  border: 2.5px solid var(--lab-blue);
   border-radius: 8px;
-  padding: 6px 9px;
-  font-size: 12px;
+  padding: 7px 10px;
+  font-size: 12.5px;
   font-weight: 900;
   color: var(--ink);
   line-height: 1.35;
@@ -402,7 +461,7 @@
   color: var(--score-red);
 }
 
-/* --- Tutorial Target Highlighting --- */
+/* --- Tutorial Target Highlighting & 'ここ！' Callout Badge (Sakurai #018) --- */
 .tut-spotlight {
   outline: 4px solid var(--accent-yellow) !important;
   outline-offset: 3px;
@@ -412,6 +471,32 @@
 .vertex-slot.tut-target {
   box-shadow: 0 0 0 4px var(--accent-yellow), 0 5px 0 var(--ink) !important;
   animation: tutVertexPulse 0.95s ease-in-out infinite;
+}
+
+.vertex-slot.tut-target::after {
+  content: 'ここ！';
+  position: absolute;
+  left: 50%;
+  top: -32px;
+  transform: translateX(-50%);
+  background: var(--accent-yellow);
+  color: var(--ink);
+  border: 2.5px solid var(--ink);
+  border-radius: 8px;
+  padding: 2px 8px;
+  font-size: 12px;
+  font-weight: 900;
+  line-height: 1.2;
+  white-space: nowrap;
+  box-shadow: 2px 2px 0 var(--ink);
+  pointer-events: none;
+  z-index: 35;
+  animation: tutTagBob 0.75s ease-in-out infinite;
+}
+
+@keyframes tutTagBob {
+  0%, 100% { transform: translate(-50%, 0); }
+  50% { transform: translate(-50%, -4px); }
 }
 
 @keyframes tutPulse {
@@ -426,11 +511,12 @@
 
 body.reduced-motion .tut-spotlight,
 body.reduced-motion .vertex-slot.tut-target,
+body.reduced-motion .vertex-slot.tut-target::after,
 body.reduced-motion .tutorial-hud.is-nudge {
   animation: none;
 }
 
-/* Result screen tutorial completion badge */
+/* Result screen tutorial completion badge & praise box (Sakurai #095) */
 .res-tut-badge {
   display: none;
   background: var(--accent-yellow);
@@ -446,12 +532,30 @@ body.reduced-motion .tutorial-hud.is-nudge {
   display: inline-block;
 }
 
+.res-tut-praise {
+  display: none;
+  margin: 8px 0 10px;
+  padding: 8px 11px;
+  background: var(--hover-yellow);
+  border: 3px solid var(--ink);
+  border-radius: 10px;
+  box-shadow: 3px 3px 0 var(--ink);
+  font-size: 12.5px;
+  font-weight: 900;
+  color: var(--ink);
+  line-height: 1.4;
+}
+
+.res-tut-praise.is-visible {
+  display: block;
+}
+
 /* Responsive adjustments */
 @media (max-width: 980px) {
   .tutorial-hud {
     left: 10px;
     top: 6px;
-    width: min(250px, 32vw);
+    width: min(264px, 32vw);
     padding: 9px 10px;
   }
 }

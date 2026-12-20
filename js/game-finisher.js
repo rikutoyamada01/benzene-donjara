@@ -265,6 +265,8 @@ function revealResultPanel(comp) {
   const isNew = tutMode ? false : saveScore(recName, finalScore, rank);
   newRecEl.style.display = (isNew && finalScore > 0) ? 'inline-block' : 'none';
   if (tutBadgeEl) tutBadgeEl.classList.toggle('is-visible', tutMode);
+  const tutPraiseEl = document.getElementById('res-tut-praise');
+  if (tutPraiseEl) tutPraiseEl.classList.toggle('is-visible', tutMode && Boolean(comp));
   if (retryBtnEl) {
     retryBtnEl.textContent = tutMode ? '本番をあそぶ！ [Enter / Space]' : 'もう一回あそぶ！ [Enter / Space]';
   }
@@ -275,10 +277,10 @@ function revealResultPanel(comp) {
   SFX.fanfare(rank);
   cutinSubTimers.push(setTimeout(() => SFX.stamp(), 200));
 
-  if (rank === 'SS' || rank === 'S') {
+  if (rank === 'SS' || rank === 'S' || (tutMode && comp)) {
     cutinSubTimers.push(setTimeout(() => {
-      spawnConfettiBurst(window.innerWidth * 0.22, window.innerHeight * 0.3, 45);
-      spawnConfettiBurst(window.innerWidth * 0.78, window.innerHeight * 0.3, 45);
+      spawnConfettiBurst(window.innerWidth * 0.22, window.innerHeight * 0.3, tutMode ? 36 : 45);
+      spawnConfettiBurst(window.innerWidth * 0.78, window.innerHeight * 0.3, tutMode ? 36 : 45);
     }, 220));
   }
 
