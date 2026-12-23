@@ -268,7 +268,11 @@ function revealResultPanel(comp) {
   const tutPraiseEl = document.getElementById('res-tut-praise');
   if (tutPraiseEl) tutPraiseEl.classList.toggle('is-visible', tutMode && Boolean(comp));
   if (retryBtnEl) {
-    retryBtnEl.textContent = tutMode ? '本番をあそぶ！ [Enter / Space]' : 'もう一回あそぶ！ [Enter / Space]';
+    retryBtnEl.textContent = tutMode ? '本番をあそぶ！' : 'もう一回あそぶ！';
+  }
+  const replayBtnEl = document.getElementById('btn-replay-finisher');
+  if (replayBtnEl) {
+    replayBtnEl.style.display = comp ? '' : 'none';
   }
 
   panel.style.display = 'block';

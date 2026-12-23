@@ -5,11 +5,13 @@ const recipeUi = {
   selectedGroups: new Set(),
   filteredList: [],
   detailIdx: -1,
+  mode: 'list',
+  listScrollTop: 0,
 };
 
-const RECIPE_DEFAULT_HELP = 'カードをクリック：くわしく見る ／ 置換基チップ：複数えらんで絞り込み ／ Esc：とじる';
-const DETAIL_DEFAULT_HELP = '属性や置換基にカーソルを合わせると1行解説が出ます ／ ←→：前後の役 ／ Esc：一覧へもどる';
-const GUIDE_DEFAULT_HELP = 'はじめての方は左下の「チュートリアルで体験する」がおすすめです ／ ?キーでいつでも開けます';
+const RECIPE_DEFAULT_HELP = 'カードをクリック：くわしく見る ／ 置換基チップ：複数えらんで絞り込み';
+const DETAIL_DEFAULT_HELP = '属性や置換基にカーソルを合わせると1行解説が出ます';
+const GUIDE_DEFAULT_HELP = 'はじめての方は左下の「チュートリアルで体験する」がおすすめです';
 
 const RANK_HELP = {
   SS: 'ランク SS（2,500 pt〜）：最高難易度の伝説の大役。専用役満演出が発動します',
@@ -20,12 +22,12 @@ const RANK_HELP = {
 
 function setRecipeHelp(text) {
   const el = document.getElementById('recipe-help-text');
-  if (el) el.textContent = text || RECIPE_DEFAULT_HELP;
+  const fallback = recipeUi.mode === 'detail' ? DETAIL_DEFAULT_HELP : RECIPE_DEFAULT_HELP;
+  if (el) el.textContent = text || fallback;
 }
 
 function setDetailHelp(text) {
-  const el = document.getElementById('detail-help-text');
-  if (el) el.textContent = text || DETAIL_DEFAULT_HELP;
+  setRecipeHelp(text || DETAIL_DEFAULT_HELP);
 }
 
 function setGuideHelp(text) {
@@ -33,22 +35,67 @@ function setGuideHelp(text) {
   if (el) el.textContent = text || GUIDE_DEFAULT_HELP;
 }
 
+function setRecipeViewMode(mode) {
+  recipeUi.mode = mode === 'detail' ? 'detail' : 'list';
+  const modal = document.getElementById('recipe-modal');
+  if (modal) modal.classList.toggle('is-detail', recipeUi.mode === 'detail');
+  const pill = document.getElementById('recipe-help-pill');
+  if (pill) pill.textContent = recipeUi.mode === 'detail' ? '解説' : 'ガイド';
+}
+
 function openModal(id) {
-  if (id === 'recipe-modal') renderRecipeModal();
+  if (id === 'recipe-modal') {
+    recipeUi.detailIdx = -1;
+    recipeUi.listScrollTop = 0;
+    setRecipeViewMode('list');
+    renderRecipeModal();
+  }
   if (id === 'ranking-modal') renderRankingModal();
   if (id === 'guide-modal') setGuideHelp();
   document.getElementById(id).classList.add('open');
   SFX.cursor();
 }
 
+let rankingResetArmed = false;
+let rankingResetTimer = null;
+
+function disarmRankingReset() {
+  rankingResetArmed = false;
+  if (rankingResetTimer) {
+    clearTimeout(rankingResetTimer);
+    rankingResetTimer = null;
+  }
+  const btn = document.getElementById('btn-ranking-reset');
+  if (btn) {
+    btn.textContent = 'リセット';
+    btn.classList.remove('is-confirming');
+  }
+}
+
 function closeModals() {
+  disarmRankingReset();
   document.querySelectorAll('.game-modal').forEach(m => m.classList.remove('open'));
   recipeUi.detailIdx = -1;
+  setRecipeViewMode('list');
 }
 
 function handleClearRanking() {
+  const btn = document.getElementById('btn-ranking-reset');
+  if (!rankingResetArmed) {
+    rankingResetArmed = true;
+    if (btn) {
+      btn.textContent = '本当に消す？';
+      btn.classList.add('is-confirming');
+    }
+    if (rankingResetTimer) clearTimeout(rankingResetTimer);
+    rankingResetTimer = setTimeout(disarmRankingReset, 3200);
+    SFX.cursor();
+    return;
+  }
+  disarmRankingReset();
   clearRanking();
   renderRankingModal();
+  SFX.remove();
 }
 
 // Mini Benzene Ring SVG (matches main #benzene-svg palette per DESIGN.md)
@@ -236,16 +283,20 @@ function renderRecipeModal() {
 function openRecipeDetail(idx) {
   const list = recipeUi.filteredList;
   if (!list || idx < 0 || idx >= list.length) return;
+  const grid = document.getElementById('recipe-grid');
+  if (grid && recipeUi.mode === 'list') recipeUi.listScrollTop = grid.scrollTop;
   recipeUi.detailIdx = idx;
+  setRecipeViewMode('detail');
   renderRecipeDetail();
-  document.getElementById('recipe-detail-modal').classList.add('open');
   SFX.cursor();
 }
 
 function closeRecipeDetail() {
-  const m = document.getElementById('recipe-detail-modal');
-  if (m) m.classList.remove('open');
   recipeUi.detailIdx = -1;
+  setRecipeViewMode('list');
+  const grid = document.getElementById('recipe-grid');
+  if (grid) grid.scrollTop = recipeUi.listScrollTop;
+  setRecipeHelp();
   SFX.cursor();
 }
 
@@ -274,9 +325,9 @@ function renderRecipeDetail() {
   if (svgWrap) svgWrap.innerHTML = buildDetailRingSvg(c.pattern);
 
   const posDesc = c.pattern
-    .map((g, i) => g !== 'H' ? `${i + 1}位:${GROUPS[g].html}` : null)
+    .map((g, i) => g !== 'H' ? `<span class="detail-cap-item">${i + 1}位:${GROUPS[g].html}</span>` : null)
     .filter(Boolean)
-    .join(' / ');
+    .join('<span class="detail-cap-sep">/</span>');
   const capEl = document.getElementById('detail-struct-cap');
   if (capEl) capEl.innerHTML = posDesc;
 
@@ -358,8 +409,15 @@ function renderRecipeDetail() {
 }
 
 function renderRankingModal() {
+  disarmRankingReset();
   const body = document.getElementById('ranking-body');
   const list = loadRanking();
+  const resetBtn = document.getElementById('btn-ranking-reset');
+  if (resetBtn) {
+    resetBtn.disabled = list.length === 0;
+    resetBtn.style.opacity = list.length === 0 ? '0.45' : '';
+    resetBtn.style.cursor = list.length === 0 ? 'not-allowed' : '';
+  }
   body.innerHTML = '';
   if (list.length === 0) {
     body.innerHTML = '<div style="text-align:center; padding:24px; font-weight:800; color:#64748b;">まだきろくがありません</div>';

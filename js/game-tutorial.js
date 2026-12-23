@@ -72,7 +72,7 @@ function canTutorialPerform(action, vertexIdx) {
 
   if (s === 1) {
     if (action === 'pass') return true;
-    nudgeTutorial('ここでは「パス」(Xキー) を押して Cl をやり過ごしてみよう！');
+    nudgeTutorial('ここでは「パス」を押して Cl をやり過ごしてみよう！');
     return false;
   }
 
@@ -104,14 +104,14 @@ function canTutorialPerform(action, vertexIdx) {
     if (action === 'remove') {
       nudgeTutorial(`さっき置いた ${target + 1}位 をえらんでから「Hにもどす」を押そう！`);
     } else {
-      nudgeTutorial(`さっき置いた ${target + 1}位 をえらんで「Hにもどす」(Dキー) を押そう！`);
+      nudgeTutorial(`さっき置いた ${target + 1}位 をえらんで「Hにもどす」を押そう！`);
     }
     return false;
   }
 
   if (s === 5) {
     if (action === 'ben') return true;
-    nudgeTutorial('右下の黄色い「ベン！！」(Spaceキー) を押してアガってみよう！');
+    nudgeTutorial('右下の黄色い「ベン！！」を押してアガってみよう！');
     return false;
   }
 
@@ -194,7 +194,7 @@ function renderTutorialHud() {
   } else if (s === 1) {
     title = '1個で完成！いらない牌はパス';
     body = '上のバナーに注目！いま早上がり <span class="tut-em">+25%</span>。役が崩れる <strong>Cl</strong> は<strong>パス</strong>しよう。';
-    hint = '「パス」(Xキー) を押す → ボーナスの変化に注目！';
+    hint = '「パス」を押す → ボーナスの変化に注目！';
     if (btnPass) btnPass.classList.add('tut-spotlight');
     if (yakuBanner) yakuBanner.classList.add('tut-spotlight');
   } else if (s === 2) {
@@ -230,7 +230,7 @@ function renderTutorialHud() {
     body = `いまは <span class="tut-em">役なし 0 pt</span>！引きが足りないので <strong>${target + 1}位</strong> を消して安全に戻そう。`;
     const isTargetSel = state.selectedVertex === target;
     hint = isTargetSel
-      ? '「Hにもどす」(Dキー) を押そう！'
+      ? '「Hにもどす」を押そう！'
       : `「ここ！」の ${target + 1}位（または右のリーチ）をクリック`;
     const vEl = document.getElementById(`vslot-${target}`);
     if (vEl) vEl.classList.add('tut-target');
@@ -238,7 +238,7 @@ function renderTutorialHud() {
   } else if (s === 5) {
     title = '「ベン！！」で早上がりフィニッシュ！';
     body = '役が復活！のこり1ターンで <span class="tut-em">+5%</span> つきます。<strong>「ベン！！」</strong>でアガろう！';
-    hint = '右下の黄色い「ベン！！」(Spaceキー) を押す！';
+    hint = '右下の黄色い「ベン！！」を押す！';
     if (btnBen) btnBen.classList.add('tut-spotlight');
   }
 

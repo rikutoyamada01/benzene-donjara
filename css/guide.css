@@ -207,7 +207,7 @@
   padding: 10px 16px;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-start;
   gap: 10px;
   flex-shrink: 0;
 }
@@ -234,29 +234,6 @@
 }
 
 .btn-guide-tutorial:active {
-  transform: translateY(3px);
-  box-shadow: 0 1px 0 var(--ink);
-}
-
-.btn-guide-close {
-  height: 40px;
-  padding: 0 18px;
-  border-radius: 10px;
-  border: 3px solid var(--ink);
-  background: var(--surface);
-  color: var(--ink);
-  font-size: 13px;
-  font-weight: 900;
-  cursor: pointer;
-  box-shadow: 0 4px 0 var(--ink);
-  transition: transform 0.06s, box-shadow 0.06s, background 0.1s;
-}
-
-.btn-guide-close:hover {
-  background: var(--hover-yellow);
-}
-
-.btn-guide-close:active {
   transform: translateY(3px);
   box-shadow: 0 1px 0 var(--ink);
 }
@@ -333,6 +310,8 @@
   font-size: 11px;
   font-weight: 900;
   cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
   box-shadow: 0 2px 0 var(--ink);
 }
 
@@ -574,8 +553,7 @@ body.reduced-motion .tutorial-hud.is-nudge {
     flex-direction: column;
     align-items: stretch;
   }
-  .btn-guide-tutorial,
-  .btn-guide-close {
+  .btn-guide-tutorial {
     justify-content: center;
   }
   .tutorial-hud {

@@ -2,8 +2,8 @@
 // 9. KEYBOARD CONTROLS (Fast Skip & Instant Retry — Sakurai #178, #209)
 // =========================================================================
 window.addEventListener('keydown', (e) => {
-  const detailModal = document.getElementById('recipe-detail-modal');
-  const isDetailOpen = detailModal && detailModal.classList.contains('open');
+  const recipeModal = document.getElementById('recipe-modal');
+  const isDetailOpen = recipeModal && recipeModal.classList.contains('open') && recipeModal.classList.contains('is-detail');
   const anyModal = document.querySelector('.game-modal.open');
   if (e.key === 'Escape') {
     if (e.repeat) return;

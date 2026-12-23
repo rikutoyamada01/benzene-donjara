@@ -130,11 +130,8 @@ function renderDrawnTiles() {
   const box = document.getElementById('drawn-tiles');
   const tag = document.getElementById('hand-dock-tag');
   const isDraft = state.drawMode === 'draft';
-  tag.textContent = isDraft ? '3択からえらぶ (1-3)' : 'ひいた牌';
+  tag.textContent = isDraft ? '3択からえらぶ' : 'ひいた牌';
   box.innerHTML = '';
-
-  const draftHelp = document.getElementById('help-draft-key');
-  if (draftHelp) draftHelp.style.display = isDraft ? 'inline' : 'none';
 
   state.drawnOptions.forEach((gKey, idx) => {
     const g = GROUPS[gKey];
@@ -145,7 +142,6 @@ function renderDrawnTiles() {
     tile.style.color = g.fg;
     tile.onclick = () => selectDraft(idx);
     tile.innerHTML = `
-      ${isDraft ? `<span class="tile-key-badge">${idx + 1}</span>` : ''}
       <span class="tile-pt-pill">${g.directing}</span>
       <span class="tile-formula">${g.html}</span>
       <span class="tile-jp">${g.name}</span>
@@ -164,10 +160,10 @@ function renderBottomControls() {
   if (comp && !state.gameOver) {
     const early = calcEarlyFinishScore(comp.score, state.turnsLeft, state.maxTurns);
     benBtn.disabled = false;
-    benSub.textContent = `${comp.name} (${early.finalScore.toLocaleString()}pt) [Space]`;
+    benSub.textContent = `${comp.name} (${early.finalScore.toLocaleString()}pt)`;
   } else {
     benBtn.disabled = true;
-    benSub.textContent = '役ができたら Space';
+    benSub.textContent = '役ができたらアガれる';
   }
 }
 
