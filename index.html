@@ -15,6 +15,21 @@
 </head>
 <body>
 
+  <!-- Unified Lucide SVG Icon Sprite (ISC License, stroke-width 2.5 arcade style) -->
+  <svg id="lucide-sprite" style="display:none" aria-hidden="true">
+    <symbol id="ic-book" viewBox="0 0 24 24"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></symbol>
+    <symbol id="ic-trophy" viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></symbol>
+    <symbol id="ic-settings" viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="ic-menu" viewBox="0 0 24 24"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></symbol>
+    <symbol id="ic-home" viewBox="0 0 24 24"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+    <symbol id="ic-play" viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3"/></symbol>
+    <symbol id="ic-rotate" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></symbol>
+    <symbol id="ic-volume-on" viewBox="0 0 24 24"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/></symbol>
+    <symbol id="ic-volume-off" viewBox="0 0 24 24"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><line x1="22" x2="16" y1="9" y2="15"/><line x1="16" x2="22" y1="9" y2="15"/></symbol>
+    <symbol id="ic-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+    <symbol id="ic-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+  </svg>
+
   <!-- Boot Loading Splash (fades out immediately when initialized — Sakurai #078) -->
   <div id="boot-loader" aria-live="polite">
     <svg class="loader-hex" viewBox="0 0 100 100" aria-hidden="true">
@@ -77,9 +92,9 @@
 
       <div class="title-howto" aria-label="あそびかた">
         <span class="title-howto-step"><span class="title-howto-num">1</span>官能基をひく</span>
-        <span class="title-howto-arrow">▶</span>
+        <span class="title-howto-arrow"><svg class="ui-ic ic-sm" aria-hidden="true"><use href="#ic-chevron-right"/></svg></span>
         <span class="title-howto-step"><span class="title-howto-num">2</span>ベンゼン環におく</span>
-        <span class="title-howto-arrow">▶</span>
+        <span class="title-howto-arrow"><svg class="ui-ic ic-sm" aria-hidden="true"><use href="#ic-chevron-right"/></svg></span>
         <span class="title-howto-step"><span class="title-howto-num">3</span>役ができたら「ベン！！」</span>
       </div>
 
@@ -101,19 +116,19 @@
         <div class="title-sub-buttons">
           <button class="btn-title-sub"
             onclick="openModal('recipe-modal')"
-            onmouseenter="setTitleHelp('つくれる全34種の化合物（役）とスコアをかくにんできます')"
-            onfocus="setTitleHelp('つくれる全34種の化合物（役）とスコアをかくにんできます')"
-            onmouseleave="setTitleHelp()">📖 役一覧</button>
+            onmouseenter="setTitleHelp('つくれる全26種の化合物（役）とスコアをかくにんできます')"
+            onfocus="setTitleHelp('つくれる全26種の化合物（役）とスコアをかくにんできます')"
+            onmouseleave="setTitleHelp()"><svg class="ui-ic" aria-hidden="true"><use href="#ic-book"/></svg> 役一覧</button>
           <button class="btn-title-sub"
             onclick="openModal('ranking-modal')"
             onmouseenter="setTitleHelp('これまでに出したハイスコアのきろくを見ます')"
             onfocus="setTitleHelp('これまでに出したハイスコアのきろくを見ます')"
-            onmouseleave="setTitleHelp()">🏆 ランキング</button>
+            onmouseleave="setTitleHelp()"><svg class="ui-ic" aria-hidden="true"><use href="#ic-trophy"/></svg> ランキング</button>
           <button class="btn-title-sub"
             onclick="openSettingsModal()"
             onmouseenter="setTitleHelp('牌のひき方やターン数、おとや演出のつよさをかえます')"
             onfocus="setTitleHelp('牌のひき方やターン数、おとや演出のつよさをかえます')"
-            onmouseleave="setTitleHelp()">⚙️ 設定</button>
+            onmouseleave="setTitleHelp()"><svg class="ui-ic" aria-hidden="true"><use href="#ic-settings"/></svg> 設定</button>
         </div>
       </div>
     </div>
@@ -148,8 +163,8 @@
 
       <!-- Right: Focused 2-Button Tools (Reference + System Menu) -->
       <div class="hud-tools" style="gap: 10px;">
-        <button class="game-mini-btn" onclick="openModal('recipe-modal')" title="役一覧をみる (R)">📖 役一覧</button>
-        <button id="btn-menu" class="game-mini-btn" onclick="openSettingsModal()" title="メニュー・設定をひらく (Esc)">☰ メニュー</button>
+        <button class="game-mini-btn" onclick="openModal('recipe-modal')" title="役一覧をみる (R)"><svg class="ui-ic ic-sm" aria-hidden="true"><use href="#ic-book"/></svg> 役一覧</button>
+        <button id="btn-menu" class="game-mini-btn" onclick="openSettingsModal()" title="メニュー・設定をひらく (Esc)"><svg class="ui-ic ic-sm" aria-hidden="true"><use href="#ic-menu"/></svg> メニュー</button>
       </div>
     </header>
 
@@ -177,7 +192,7 @@
 
       <!-- Situational Reach Callout (Hidden until Reach!) -->
       <aside id="reach-callout">
-        <div class="reach-header"><span>🔥 あと1手で完成！</span></div>
+        <div class="reach-header"><span>あと1手で完成！</span></div>
         <div id="reach-cards"></div>
       </aside>
     </main>
@@ -223,7 +238,8 @@
 
     <!-- ================= FOOTER HELP BAR ================= -->
     <footer class="help-footer">
-      <span><span class="key-cap">←</span><span class="key-cap">→</span><span class="key-cap">1-6</span>ばしょをえらぶ</span>
+      <span><span class="key-cap">←</span><span class="key-cap">→</span><span class="key-cap">↑</span><span class="key-cap">↓</span>ばしょをえらぶ</span>
+      <span id="help-draft-key" style="display:none;"><span class="key-cap">1-3</span>牌をえらぶ</span>
       <span><span class="key-cap">Enter</span>おく・こうかん</span>
       <span><span class="key-cap">X</span>パス</span>
       <span><span class="key-cap">D</span>Hにもどす(-1T)</span>
@@ -240,7 +256,7 @@
     <!-- Phase 0: SS/S Anticipation "Tame" Warning Band -->
     <div id="yakuman-charge-box">
       <div id="yakuman-warn-band" class="yakuman-warn-band">
-        <div id="yakuman-warn-title" class="yakuman-warn-title">⚠ 役 満 確 定 ⚠</div>
+        <div id="yakuman-warn-title" class="yakuman-warn-title">【 役 満 確 定 】</div>
         <div id="yakuman-warn-sub" class="yakuman-warn-sub">CRITICAL SYNTHESIS DETECTED</div>
       </div>
     </div>
@@ -263,21 +279,24 @@
         <!-- Left: 3Dmol.js Molecular Viewer -->
         <div class="mol-stage-wrap">
           <div class="mol-stage-head">
-            <span>⚛ 3D 分子ビューア</span>
-            <div style="display:flex; gap:4px;">
-              <button id="btn-view-stick" class="mol-sim-btn is-active" style="height:21px; font-size:10px; padding:0 7px;" onclick="setMolViewMode('stick')">球棒</button>
-              <button id="btn-view-cpk" class="mol-sim-btn" style="height:21px; font-size:10px; padding:0 7px;" onclick="setMolViewMode('cpk')">空間充填</button>
-              <button id="btn-view-surf" class="mol-sim-btn" style="height:21px; font-size:10px; padding:0 7px;" onclick="setMolViewMode('surface')">分子表面</button>
+            <span>3D 分子ビューア</span>
+            <div class="mol-head-controls">
+              <button id="btn-view-stick" class="mol-sim-btn is-active" style="height:22px; font-size:10px; padding:0 6px;" onclick="setMolViewMode('stick')">球棒</button>
+              <button id="btn-view-cpk" class="mol-sim-btn" style="height:22px; font-size:10px; padding:0 6px;" onclick="setMolViewMode('cpk')">空間充填</button>
+              <button id="btn-view-surf" class="mol-sim-btn" style="height:22px; font-size:10px; padding:0 6px;" onclick="setMolViewMode('surface')">表面</button>
+              <span class="mol-head-divider" aria-hidden="true"></span>
+              <button id="btn-mol-labels" class="mol-sim-btn is-active" style="height:22px; font-size:10px; padding:0 6px;" onclick="toggleMolLabels()" title="元素記号の表示切替">元素記号</button>
+              <button id="btn-mol-spin" class="mol-sim-btn is-active" style="height:22px; font-size:10px; padding:0 7px;" onclick="toggleMolSpin()" title="自動回転のON/OFF"><svg class="ui-ic ic-sm" style="width:11px;height:11px;" aria-hidden="true"><use href="#ic-rotate"/></svg> 回転</button>
             </div>
           </div>
           <div class="mol-viewport">
             <div id="mol-3dmol-stage"></div>
             <span id="mol-src-badge" class="mol-src-badge">PubChem 3D (MMFF94s)</span>
-            <span class="mol-drag-hint">ドラッグ回転 / ホイール拡大</span>
+            <span class="mol-drag-hint">ドラッグ回転（中停止） / ホイール拡大</span>
           </div>
           <div class="mol-stage-foot">
             <span id="mol-meta-txt" class="mol-meta-txt">C₆H₆ · 78.1 g/mol</span>
-            <button id="btn-replay-finisher" class="mol-sim-btn" onclick="replayBenFinisher()">▶ 演出をもう一回</button>
+            <button id="btn-replay-finisher" class="btn-replay-prominent" onclick="replayBenFinisher()"><svg class="ui-ic ic-sm" aria-hidden="true"><use href="#ic-play"/></svg> 演出をもう一回みる</button>
           </div>
         </div>
 
@@ -286,7 +305,7 @@
           <div>
             <div style="display:flex; align-items:center; gap:8px; margin-bottom:4px;">
               <span id="res-cat" style="font-size:12px; font-weight:900; color:#0284c7;">4置換・大役</span>
-              <span id="res-new-rec" style="display:none; background:#ef4444; color:#fff; font-size:11px; font-weight:900; padding:2px 8px; border-radius:99px; border:2px solid #111827;">★ NEW RECORD!</span>
+              <span id="res-new-rec" style="display:none; background:#ef4444; color:#fff; font-size:11px; font-weight:900; padding:2px 8px; border-radius:99px; border:2px solid #111827;">NEW RECORD!</span>
             </div>
             <h2 id="res-name" style="font-size:30px; font-weight:900; color:#111827; line-height:1.15; padding-right:56px;">ピクリン酸</h2>
             <div id="res-iupac" style="font-size:12px; font-weight:800; color:#64748b; margin-top:2px;">2,4,6-トリニトロフェノール</div>
@@ -305,21 +324,105 @@
 
           <div style="display:flex; gap:8px; align-items:stretch;">
             <button class="btn-retry-big" style="flex:1;" onclick="resetGame()">もう一回あそぶ！ [Enter / Space]</button>
-            <button class="btn-settings-secondary" style="height:auto; padding:0 12px; font-size:12px; white-space:nowrap;" onclick="showTitleScreen()" title="タイトル画面へもどる">🏠 タイトル</button>
+            <button class="btn-settings-secondary" style="height:auto; padding:0 12px; font-size:12px; white-space:nowrap; display:inline-flex; align-items:center; gap:5px;" onclick="showTitleScreen()" title="タイトル画面へもどる"><svg class="ui-ic ic-sm" aria-hidden="true"><use href="#ic-home"/></svg> タイトル</button>
           </div>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- ================= RECIPE BOOK MODAL ================= -->
+  <!-- ================= RECIPE BOOK MODAL (#16, #19) ================= -->
   <div id="recipe-modal" class="game-modal" onclick="if(event.target===this) closeModals()">
     <div class="modal-sheet">
       <div class="modal-head">
-        <span style="font-size:16px; font-weight:900;">📖 化合物（役）一覧 — <span id="recipe-count">全34種</span></span>
+        <span style="font-size:16px; font-weight:900;">化合物（役）一覧 — <span id="recipe-count">全26種</span></span>
         <button class="game-mini-btn" onclick="closeModals()">とじる (Esc)</button>
       </div>
+      <div class="recipe-filter-bar" aria-label="置換基で絞り込み">
+        <div id="recipe-filter-chips" class="recipe-filter-chips"></div>
+        <div class="recipe-filter-actions">
+          <button id="btn-recipe-board-filter" type="button" class="filter-util-btn is-accent"
+            onclick="applyBoardRecipeFilter()"
+            onmouseenter="setRecipeHelp('いまベンゼン環に置いている置換基をすべて含む役だけに絞り込みます')"
+            onmouseleave="setRecipeHelp()">今の盤面で絞る</button>
+          <button id="btn-recipe-clear-filter" type="button" class="filter-util-btn"
+            onclick="clearRecipeFilter()"
+            onmouseenter="setRecipeHelp('絞り込みを解除して全26種の役を表示します')"
+            onmouseleave="setRecipeHelp()">クリア</button>
+        </div>
+      </div>
       <div id="recipe-grid" class="modal-grid"></div>
+      <div class="modal-help-footer" aria-live="polite">
+        <span class="modal-help-pill">ガイド</span>
+        <span id="recipe-help-text" class="modal-help-text">カードをクリック：くわしく見る ／ 置換基チップ：複数えらんで絞り込み ／ Esc：とじる</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= RECIPE DETAIL MODAL (2nd Layer — #16, #19) ================= -->
+  <div id="recipe-detail-modal" class="game-modal" onclick="if(event.target===this) closeRecipeDetail()">
+    <div class="modal-sheet detail-sheet">
+      <div class="modal-head">
+        <button type="button" class="game-mini-btn" onclick="closeRecipeDetail()"
+          onmouseenter="setDetailHelp('役一覧にもどります（Escキーでももどれます）')"
+          onmouseleave="setDetailHelp()"><svg class="ui-ic ic-sm" aria-hidden="true"><use href="#ic-chevron-left"/></svg> 一覧にもどる</button>
+        <div style="display:flex; align-items:center; gap:6px;">
+          <button id="btn-detail-prev" type="button" class="game-mini-btn" onclick="stepRecipeDetail(-1)"
+            onmouseenter="setDetailHelp('ひとつ前の役を表示します（←キー）')"
+            onmouseleave="setDetailHelp()"><svg class="ui-ic ic-sm" aria-hidden="true"><use href="#ic-chevron-left"/></svg> まえ</button>
+          <span id="detail-index-label" style="font-size:12px; font-weight:900; color:#facc15; min-width:48px; text-align:center;">1 / 26</span>
+          <button id="btn-detail-next" type="button" class="game-mini-btn" onclick="stepRecipeDetail(1)"
+            onmouseenter="setDetailHelp('つぎの役を表示します（→キー）')"
+            onmouseleave="setDetailHelp()">つぎ <svg class="ui-ic ic-sm" aria-hidden="true"><use href="#ic-chevron-right"/></svg></button>
+        </div>
+      </div>
+      <div class="detail-body">
+        <div class="detail-struct-box">
+          <div id="detail-svg-wrap"></div>
+          <div id="detail-struct-cap" class="detail-struct-cap"></div>
+        </div>
+        <div class="detail-info">
+          <div class="detail-badges">
+            <span id="detail-rank-pill" class="recipe-rank-pill rank-SS">RANK SS</span>
+            <span id="detail-cat-badge" class="detail-cat-badge">4置換・伝説の大役</span>
+          </div>
+          <div class="detail-title-row">
+            <h3 id="detail-name" class="detail-name">ピクリン酸</h3>
+            <span id="detail-score-inline" class="detail-score-inline"
+              onmouseenter="setDetailHelp('基本スコア：残りターンに応じてさらに最大+30%の早上がりボーナスが加算されます')"
+              onmouseleave="setDetailHelp()">0 pt</span>
+          </div>
+          <div id="detail-iupac-box" class="detail-iupac-box">
+            <span class="detail-iupac-label">正式名</span>
+            <span id="detail-iupac-text">2,4,6-トリニトロフェノール</span>
+          </div>
+          <div id="detail-groups" class="detail-groups"></div>
+          <div id="detail-trivia" class="detail-trivia"></div>
+          <details id="detail-more-box" class="detail-more-box">
+            <summary
+              onmouseenter="setDetailHelp('クリックすると、スコア算出に使う出現確率と合成障壁（ハメット則）を確認できます')"
+              onmouseleave="setDetailHelp()">スコア算出データをみる</summary>
+            <div class="detail-stats">
+              <div class="detail-stat-card"
+                onmouseenter="setDetailHelp('達成確率（6T）：6ターン以内に必要な牌を引き切れる確率。低いほど高得点')"
+                onmouseleave="setDetailHelp()">
+                <div class="detail-stat-label">6T達成確率</div>
+                <div id="detail-stat-prob" class="detail-stat-val">0%</div>
+              </div>
+              <div class="detail-stat-card"
+                onmouseenter="setDetailHelp('合成障壁（Σσ+）：ハメット則による現実の作りにくさ。プラスが大きいほど高得点')"
+                onmouseleave="setDetailHelp()">
+                <div class="detail-stat-label">合成障壁 Σσ+</div>
+                <div id="detail-stat-hammett" class="detail-stat-val">0.00</div>
+              </div>
+            </div>
+          </details>
+        </div>
+      </div>
+      <div class="modal-help-footer" aria-live="polite">
+        <span class="modal-help-pill">解説</span>
+        <span id="detail-help-text" class="modal-help-text">属性や置換基にカーソルを合わせると1行解説が出ます ／ ←→：前後の役 ／ Esc：一覧へもどる</span>
+      </div>
     </div>
   </div>
 
@@ -327,7 +430,7 @@
   <div id="ranking-modal" class="game-modal" onclick="if(event.target===this) closeModals()">
     <div class="modal-sheet" style="width:min(460px, 92vw);">
       <div class="modal-head">
-        <span style="font-size:16px; font-weight:900;">🏆 ハイスコア・ランキング</span>
+        <span style="font-size:16px; font-weight:900;">ハイスコア・ランキング</span>
         <div style="display:flex; gap:6px;">
           <button class="game-mini-btn" onclick="handleClearRanking()">リセット</button>
           <button class="game-mini-btn" onclick="closeModals()">とじる (Esc)</button>
@@ -341,22 +444,22 @@
   <div id="settings-modal" class="game-modal" onclick="if(event.target===this) cancelSettingsChanges()">
     <div class="modal-sheet settings-sheet">
       <div class="modal-head">
-        <span id="settings-modal-title" style="font-size:16px; font-weight:900;">⚙️ ゲーム設定</span>
+        <span id="settings-modal-title" style="font-size:16px; font-weight:900;">ゲーム設定</span>
       </div>
 
       <div class="settings-body">
         <!-- Section 1: Rules -->
         <div class="settings-group">
           <div class="settings-group-title">
-            <span>🎮 ゲームルール</span>
+            <span>ゲームルール</span>
             <span id="settings-rule-badge" style="font-size:11px; color:#64748b;">すぐ反映</span>
           </div>
 
           <div class="settings-row">
             <div class="settings-row-label">牌のひき方</div>
             <div class="settings-seg">
-              <button id="seg-mode-single" class="seg-btn is-active" onclick="selectSettingDrawMode('single')">🎲 1枚引き</button>
-              <button id="seg-mode-draft" class="seg-btn" onclick="selectSettingDrawMode('draft')">🃏 3択ドラフト</button>
+              <button id="seg-mode-single" class="seg-btn is-active" onclick="selectSettingDrawMode('single')">1枚引き</button>
+              <button id="seg-mode-draft" class="seg-btn" onclick="selectSettingDrawMode('draft')">3択ドラフト</button>
             </div>
             <div id="settings-mode-hint" class="settings-hint">1ターンに1枚ランダムにひきます。運とひらめきのスタンダードモードです。</div>
           </div>
@@ -371,30 +474,30 @@
           </div>
 
           <div id="settings-pending-note" class="settings-pending-note">
-            ⚠ ルールを変更しました。「適用してやり直す」を押すと新しいルールで最初から始まります。
+            注意：ルールを変更しました。「適用してやり直す」を押すと新しいルールで最初から始まります。
           </div>
         </div>
 
         <!-- Section 2: Sound & Accessibility -->
         <div class="settings-group">
           <div class="settings-group-title">
-            <span>🔊 サウンド・演出</span>
+            <span>サウンド・演出</span>
             <span style="font-size:11px; color:#16a34a;">その場で反映</span>
           </div>
 
           <div class="settings-row">
             <div class="settings-row-label">効果音</div>
             <div class="settings-seg">
-              <button id="seg-sound-on" class="seg-btn is-active" onclick="selectSettingSound(true)">🔊 ON</button>
-              <button id="seg-sound-off" class="seg-btn" onclick="selectSettingSound(false)">🔇 OFF</button>
+              <button id="seg-sound-on" class="seg-btn is-active" onclick="selectSettingSound(true)"><svg class="ui-ic ic-sm" aria-hidden="true"><use href="#ic-volume-on"/></svg> ON</button>
+              <button id="seg-sound-off" class="seg-btn" onclick="selectSettingSound(false)"><svg class="ui-ic ic-sm" aria-hidden="true"><use href="#ic-volume-off"/></svg> OFF</button>
             </div>
           </div>
 
           <div class="settings-row">
             <div class="settings-row-label">画面揺れ・フラッシュ演出</div>
             <div class="settings-seg">
-              <button id="seg-motion-std" class="seg-btn is-active" onclick="selectSettingReducedMotion(false)">⚡ 標準</button>
-              <button id="seg-motion-low" class="seg-btn" onclick="selectSettingReducedMotion(true)">🌿 ひかえめ</button>
+              <button id="seg-motion-std" class="seg-btn is-active" onclick="selectSettingReducedMotion(false)">標準</button>
+              <button id="seg-motion-low" class="seg-btn" onclick="selectSettingReducedMotion(true)">ひかえめ</button>
             </div>
             <div class="settings-hint">光や揺れが気になるときは「ひかえめ」にすると見やすくなります。</div>
           </div>
@@ -402,9 +505,9 @@
 
         <!-- Section 3: Controller / Joy-Con slot -->
         <div class="settings-group">
-          <div class="settings-group-title"><span>🕹 操作・コントローラー</span></div>
+          <div class="settings-group-title"><span>操作・コントローラー</span></div>
           <div class="settings-device-box">
-            <span>🎮 Joy-Con（WebHID）接続</span>
+            <span>Joy-Con（WebHID）接続</span>
             <span class="settings-chip-soon">今後のアップデートで対応予定</span>
           </div>
         </div>

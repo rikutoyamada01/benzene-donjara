@@ -5,15 +5,15 @@
 // sigmaP / sigmaM は Brown–Okamoto (1958) / Hansch–Leo–Taft (1991) の
 // ハメット置換基定数 σ+（オルト位は標準近似 σo+ = σp+）。
 const GROUPS = {
-  H:    { id: 'H',    html: 'H',              name: 'すいそ',         weight: 0, directing: '',    sigmaP: 0,     sigmaM: 0,     bg: '#f8fafc', fg: '#64748b' },
-  CH3:  { id: 'CH3',  html: 'CH<sub>3</sub>', name: 'メチル',         weight: 1, directing: 'o/p', sigmaP: -0.31, sigmaM: -0.07, bg: '#bbf7d0', fg: '#14532d' },
-  OH:   { id: 'OH',   html: 'OH',             name: 'ヒドロキシ',     weight: 1, directing: 'o/p', sigmaP: -0.92, sigmaM: +0.12, bg: '#bae6fd', fg: '#0c4a6e' },
-  Cl:   { id: 'Cl',   html: 'Cl',             name: 'クロロ',         weight: 1, directing: 'o/p', sigmaP: +0.11, sigmaM: +0.40, bg: '#d9f99d', fg: '#365314' },
-  COOH: { id: 'COOH', html: 'COOH',           name: 'カルボキシ',     weight: 1, directing: 'm',   sigmaP: +0.42, sigmaM: +0.32, bg: '#fed7aa', fg: '#7c2d12' },
-  NH2:  { id: 'NH2',  html: 'NH<sub>2</sub>', name: 'アミノ',         weight: 1, directing: 'o/p', sigmaP: -1.30, sigmaM: -0.16, bg: '#bfdbfe', fg: '#1e3a8a' },
-  Br:   { id: 'Br',   html: 'Br',             name: 'ブロモ',         weight: 1, directing: 'o/p', sigmaP: +0.15, sigmaM: +0.41, bg: '#fecdd3', fg: '#881337' },
-  NO2:  { id: 'NO2',  html: 'NO<sub>2</sub>', name: 'ニトロ',         weight: 1, directing: 'm',   sigmaP: +0.79, sigmaM: +0.67, bg: '#fde047', fg: '#713f12' },
-  SO3H: { id: 'SO3H', html: 'SO<sub>3</sub>H',name: 'スルホ',         weight: 1, directing: 'm',   sigmaP: +0.60, sigmaM: +0.55, bg: '#fdba74', fg: '#431407' },
+  H:    { id: 'H',    html: 'H',              name: 'すいそ',         weight: 0, directing: '',    sigmaP: 0,     sigmaM: 0,     bg: '#f8fafc', fg: '#64748b', desc: '水素原子（未置換の状態）' },
+  CH3:  { id: 'CH3',  html: 'CH<sub>3</sub>', name: 'メチル',         weight: 1, directing: 'o/p', sigmaP: -0.31, sigmaM: -0.07, bg: '#bbf7d0', fg: '#14532d', desc: 'メチル基（o/p配向）：電子供与性で反応しやすい。トルエンやキシレンのもと' },
+  OH:   { id: 'OH',   html: 'OH',             name: 'ヒドロキシ',     weight: 1, directing: 'o/p', sigmaP: -0.92, sigmaM: +0.12, bg: '#bae6fd', fg: '#0c4a6e', desc: 'ヒドロキシ基（o/p配向）：強い電子供与性。FeCl₃で呈色するフェノール類のもと' },
+  Cl:   { id: 'Cl',   html: 'Cl',             name: 'クロロ',         weight: 1, directing: 'o/p', sigmaP: +0.11, sigmaM: +0.40, bg: '#d9f99d', fg: '#365314', desc: 'クロロ基（o/p配向）：ハロゲン。電子求引性だがオルト・パラ位に入りやすい' },
+  COOH: { id: 'COOH', html: 'COOH',           name: 'カルボキシ',     weight: 1, directing: 'm',   sigmaP: +0.42, sigmaM: +0.32, bg: '#fed7aa', fg: '#7c2d12', desc: 'カルボキシ基（m配向）：強い電子求引性で弱酸性。安息香酸やフタル酸のもと' },
+  NH2:  { id: 'NH2',  html: 'NH<sub>2</sub>', name: 'アミノ',         weight: 1, directing: 'o/p', sigmaP: -1.30, sigmaM: -0.16, bg: '#bfdbfe', fg: '#1e3a8a', desc: 'アミノ基（o/p配向）：最強クラスの電子供与性・弱塩基性。染料の原料になる' },
+  Br:   { id: 'Br',   html: 'Br',             name: 'ブロモ',         weight: 1, directing: 'o/p', sigmaP: +0.15, sigmaM: +0.41, bg: '#fecdd3', fg: '#881337', desc: 'ブロモ基（o/p配向）：ハロゲン。フェノールと反応して白色沈殿をつくる' },
+  NO2:  { id: 'NO2',  html: 'NO<sub>2</sub>', name: 'ニトロ',         weight: 1, directing: 'm',   sigmaP: +0.79, sigmaM: +0.67, bg: '#fde047', fg: '#713f12', desc: 'ニトロ基（m配向）：非常に強い電子求引性。複数入ると高得点の爆薬系化合物に！' },
+  SO3H: { id: 'SO3H', html: 'SO<sub>3</sub>H',name: 'スルホ',         weight: 1, directing: 'm',   sigmaP: +0.60, sigmaM: +0.55, bg: '#fdba74', fg: '#431407', desc: 'スルホ基（m配向）：強酸性の電子求引性基。濃硫酸によるスルホン化で導入' },
 };
 
 const DRAWABLE_KEYS = ['CH3', 'OH', 'COOH', 'Cl', 'NH2', 'NO2', 'Br', 'SO3H'];
@@ -173,7 +173,7 @@ const COMPOUNDS = [
   { name: 'ベンゼンスルホン酸', iupac: 'ベンゼンスルホン酸', pattern: pat({1:'SO3H'}), cat: '1置換・基本役', trivia: '濃硫酸を加えて加熱（スルホン化）して生成。アルカリ融解でフェノールに変身します。' },
   { name: 'ニトロベンゼン', iupac: 'ニトロベンゼン', pattern: pat({1:'NO2'}), cat: '1置換・基本役', trivia: '混酸でニトロ化して作る淡黄色の油状液体。アーモンド（杏仁）に似た甘い香りがあります。' },
   { name: 'アニリン', iupac: 'アミノベンゼン', pattern: pat({1:'NH2'}), cat: '1置換・基本役', trivia: 'ニトロベンゼンを還元して作る弱塩基性液体。さらし粉水溶液で赤紫色に呈色します！' },
-  { name: '安息香酸', iupac: '安息香酸', pattern: pat({1:'COOH'}), cat: '1置換・基本役', trivia: 'トルエンを酸化して得る白色結晶。ナトリウム塩は清涼飲料水などの保存料として身近です。' },
+  { name: '安息香酸', iupac: 'ベンゼンカルボン酸', pattern: pat({1:'COOH'}), cat: '1置換・基本役', trivia: 'トルエンを酸化して得る白色結晶。ナトリウム塩は清涼飲料水などの保存料として身近です。' },
   { name: 'ブロモベンゼン', iupac: 'ブロモベンゼン', pattern: pat({1:'Br'}), cat: '1置換・基本役', trivia: '鉄粉を触媒にしてベンゼンと臭素を反応させて作る、有機合成の便利な出発原料です。' },
   { name: 'フェノール', iupac: 'ヒドロキシベンゼン', pattern: pat({1:'OH'}), cat: '1置換・基本役', trivia: '塩化鉄(III)水溶液で青紫色に呈色！プラスチックや医薬品の母体となる超重要物質です。' },
   { name: 'クロロベンゼン', iupac: 'クロロベンゼン', pattern: pat({1:'Cl'}), cat: '1置換・基本役', trivia: 'ベンゼンと塩素の置換反応で作られる無色液体。高温高圧のNaOHでフェノールになります。' },

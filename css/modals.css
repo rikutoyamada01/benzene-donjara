@@ -17,8 +17,8 @@
   border: 5px solid #111827;
   border-radius: 20px;
   box-shadow: 10px 10px 0 #111827;
-  width: min(760px, 94vw);
-  max-height: 82vh;
+  width: min(860px, 95vw);
+  max-height: 86vh;
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -30,20 +30,460 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 10px;
+  flex-shrink: 0;
 }
+
+/* Recipe Filter Bar (#19 — Unified with Settings .seg-btn per DESIGN.md) */
+.recipe-filter-bar {
+  background: var(--surface-muted);
+  border-bottom: 3px solid var(--ink);
+  padding: 10px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+}
+.recipe-filter-chips {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.filter-chip {
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 2.5px solid var(--ink);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 900;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  box-shadow: 0 3px 0 #cbd5e1;
+  transition: background 0.1s, transform 0.06s, box-shadow 0.06s;
+}
+.filter-chip:hover {
+  background: var(--hover-yellow);
+}
+.filter-chip:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--ink);
+}
+.filter-chip.is-active {
+  background: var(--accent-yellow);
+  color: var(--ink);
+  box-shadow: 0 3px 0 var(--ink);
+}
+.recipe-filter-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.filter-util-btn {
+  height: 32px;
+  padding: 0 11px;
+  border-radius: 8px;
+  border: 2.5px solid var(--ink);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 11.5px;
+  font-weight: 900;
+  cursor: pointer;
+  box-shadow: 0 3px 0 var(--ink);
+  white-space: nowrap;
+  transition: background 0.1s, transform 0.06s, box-shadow 0.06s;
+}
+.filter-util-btn:hover:not(:disabled) {
+  background: var(--hover-yellow);
+}
+.filter-util-btn:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--ink);
+}
+.filter-util-btn:disabled { opacity: 0.42; cursor: not-allowed; }
+.filter-util-btn.is-accent {
+  background: var(--lab-tint);
+  color: #0c4a6e;
+}
+.filter-util-btn.is-accent:hover:not(:disabled) {
+  background: #bae6fd;
+}
+
+/* Minimalist Scannable Recipe Grid (Unified Arcade Plate per DESIGN.md) */
 .modal-grid {
-  padding: 14px;
+  padding: 14px 16px;
   overflow-y: auto;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
   gap: 10px;
+  flex: 1;
+  min-height: 0;
+  align-content: start;
+  background: var(--surface-sub);
 }
 .recipe-item {
-  background: #f8fafc;
-  border: 2.5px solid #111827;
+  background: var(--surface);
+  border: 2.5px solid var(--ink);
+  border-radius: 12px;
+  padding: 9px 12px;
+  box-shadow: 3px 3px 0 var(--ink);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.1s, transform 0.08s, box-shadow 0.08s;
+}
+.recipe-item:hover, .recipe-item:focus-visible {
+  background: var(--hover-yellow);
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 var(--ink);
+  outline: none;
+}
+.recipe-item:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--ink);
+}
+.recipe-mini-svg {
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+}
+.recipe-card-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.recipe-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.recipe-rank-pill {
+  font-size: 10px;
+  font-weight: 900;
+  padding: 1px 6px;
+  border-radius: 5px;
+  border: 2px solid var(--ink);
+  background: var(--surface-muted);
+  color: var(--ink);
+  line-height: 1.3;
+  flex-shrink: 0;
+  letter-spacing: 0.03em;
+}
+.recipe-rank-pill.rank-SS,
+.recipe-rank-pill.rank-S {
+  background: var(--ink);
+  color: var(--accent-yellow);
+}
+.recipe-card-pt {
+  font-size: 14.5px;
+  font-weight: 900;
+  color: var(--score-red);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.recipe-card-name {
+  font-size: 13.5px;
+  font-weight: 900;
+  color: var(--ink);
+  line-height: 1.3;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.recipe-empty {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 36px 16px;
+  color: var(--text-sub);
+  font-weight: 800;
+  font-size: 14px;
+}
+
+/* Fixed Bottom 1-line Help & Controls Bar (Matches .title-help-bar per DESIGN.md) */
+.modal-help-footer {
+  background: var(--ink);
+  color: var(--surface-sub);
+  padding: 9px 16px;
+  border-top: 3px solid #000000;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  flex-shrink: 0;
+}
+.modal-help-pill {
+  background: var(--accent-yellow);
+  color: var(--ink);
+  font-size: 10.5px;
+  font-weight: 900;
+  padding: 2px 8px;
+  border-radius: 4px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.modal-help-text {
+  font-size: 12px;
+  font-weight: 800;
+  color: #e2e8f0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 2nd-Layer Recipe Detail Modal (#16, #19 — Unified Arcade Lab + Progressive Disclosure) */
+#recipe-detail-modal {
+  z-index: calc(var(--z-modal) + 5);
+  background: rgba(15, 23, 42, 0.56);
+}
+.detail-sheet {
+  width: min(700px, 94vw);
+  max-height: 86vh;
+}
+.detail-body {
+  padding: 18px 20px;
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: 224px 1fr;
+  gap: 20px;
+  align-items: start;
+}
+.detail-struct-box {
+  background: var(--lab-tint);
+  border: 3px solid var(--ink);
+  border-radius: 14px;
+  padding: 10px;
+  box-shadow: 4px 4px 0 var(--ink);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+.detail-struct-svg {
+  width: 196px;
+  height: 196px;
+  overflow: visible;
+}
+.detail-node-hit {
+  cursor: help;
+}
+.detail-struct-cap {
+  font-size: 11px;
+  font-weight: 900;
+  color: #0c4a6e;
+  text-align: center;
+}
+.detail-info {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+.detail-badges {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+/* 2nd-Layer Progressive Color Disclosure: unlock full rank colors matching Result Stamp */
+#recipe-detail-modal .recipe-rank-pill.rank-SS { background: #ef4444; color: #ffffff; }
+#recipe-detail-modal .recipe-rank-pill.rank-S  { background: #f59e0b; color: #111827; }
+#recipe-detail-modal .recipe-rank-pill.rank-A  { background: #38bdf8; color: #111827; }
+#recipe-detail-modal .recipe-rank-pill.rank-B  { background: #22c55e; color: #111827; }
+.detail-cat-badge {
+  font-size: 11px;
+  font-weight: 900;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--lab-tint);
+  color: var(--lab-blue);
+  border: 2px solid var(--lab-blue);
+  cursor: help;
+}
+.detail-title-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.detail-name {
+  font-size: 25px;
+  font-weight: 900;
+  color: var(--ink);
+  line-height: 1.2;
+}
+.detail-score-inline {
+  font-size: 21px;
+  font-weight: 900;
+  color: var(--score-red);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  cursor: help;
+}
+.detail-iupac-box {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--surface-sub);
+  border: 2.5px solid var(--ink);
+  border-radius: 8px;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 900;
+  color: var(--ink);
+  align-self: flex-start;
+  cursor: help;
+}
+.detail-iupac-label {
+  background: var(--ink);
+  color: var(--accent-yellow);
+  font-size: 10px;
+  font-weight: 900;
+  padding: 1px 6px;
+  border-radius: 4px;
+}
+.detail-groups {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.detail-group-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border-radius: 8px;
+  border: 2px solid var(--ink);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 900;
+  box-shadow: 2px 2px 0 var(--ink);
+  cursor: help;
+  transition: background 0.1s;
+}
+.detail-group-pill:hover {
+  transform: translateY(-1px);
+  filter: brightness(0.97);
+}
+.detail-dir-tag {
+  font-size: 10px;
+  background: var(--ink);
+  color: var(--accent-yellow);
+  padding: 0 5px;
+  border-radius: 4px;
+  font-weight: 900;
+}
+.detail-trivia {
+  background: var(--lab-tint);
+  border: 3px solid var(--lab-blue);
+  border-radius: 12px;
+  padding: 10px 12px;
+  font-size: 13px;
+  line-height: 1.55;
+  font-weight: 700;
+  color: #0c4a6e;
+}
+.detail-more-box {
+  border: 2.5px solid var(--ink);
   border-radius: 10px;
-  padding: 8px 10px;
-  box-shadow: 3px 3px 0 #cbd5e1;
+  background: var(--surface-sub);
+  overflow: hidden;
+}
+.detail-more-box summary {
+  padding: 8px 12px;
+  font-size: 12px;
+  font-weight: 900;
+  color: var(--ink);
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.detail-more-box summary::-webkit-details-marker { display: none; }
+.detail-more-box summary::after {
+  content: '+';
+  font-size: 14px;
+  font-weight: 900;
+  color: var(--lab-blue);
+}
+.detail-more-box[open] summary::after {
+  content: '-';
+}
+.detail-more-box summary:hover {
+  background: var(--hover-yellow);
+}
+.detail-stats {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  padding: 0 10px 10px;
+}
+.detail-stat-card {
+  background: var(--ink);
+  color: var(--surface);
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  padding: 7px 10px;
+  text-align: center;
+  cursor: help;
+}
+.detail-stat-card:hover {
+  border-color: var(--accent-yellow);
+}
+.detail-stat-label {
+  font-size: 10.5px;
+  font-weight: 800;
+  color: #94a3b8;
+}
+.detail-stat-val {
+  font-size: 15px;
+  font-weight: 900;
+  color: var(--accent-yellow);
+  margin-top: 2px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Ranking Medal Badge (replaces OS medal emojis) */
+.rank-medal {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  border: 2px solid #111827;
+  font-size: 12px;
+  font-weight: 900;
+  margin-right: 8px;
+  background: #e2e8f0;
+  color: #111827;
+}
+.rank-medal.rank-1 { background: #fde047; }
+.rank-medal.rank-2 { background: #e2e8f0; }
+.rank-medal.rank-3 { background: #fdba74; }
+
+@media (max-width: 680px) {
+  .detail-body {
+    grid-template-columns: 1fr;
+  }
+  .detail-struct-box {
+    max-width: 240px;
+    margin: 0 auto;
+  }
 }
 
 /* Settings / Pause Modal (Issue #2 & #5) */
