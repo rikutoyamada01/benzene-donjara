@@ -157,6 +157,7 @@
           { keys: [leftLbl], label: 'Hにもどす' },
           { keys: [benLabelFor(ctx)], label: 'ベン！！' },
           { keys: [topLbl], label: '役一覧' },
+          { keys: ['Stick押込'], label: '右上メニュー' },
         );
         return items;
       },

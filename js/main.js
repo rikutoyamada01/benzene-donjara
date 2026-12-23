@@ -16,15 +16,31 @@ function closeActiveModalCleanly() {
   return true;
 }
 
+const CUTIN_IGNORED_KEYS = new Set(['Shift', 'Control', 'Alt', 'Meta', 'CapsLock', 'NumLock', 'ScrollLock']);
+
 window.addEventListener('keydown', (e) => {
+  const anyModal = document.querySelector('.game-modal.open');
+
+  // While BEN!! cut-in is active, any non-modifier key advances once ready (#29)
+  if (state.inCutin && !anyModal) {
+    if (e.repeat || CUTIN_IGNORED_KEYS.has(e.key)) return;
+    e.preventDefault();
+    if (typeof proceedFromBenCutin === 'function') proceedFromBenCutin();
+    return;
+  }
+
   const action = window.InputGuide && typeof window.InputGuide.resolveKeyboardAction === 'function'
     ? window.InputGuide.resolveKeyboardAction(e.key)
     : null;
-  const anyModal = document.querySelector('.game-modal.open');
   const inMenuNav = window.FocusNav && window.FocusNav.isMenuNavigationActive();
 
   if (action === 'settings') {
     if (e.repeat) return;
+    if (window.FocusNav && window.FocusNav.isHudToolsModeActive()) {
+      window.FocusNav.exitHudToolsMode(true);
+      SFX.cursor();
+      return;
+    }
     if (closeActiveModalCleanly()) return;
     if (state.screen === 'playing' && !state.inCutin && !state.gameOver) {
       openSettingsModal();
@@ -52,7 +68,7 @@ window.addEventListener('keydown', (e) => {
     return;
   }
 
-  // Unified Arrow / Enter navigation for Title Screen, all Modals, and Result Screen
+  // Unified Arrow / Enter navigation for Title Screen, Modals, HUD Tools, and Result Screen
   if (inMenuNav) {
     const dirMap = {
       ArrowUp: 'up',
@@ -78,14 +94,7 @@ window.addEventListener('keydown', (e) => {
     return;
   }
 
-  // Cut-in skip (while cut-in is playing, before result panel opens)
-  if (state.gameOver) {
-    if (action === 'place' || action === 'ben') {
-      e.preventDefault();
-      if (!e.repeat && state.inCutin) skipBenCutin();
-    }
-    return;
-  }
+  if (state.gameOver) return;
 
   // Gameplay board controls
   if (action === 'nextVertex') { e.preventDefault(); selectVertex(state.selectedVertex + 1); }
@@ -181,6 +190,13 @@ function initJoyConControls() {
     }
 
     const anyModal = document.querySelector('.game-modal.open');
+
+    // While BEN!! cut-in is active, any Joy-Con button advances once ready (#29)
+    if (state.inCutin && !anyModal) {
+      if (typeof proceedFromBenCutin === 'function') proceedFromBenCutin();
+      return;
+    }
+
     const inMenuNav = window.FocusNav && window.FocusNav.isMenuNavigationActive();
 
     // Resolve logical sideways key from single source of truth
@@ -189,9 +205,25 @@ function initJoyConControls() {
     const isBottom = key === 'btnBottom';
     const isLeft   = key === 'btnLeft';
     const isTop    = key === 'btnTop';
+    const isStickPress = key === 'stick';
     const isMenu   = button === 'plus' || button === 'minus';
 
+    // Stick click toggles top-right HUD tool focus (あそびかた / 役一覧 / メニュー) during gameplay (#31)
+    if (isStickPress && !anyModal && state.screen === 'playing' && !state.gameOver && !state.inCutin) {
+      if (window.FocusNav) {
+        window.FocusNav.toggleHudToolsMode();
+        SFX.cursor();
+        window.JoyConBridge.rumble(240, 480, 0.2, 45);
+      }
+      return;
+    }
+
     if (isMenu) {
+      if (window.FocusNav && window.FocusNav.isHudToolsModeActive()) {
+        window.FocusNav.exitHudToolsMode(true);
+        SFX.cursor();
+        return;
+      }
       if (closeActiveModalCleanly()) return;
       if (!state.inCutin && !state.gameOver) {
         openSettingsModal();
@@ -210,7 +242,7 @@ function initJoyConControls() {
       return;
     }
 
-    // Unified Joy-Con navigation for Title Screen, all Modals, and Result Screen
+    // Unified Joy-Con navigation for Title Screen, Modals, HUD Tools, and Result Screen
     if (inMenuNav) {
       if (key === 'sl') {
         window.FocusNav.move('prev');
@@ -225,18 +257,21 @@ function initJoyConControls() {
         window.FocusNav.activate();
         return;
       }
-      if (isBottom && anyModal) {
-        closeActiveModalCleanly();
-        return;
+      if (isBottom) {
+        if (anyModal) {
+          closeActiveModalCleanly();
+          return;
+        }
+        if (window.FocusNav.isHudToolsModeActive()) {
+          window.FocusNav.exitHudToolsMode(true);
+          SFX.cursor();
+          return;
+        }
       }
       return;
     }
 
-    // Cut-in skip
-    if (state.gameOver) {
-      if (isRight && state.inCutin) skipBenCutin();
-      return;
-    }
+    if (state.gameOver) return;
 
     // Gameplay board controls (skip single SL/SR step if both shoulders are pressed together)
     if (key === 'sl') {
@@ -273,7 +308,7 @@ function initJoyConControls() {
     triggerBen(false);
   });
 
-  // Sideways analog stick: 4-way FocusNav in menus/modals/result, 6-way ring snap in gameplay
+  // Sideways analog stick: 4-way FocusNav in menus/modals/HUD tools/result, 6-way ring snap in gameplay
   window.JoyConBridge.on('input', ({ side, detail }) => {
     const raw = side === 'L' ? detail.analogStickLeft : detail.analogStickRight;
     if (!raw) return;
@@ -282,8 +317,7 @@ function initJoyConControls() {
     const ry = Number(raw.vertical);
     if (!Number.isFinite(rx) || !Number.isFinite(ry)) return;
 
-    const hx = side === 'R' ? -ry : ry;
-    const hy = side === 'R' ? rx : -rx;
+    const { hx, hy } = window.JoyConBridge.mapSidewaysStick(side, rx, ry);
     const mag = Math.hypot(hx, hy);
     const now = performance.now();
 

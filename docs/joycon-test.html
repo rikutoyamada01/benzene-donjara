@@ -134,6 +134,10 @@
           <div class="stat-label">奥倒し検出（「ベン！！」用）</div>
           <div id="val-shake" class="stat-val">待機中</div>
         </div>
+        <div class="stat-box">
+          <div class="stat-label">スティック（生値 → 横持ち変換）</div>
+          <div id="val-stick" class="stat-val">-</div>
+        </div>
       </div>
     </div>
 
@@ -151,6 +155,7 @@
     const valButton = document.getElementById('val-button');
     const valTilt = document.getElementById('val-tilt');
     const valShake = document.getElementById('val-shake');
+    const valStick = document.getElementById('val-stick');
     const logEl = document.getElementById('log');
 
     function appendLog(msg) {
@@ -188,6 +193,16 @@
     window.JoyConBridge.on('buttondown', ({ side, button }) => {
       valButton.textContent = `[${side}] ${button}`;
       appendLog(`ボタン押下: [${side}] ${button}`);
+    });
+
+    window.JoyConBridge.on('input', ({ side, detail }) => {
+      const raw = side === 'L' ? detail.analogStickLeft : detail.analogStickRight;
+      if (!raw) return;
+      const rx = Number(raw.horizontal);
+      const ry = Number(raw.vertical);
+      if (!Number.isFinite(rx) || !Number.isFinite(ry)) return;
+      const { hx, hy } = window.JoyConBridge.mapSidewaysStick(side, rx, ry);
+      valStick.textContent = `[${side}] raw(${rx.toFixed(1)}, ${ry.toFixed(1)}) → (${hx.toFixed(1)}, ${hy.toFixed(1)})`;
     });
 
     window.JoyConBridge.on('tilt', ({ forwardDeg, armed }) => {

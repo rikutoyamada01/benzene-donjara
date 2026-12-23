@@ -13,6 +13,7 @@
   ].join(', ');
 
   let lastFocused = null;
+  let hudToolsMode = false;
 
   function enableFocusRing() {
     document.body.classList.add('focus-nav-active');
@@ -22,12 +23,42 @@
     document.body.classList.remove('focus-nav-active');
   }
 
+  function exitHudToolsMode(blurActive = false) {
+    if (!hudToolsMode) return false;
+    hudToolsMode = false;
+    const hudTools = document.querySelector('.hud-tools');
+    if (hudTools) hudTools.classList.remove('is-focus-target');
+    if (blurActive && document.activeElement && hudTools && hudTools.contains(document.activeElement)) {
+      document.activeElement.blur();
+    }
+    return true;
+  }
+
+  function isHudToolsModeActive() {
+    if (!hudToolsMode) return false;
+    if (document.querySelector('.game-modal.open')) {
+      exitHudToolsMode(false);
+      return false;
+    }
+    if (typeof state !== 'undefined' && (state.screen !== 'playing' || state.gameOver || state.inCutin)) {
+      exitHudToolsMode(false);
+      return false;
+    }
+    return true;
+  }
+
   // Hide focus ring when user switches back to mouse/touch
-  window.addEventListener('pointerdown', disableFocusRing, { passive: true });
+  window.addEventListener('pointerdown', () => {
+    exitHudToolsMode(false);
+    disableFocusRing();
+  }, { passive: true });
 
   function getActiveScope() {
     const openModal = document.querySelector('.game-modal.open');
-    if (openModal) return openModal;
+    if (openModal) {
+      exitHudToolsMode(false);
+      return openModal;
+    }
 
     const benOverlay = document.getElementById('ben-overlay');
     const resPanel = document.getElementById('result-panel');
@@ -38,6 +69,7 @@
       resPanel.style.display !== 'none' &&
       !(typeof state !== 'undefined' && state.inCutin)
     ) {
+      exitHudToolsMode(false);
       return resPanel;
     }
 
@@ -47,7 +79,13 @@
       !titleScreen.classList.contains('is-hidden') &&
       (typeof state === 'undefined' || state.screen === 'title')
     ) {
+      exitHudToolsMode(false);
       return titleScreen;
+    }
+
+    if (isHudToolsModeActive()) {
+      const hudTools = document.querySelector('.hud-tools');
+      if (hudTools) return hudTools;
     }
 
     return null;
@@ -177,6 +215,25 @@
     return false;
   }
 
+  function enterHudToolsMode() {
+    if (document.querySelector('.game-modal.open')) return false;
+    if (typeof state !== 'undefined' && (state.screen !== 'playing' || state.gameOver || state.inCutin)) return false;
+    const hudTools = document.querySelector('.hud-tools');
+    if (!hudTools) return false;
+    hudToolsMode = true;
+    hudTools.classList.add('is-focus-target');
+    focusFirst(hudTools);
+    return true;
+  }
+
+  function toggleHudToolsMode() {
+    if (isHudToolsModeActive()) {
+      exitHudToolsMode(true);
+      return false;
+    }
+    return enterHudToolsMode();
+  }
+
   function activate() {
     const scope = getActiveScope();
     if (!scope) return false;
@@ -186,6 +243,8 @@
     const active = document.activeElement;
     const target = list.includes(active) ? active : focusFirst(scope);
     if (!target) return false;
+    const wasHudTools = hudToolsMode && scope.classList && scope.classList.contains('hud-tools');
+    if (wasHudTools) exitHudToolsMode(false);
     target.click();
     return true;
   }
@@ -193,6 +252,10 @@
   global.FocusNav = {
     getActiveScope,
     isMenuNavigationActive,
+    isHudToolsModeActive,
+    enterHudToolsMode,
+    exitHudToolsMode,
+    toggleHudToolsMode,
     focusFirst,
     move,
     activate,

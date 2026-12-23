@@ -116,7 +116,7 @@ function renderRing() {
       const inHand = state.drawnOptions.includes(r.needGroup);
       const card = document.createElement('div');
       card.className = `reach-card ${inHand ? 'in-hand' : ''}`;
-      card.onclick = () => selectVertex(r.posIndex);
+      card.onclick = () => selectReachTarget(r.posIndex, r.needGroup);
       card.innerHTML = `
         <div style="display:flex; justify-content:space-between; align-items:center; gap:4px;">
           <span style="font-size:13px; font-weight:900; color:#111827;">${r.compound.name}</span>

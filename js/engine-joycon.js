@@ -105,11 +105,11 @@
     Object.freeze({
       key: 'stick',
       quickLabel: 'Stick',
-      phys: { R: null, L: null },
+      phys: { R: 'rightStick', L: 'leftStick' },
       svgLabel: { R: 'Stick', L: 'Stick' },
       title: { R: 'アナログスティック（左）', L: 'アナログスティック（左）' },
-      action: 'ベンゼン環の 6 頂点を直接選択',
-      desc: '横持ちで倒した 6 方向にそのままベンゼン環の頂点（1〜6位）がスナップします。',
+      action: '6頂点を選択 ／ 押し込みで右上メニュー',
+      desc: '横持ちで倒した 6 方向にベンゼン環の頂点（1〜6位）がスナップします。スティックを 1 回押し込むと右上の「あそびかた・役一覧・メニュー」にカーソルが移ります。',
     }),
     Object.freeze({
       key: 'subLeft',
@@ -133,8 +133,8 @@
       key: 'imu',
       quickLabel: '奥に倒す（ベン！！）',
       phys: { R: 'benflip', L: 'benflip' },
-      svgLabel: { R: 'IMU', L: 'IMU' },
-      title: { R: '6軸 IMU（SL+SR＋奥に倒す）', L: '6軸 IMU（SL+SR＋奥に倒す）' },
+      svgLabel: { R: '傾き', L: '傾き' },
+      title: { R: '傾きセンサー（SL+SR＋奥に倒す）', L: '傾きセンサー（SL+SR＋奥に倒す）' },
       action: '「ベン！！」発動（ランク別 HD 振動）',
       desc: '麻雀牌を倒すように SL+SR を押しながら奥へ倒すと発動。SS は演出終了まで長時間、S は約半分、A/B は短時間、役なしは倒した瞬間の 1 回だけ振動します。',
     }),
@@ -164,10 +164,19 @@
     return found ? found.key : null;
   }
 
+  // Single Source of Truth: Map raw vertical stick (rx, ry) to sideways screen-space (hx, hy)
+  // Joy-Con (L) is rotated 90deg CCW (hx = ry, hy = -rx); Joy-Con (R) is rotated 90deg CW (hx = -ry, hy = rx).
+  function mapSidewaysStick(side, rx, ry) {
+    if (side === 'L') {
+      return { hx: ry, hy: -rx };
+    }
+    return { hx: -ry, hy: rx };
+  }
+
   function formatControlsSummary(benMode) {
     const modeSpec = getBenModeSpec(benMode);
     const faceNotes = SIDEWAYS_CONTROLS.filter((c) => c.shortAction).map((c) => c.shortAction);
-    return `横持ち操作：スティック / SL・SR で選択 ／ ${faceNotes.join(' ／ ')} ／ ${modeSpec.shortNote}`;
+    return `横持ち操作：スティック / SL・SR で選択（押込=右上メニュー） ／ ${faceNotes.join(' ／ ')} ／ ${modeSpec.shortNote}`;
   }
 
   let libModule = null;
@@ -270,7 +279,10 @@
   function detectSide(joyCon, lib) {
     if (lib && lib.JoyConLeft && joyCon instanceof lib.JoyConLeft) return 'L';
     if (lib && lib.JoyConRight && joyCon instanceof lib.JoyConRight) return 'R';
+    const pid = joyCon && joyCon.device ? joyCon.device.productId : 0;
     const name = (joyCon && joyCon.device && joyCon.device.productName) || '';
+    if (pid === 0x2006) return 'L';
+    if (pid === 0x2007 && !/Famicom|HVC/i.test(name)) return 'R';
     if (/\(L\)|Left/i.test(name)) return 'L';
     if (/\(R\)|Right/i.test(name)) return 'R';
     return 'other';
@@ -590,6 +602,7 @@
     getBenModeSpec,
     getControlSpec,
     resolveSidewaysKey,
+    mapSidewaysStick,
     formatControlsSummary,
     isSupported,
     getEnvironmentStatus,

@@ -222,7 +222,7 @@ function renderTutorialHud() {
   } else if (s === 3) {
     const [adj1, adj2] = getTutorialOrthoCandidates();
     title = '伝説の大役「ピクリン酸」に挑戦！';
-    body = `回転しても同じ役！OH の隣（<strong>${adj1 + 1}位</strong> か <strong>${adj2 + 1}位</strong>）に <strong>NO2</strong> をおいて大役リーチ！`;
+    body = `回転しても同じ役！OH の隣（<strong>${adj1 + 1}位</strong> か <strong>${adj2 + 1}位</strong>）に <strong>NO2</strong> をおいて大役まであと1手！`;
     const isAdjSel = state.selectedVertex === adj1 || state.selectedVertex === adj2;
     hint = isAdjSel
       ? getTutorialPrompt('place_selected', { pos: state.selectedVertex + 1 }, `「${state.selectedVertex + 1}位 におく！」を押そう！`)
@@ -235,7 +235,7 @@ function renderTutorialHud() {
   } else if (s === 4) {
     const target = tutorialState.orthoPos;
     title = 'ピンチ！「Hにもどす」で安全撤退';
-    body = `いまは <span class="tut-em">役なし 0 pt</span>！引きが足りないので <strong>${target + 1}位</strong> を消して安全に戻そう。`;
+    body = `いまは <span class="tut-em">役なし 0 pt</span>！必要な <strong>NO2</strong> が来なかったので、<strong>${target + 1}位</strong> を消して安全に戻そう。`;
     const isTargetSel = state.selectedVertex === target;
     hint = isTargetSel
       ? getTutorialPrompt('remove_selected', {}, '「Hにもどす」を押そう！')

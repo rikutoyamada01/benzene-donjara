@@ -134,6 +134,13 @@
   gap: 5px;
   flex-shrink: 0;
   white-space: nowrap;
+  padding: 3px;
+  border-radius: 11px;
+  transition: background 0.12s ease, box-shadow 0.12s ease;
+}
+.hud-tools.is-focus-target {
+  background: rgba(253, 224, 71, 0.28);
+  box-shadow: 0 0 0 3px var(--ink), 0 0 0 6px var(--accent-yellow);
 }
 .game-mini-btn {
   height: 36px;

@@ -9,11 +9,33 @@ const FINISHER_TIMING = {
   NONE: { chargeMs: 0,   totalMs: 540  },
 };
 
+const CUTIN_PROMPT_DELAY_MS = 560;
+const CUTIN_NONE_PROMPT_DELAY_MS = 420;
+
 let currentBenComp = null;
 let cutinSubTimers = [];
 let currentCutinOnDone = null;
 let scoreAnimRafId = null;
 let resultPanelOpenedAt = 0;
+
+function hideCutinNextPrompt() {
+  state.cutinReadyToProceed = false;
+  const wrap = document.getElementById('cutin-next-wrap');
+  if (wrap) wrap.classList.remove('is-visible');
+  const overlay = document.getElementById('ben-overlay');
+  if (overlay) overlay.classList.remove('is-ready-to-proceed');
+}
+
+function showCutinNextPrompt(isReplay = false) {
+  if (!state.inCutin) return;
+  state.cutinReadyToProceed = true;
+  const btn = document.getElementById('btn-cutin-next');
+  if (btn) btn.textContent = isReplay ? '結果画面にもどる' : '結果詳細をみる';
+  const wrap = document.getElementById('cutin-next-wrap');
+  if (wrap) wrap.classList.add('is-visible');
+  const overlay = document.getElementById('ben-overlay');
+  if (overlay) overlay.classList.add('is-ready-to-proceed');
+}
 
 function clearCutinTimers() {
   if (state.cutinTimer) { clearTimeout(state.cutinTimer); state.cutinTimer = null; }
@@ -21,6 +43,7 @@ function clearCutinTimers() {
   cutinSubTimers.length = 0;
   if (scoreAnimRafId) { cancelAnimationFrame(scoreAnimRafId); scoreAnimRafId = null; }
   currentCutinOnDone = null;
+  hideCutinNextPrompt();
   cancelAllFx();
   triggerShake('stop');
   if (window.JoyConBridge && typeof window.JoyConBridge.stopRumble === 'function') {
@@ -32,14 +55,20 @@ function clearCutinTimers() {
   if (overlay) overlay.classList.remove('is-blackout', 'is-subtle');
 }
 
-function skipBenCutin() {
-  if (!state.inCutin || !currentCutinOnDone) return;
+function proceedFromBenCutin() {
+  if (!state.inCutin || !state.cutinReadyToProceed || !currentCutinOnDone) return;
   const done = currentCutinOnDone;
   currentCutinOnDone = null;
+  hideCutinNextPrompt();
+  SFX.cursor();
   done();
 }
 
-function playBenCutin(comp, onDone) {
+function skipBenCutin() {
+  proceedFromBenCutin();
+}
+
+function playBenCutin(comp, onDone, isReplay = false) {
   clearCutinTimers();
   currentCutinOnDone = onDone;
   if (window.JoyConBridge && typeof window.JoyConBridge.playBenRumble === 'function') {
@@ -68,6 +97,7 @@ function playBenCutin(comp, onDone) {
   chargeBox.style.display = 'none';
   sunburst.style.display = 'none';
   cutinWord.classList.remove('is-small');
+  hideCutinNextPrompt();
   state.inCutin = true;
 
   const retrigger = (els) => els.forEach(el => {
@@ -76,7 +106,7 @@ function playBenCutin(comp, onDone) {
     el.style.animation = '';
   });
 
-  // Unregistered / Time-up: completely plain, zero special FX
+  // Unregistered / Time-up: plain cut-in, waits for button/key/click to proceed
   if (!comp) {
     overlay.classList.add('is-subtle');
     impactFlash(false);
@@ -90,7 +120,7 @@ function playBenCutin(comp, onDone) {
     cutinRibbon.style.borderColor = '#64748b';
     retrigger([cutinWord, cutinRibbon]);
     cutinBox.style.display = 'flex';
-    state.cutinTimer = setTimeout(onDone, FINISHER_TIMING.NONE.totalMs);
+    state.cutinTimer = setTimeout(() => showCutinNextPrompt(isReplay), CUTIN_NONE_PROMPT_DELAY_MS);
     return;
   }
 
@@ -153,6 +183,7 @@ function playBenCutin(comp, onDone) {
     cutinRibbon.style.borderColor = theme.borderColor;
     retrigger([cutinWord, cutinComp, cutinRibbon]);
     cutinBox.style.display = 'flex';
+    state.cutinTimer = setTimeout(() => showCutinNextPrompt(isReplay), CUTIN_PROMPT_DELAY_MS);
   };
 
   // Rank SS (Yakuman) & Rank S: Dramatic Phase 0 "Tame" (Anticipation Blackout -> Explosive Release!)
@@ -169,7 +200,6 @@ function playBenCutin(comp, onDone) {
     spawnYakumanChargeFx(true);
     cutinSubTimers.push(setTimeout(() => { if (state.inCutin) triggerShake('charge'); }, Math.round(t.chargeMs * 0.42)));
     cutinSubTimers.push(setTimeout(unleash, t.chargeMs));
-    state.cutinTimer = setTimeout(onDone, t.totalMs);
   } else if (rank === 'S') {
     overlay.classList.add('is-blackout');
     warnTitle.textContent = '【 大 役 確 定 】';
@@ -181,14 +211,8 @@ function playBenCutin(comp, onDone) {
     SFX.yakumanCharge(t.chargeMs / 1000);
     spawnYakumanChargeFx(false);
     cutinSubTimers.push(setTimeout(unleash, t.chargeMs));
-    state.cutinTimer = setTimeout(onDone, t.totalMs);
-  } else if (rank === 'A') {
-    unleash();
-    state.cutinTimer = setTimeout(onDone, t.totalMs);
   } else {
-    // Rank B: super crisp & brisk!
     unleash();
-    state.cutinTimer = setTimeout(onDone, t.totalMs);
   }
 }
 
@@ -207,7 +231,7 @@ function triggerBen(isAutoEnd = false) {
     cutinSubTimers.push(setTimeout(() => el.classList.add('ben-flip'), idx * 28));
   });
 
-  playBenCutin(comp, () => revealResultPanel(comp));
+  playBenCutin(comp, () => revealResultPanel(comp), false);
 }
 
 function replayBenFinisher() {
@@ -220,7 +244,10 @@ function replayBenFinisher() {
     document.getElementById('result-panel').style.display = 'block';
     resultPanelOpenedAt = performance.now();
     if (molLab.viewer) { molLab.viewer.resize(); molLab.viewer.render(); }
-  });
+    if (window.FocusNav && (document.body.classList.contains('focus-nav-active') || (window.JoyConBridge && window.JoyConBridge.getConnectedDevices().length > 0))) {
+      requestAnimationFrame(() => window.FocusNav.focusFirst());
+    }
+  }, true);
 }
 
 function revealResultPanel(comp) {
@@ -297,6 +324,9 @@ function revealResultPanel(comp) {
 
   panel.style.display = 'block';
   resultPanelOpenedAt = performance.now();
+  if (window.FocusNav && (document.body.classList.contains('focus-nav-active') || (window.JoyConBridge && window.JoyConBridge.getConnectedDevices().length > 0))) {
+    requestAnimationFrame(() => window.FocusNav.focusFirst());
+  }
   startMolSim(state.ring, comp);
   SFX.fanfare(rank);
   cutinSubTimers.push(setTimeout(() => SFX.stamp(), 200));

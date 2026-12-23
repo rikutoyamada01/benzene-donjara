@@ -276,7 +276,7 @@
   </div>
 
   <!-- ================= "BEN!!" CUT-IN & RESULT OVERLAY ================= -->
-  <div id="ben-overlay">
+  <div id="ben-overlay" onclick="if (state.inCutin) proceedFromBenCutin()">
     <div id="sunburst"></div>
 
     <!-- Phase 0: SS/S Anticipation "Tame" Warning Band -->
@@ -292,6 +292,12 @@
       <div id="cutin-word" class="cutin-word">ベン！！</div>
       <div id="cutin-comp" class="cutin-comp">ピクリン酸</div>
       <div id="cutin-ribbon" class="cutin-ribbon">SYNTHESIS COMPLETE!</div>
+      <div id="cutin-next-wrap" class="cutin-next-wrap">
+        <button id="btn-cutin-next" type="button" class="btn-cutin-next" onclick="event.stopPropagation(); proceedFromBenCutin()">
+          結果詳細をみる
+        </button>
+        <div id="cutin-next-hint" class="cutin-next-hint">どれかのボタン・キー、またはクリックで次へ</div>
+      </div>
     </div>
 
     <!-- Phase 2: Arcade Result Card with 3Dmol.js Viewer -->
@@ -687,7 +693,7 @@
           <div class="guide-panel">
             <div class="guide-panel-title">化学を知らなくても勝てるコツ</div>
             <ul class="guide-rule-list">
-              <li><span class="guide-bullet"></span><span><strong>「あと1手で完成！」</strong>：押すと置く場所を自動選択。</span></li>
+              <li><span class="guide-bullet"></span><span><strong>「あと1手で完成！」</strong>：押すと置く場所と対応する牌を自動選択。</span></li>
               <li><span class="guide-bullet"></span><span><strong>「役一覧」→「今の盤面で絞る」</strong>：狙える役だけ表示。</span></li>
               <li><span class="guide-bullet is-warn"></span><span><span class="guide-warn-pill">注意</span> <strong>0ターンで役なしは 0 pt</strong>！撤退や早上がりで回避。</span></li>
             </ul>
@@ -794,7 +800,7 @@
             <svg viewBox="0 0 420 206" class="jc-svg-ctrl" role="img" aria-label="Joy-Con横持ちボタン図解">
               <g class="jc-hs" data-jckey="imu" onclick="selectJoyConGuideKey('imu')">
                 <rect class="jc-imu-ring" x="16" y="10" width="388" height="184" rx="50" stroke-width="2" stroke-dasharray="6 5" />
-                <text x="210" y="186" text-anchor="middle" font-size="11.5" font-weight="800" fill="#475569">カタッと奥に倒す（6軸 IMU — クリック可）</text>
+                <text x="210" y="186" text-anchor="middle" font-size="11.5" font-weight="800" fill="#475569">カタッと奥に倒す（傾きセンサー — クリック可）</text>
               </g>
               <g class="jc-hs" data-jckey="sl" onclick="selectJoyConGuideKey('sl')">
                 <rect class="jc-shape" x="88" y="28" width="66" height="22" rx="7" stroke-width="2.5" />

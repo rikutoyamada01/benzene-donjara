@@ -255,6 +255,21 @@ function renderRecipeModal() {
     return;
   }
 
+  function buildRecipeSubsHtml(pattern) {
+    const posByGroup = new Map();
+    pattern.forEach((gKey, i) => {
+      if (gKey === 'H') return;
+      if (!posByGroup.has(gKey)) posByGroup.set(gKey, []);
+      posByGroup.get(gKey).push(i + 1);
+    });
+    return Array.from(posByGroup.entries())
+      .map(([gKey, positions]) => {
+        const g = GROUPS[gKey];
+        return `<span class="recipe-sub-tag"><span class="recipe-sub-pos">${positions.join(',')}位</span>:${g.html}</span>`;
+      })
+      .join('');
+  }
+
   list.forEach((c, idx) => {
     const card = document.createElement('button');
     card.type = 'button';
@@ -271,18 +286,12 @@ function renderRecipeModal() {
       ${buildMiniRingSvg(c.pattern)}
       <div class="recipe-card-body">
         <div class="recipe-card-top">
-          <span class="recipe-rank-pill rank-${c.rank}">RANK ${c.rank}</span>
+          <div class="recipe-card-name">${c.name}</div>
           <span class="recipe-card-pt">${c.score.toLocaleString()} pt</span>
         </div>
-        <div class="recipe-card-name">${c.name}</div>
+        <div class="recipe-card-subs">${buildRecipeSubsHtml(c.pattern)}</div>
       </div>
     `;
-
-    const rankEl = card.querySelector('.recipe-rank-pill');
-    if (rankEl) {
-      rankEl.onmouseenter = (ev) => { ev.stopPropagation(); setRecipeHelp(RANK_HELP[c.rank]); };
-      rankEl.onmouseleave = () => setRecipeHelp(cardHelp);
-    }
 
     grid.appendChild(card);
   });
