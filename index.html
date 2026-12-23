@@ -12,11 +12,13 @@
   <link rel="stylesheet" href="css/board.css" />
   <link rel="stylesheet" href="css/ben-overlay.css" />
   <link rel="stylesheet" href="css/modals.css" />
+  <link rel="stylesheet" href="css/guide.css" />
 </head>
 <body>
 
   <!-- Unified Lucide SVG Icon Sprite (ISC License, stroke-width 2.5 arcade style) -->
   <svg id="lucide-sprite" style="display:none" aria-hidden="true">
+    <symbol id="ic-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" x2="12.01" y1="17" y2="17"/></symbol>
     <symbol id="ic-book" viewBox="0 0 24 24"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></symbol>
     <symbol id="ic-trophy" viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></symbol>
     <symbol id="ic-settings" viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></symbol>
@@ -110,10 +112,24 @@
             </svg>
             あそぶ！
           </span>
-          <span id="title-rule-summary" class="btn-title-start-sub">[Enter / Space]  1枚引き・6ターン</span>
+          <span id="title-rule-summary" class="btn-title-start-sub">1枚引き・6ターン</span>
+        </button>
+
+        <button id="btn-title-tutorial" class="btn-title-tutorial"
+          onclick="startTutorial()"
+          onmouseenter="setTitleHelp('はじめての方におすすめ！本編と同じ盤面で40秒の体験チュートリアルをはじめます')"
+          onfocus="setTitleHelp('はじめての方におすすめ！本編と同じ盤面で40秒の体験チュートリアルをはじめます')"
+          onmouseleave="setTitleHelp()">
+          <span class="btn-title-tut-badge">はじめての方</span>
+          <span class="btn-title-tut-label"><svg class="ui-ic ic-sm" aria-hidden="true"><use href="#ic-play"/></svg> 40秒チュートリアルで体験！</span>
         </button>
 
         <div class="title-sub-buttons">
+          <button class="btn-title-sub btn-title-guide"
+            onclick="openModal('guide-modal')"
+            onmouseenter="setTitleHelp('1ページでわかるあそびかたと、体験チュートリアルをひらきます')"
+            onfocus="setTitleHelp('1ページでわかるあそびかたと、体験チュートリアルをひらきます')"
+            onmouseleave="setTitleHelp()"><svg class="ui-ic" aria-hidden="true"><use href="#ic-help"/></svg> あそびかた</button>
           <button class="btn-title-sub"
             onclick="openModal('recipe-modal')"
             onmouseenter="setTitleHelp('つくれる全26種の化合物（役）とスコアをかくにんできます')"
@@ -135,7 +151,7 @@
 
     <div class="title-help-bar">
       <span class="title-help-pill">ガイド</span>
-      <span id="title-help-text">官能基をくみあわせて有名化合物をつくるゲームです（Enter / Space ですぐスタート！）</span>
+      <span id="title-help-text">官能基をくみあわせて有名化合物をつくるゲームです</span>
     </div>
   </section>
 
@@ -161,15 +177,31 @@
         <span id="yaku-pt-txt" class="yaku-pt-txt">0 pt</span>
       </div>
 
-      <!-- Right: Focused 2-Button Tools (Reference + System Menu) -->
-      <div class="hud-tools" style="gap: 10px;">
-        <button class="game-mini-btn" onclick="openModal('recipe-modal')" title="役一覧をみる (R)"><svg class="ui-ic ic-sm" aria-hidden="true"><use href="#ic-book"/></svg> 役一覧</button>
-        <button id="btn-menu" class="game-mini-btn" onclick="openSettingsModal()" title="メニュー・設定をひらく (Esc)"><svg class="ui-ic ic-sm" aria-hidden="true"><use href="#ic-menu"/></svg> メニュー</button>
+      <!-- Right: Focused 3-Button Tools (How-To + Reference + System Menu) -->
+      <div class="hud-tools" style="gap: 8px;">
+        <button class="game-mini-btn" onclick="openModal('guide-modal')" title="あそびかたをみる"><svg class="ui-ic ic-sm" aria-hidden="true"><use href="#ic-help"/></svg> あそびかた</button>
+        <button class="game-mini-btn" onclick="openModal('recipe-modal')" title="役一覧をみる"><svg class="ui-ic ic-sm" aria-hidden="true"><use href="#ic-book"/></svg> 役一覧</button>
+        <button id="btn-menu" class="game-mini-btn" onclick="openSettingsModal()" title="メニュー・設定をひらく"><svg class="ui-ic ic-sm" aria-hidden="true"><use href="#ic-menu"/></svg> メニュー</button>
       </div>
     </header>
 
     <!-- ================= CENTER STAGE: BENZENE RING ================= -->
     <main class="stage-center">
+      <!-- Interactive Tutorial Coach Panel (Shown only during tutorial) -->
+      <aside id="tutorial-hud" class="tutorial-hud" aria-live="polite">
+        <div class="tutorial-hud-head">
+          <div class="tutorial-hud-meta">
+            <span class="tutorial-badge">チュートリアル</span>
+            <span id="tutorial-step-num" class="tutorial-step-num">1 / 6</span>
+          </div>
+          <button type="button" class="tutorial-exit-btn" onclick="exitTutorialToTitle()" title="チュートリアルをおわってタイトルへもどる">タイトルへ</button>
+        </div>
+        <div id="tutorial-dots" class="tutorial-dots" aria-hidden="true"></div>
+        <div id="tutorial-title" class="tutorial-title">まずは1枚おいてみよう！</div>
+        <p id="tutorial-body" class="tutorial-body"></p>
+        <div id="tutorial-action-hint" class="tutorial-action-hint"></div>
+      </aside>
+
       <div id="ring-board">
         <svg id="benzene-svg" viewBox="0 0 400 400">
           <!-- Outer bond sticks -->
@@ -209,17 +241,14 @@
       <div class="action-cluster">
         <button id="btn-place" class="btn-primary-place" onclick="actionPlace()">
           <span><span id="place-pos-label">1位</span> に おく！</span>
-          <span style="font-size:12px; opacity:0.92; margin-top:2px;">[Enter / Z]</span>
         </button>
 
         <div class="sub-actions">
           <button id="btn-pass" class="btn-sub-action btn-pass" onclick="actionPass()">
             <span>パス</span>
-            <span class="key-cap">X</span>
           </button>
           <button id="btn-remove" class="btn-sub-action btn-remove" onclick="actionRemoveToH()">
             <span>Hにもどす</span>
-            <span class="key-cap">D</span>
           </button>
         </div>
       </div>
@@ -232,20 +261,17 @@
           </svg>
           ベン！！
         </span>
-        <span id="ben-btn-sub" class="ben-btn-sub">役ができたら Space</span>
+        <span id="ben-btn-sub" class="ben-btn-sub">役ができたらアガれる</span>
       </button>
     </section>
 
     <!-- ================= FOOTER HELP BAR ================= -->
     <footer class="help-footer">
-      <span><span class="key-cap">←</span><span class="key-cap">→</span><span class="key-cap">↑</span><span class="key-cap">↓</span>ばしょをえらぶ</span>
-      <span id="help-draft-key" style="display:none;"><span class="key-cap">1-3</span>牌をえらぶ</span>
-      <span><span class="key-cap">Enter</span>おく・こうかん</span>
-      <span><span class="key-cap">X</span>パス</span>
-      <span><span class="key-cap">D</span>Hにもどす(-1T)</span>
-      <span><span class="key-cap">Space</span>ベン！(アガリ)</span>
-      <span><span class="key-cap">R</span>役一覧</span>
-      <span><span class="key-cap">Esc</span>メニュー</span>
+      <span>場所をえらんで「おく！」（ダブルクリックOK）</span>
+      <span>／</span>
+      <span>役ができたら「ベン！！」</span>
+      <span>／</span>
+      <span>迷ったら右上の「あそびかた」・「役一覧」</span>
     </footer>
   </div>
 
@@ -296,132 +322,138 @@
           </div>
           <div class="mol-stage-foot">
             <span id="mol-meta-txt" class="mol-meta-txt">C₆H₆ · 78.1 g/mol</span>
-            <button id="btn-replay-finisher" class="btn-replay-prominent" onclick="replayBenFinisher()"><svg class="ui-ic ic-sm" aria-hidden="true"><use href="#ic-play"/></svg> 演出をもう一回みる</button>
           </div>
         </div>
 
-        <!-- Right: Score, Compound Info & Trivia -->
+        <!-- Right: Score, Compound Info, Trivia & Actions -->
         <div class="result-info-col">
-          <div>
-            <div style="display:flex; align-items:center; gap:8px; margin-bottom:4px;">
-              <span id="res-cat" style="font-size:12px; font-weight:900; color:#0284c7;">4置換・大役</span>
-              <span id="res-new-rec" style="display:none; background:#ef4444; color:#fff; font-size:11px; font-weight:900; padding:2px 8px; border-radius:99px; border:2px solid #111827;">NEW RECORD!</span>
+          <div class="result-info-top">
+            <div class="result-meta-row">
+              <span id="res-cat" class="result-cat-label">4置換・大役</span>
+              <span id="res-tut-badge" class="res-tut-badge">チュートリアル完了！</span>
+              <span id="res-new-rec" class="res-new-rec">NEW RECORD!</span>
             </div>
-            <h2 id="res-name" style="font-size:30px; font-weight:900; color:#111827; line-height:1.15; padding-right:56px;">ピクリン酸</h2>
-            <div id="res-iupac" style="font-size:12px; font-weight:800; color:#64748b; margin-top:2px;">2,4,6-トリニトロフェノール</div>
+            <h2 id="res-name" class="result-comp-name">ピクリン酸</h2>
+            <div id="res-iupac" class="result-iupac">2,4,6-トリニトロフェノール</div>
 
             <div class="res-score-box">
-              <div style="font-size:11px; font-weight:900; letter-spacing:0.15em; color:#94a3b8;">SCORE</div>
-              <div style="display:flex; align-items:baseline; justify-content:center; gap:6px; margin-top:2px;">
+              <div class="res-score-kicker">SCORE</div>
+              <div class="res-score-row">
                 <span id="res-score-val" class="res-score-val">0</span>
-                <span style="font-size:20px; font-weight:900;">pt</span>
+                <span class="res-score-unit">pt</span>
               </div>
-              <div id="res-breakdown" style="font-size:11.5px; font-weight:700; color:#cbd5e1; margin-top:5px;"></div>
+              <div id="res-breakdown" class="res-breakdown"></div>
             </div>
 
             <div id="res-trivia" class="res-trivia"></div>
+            <div id="res-tut-praise" class="res-tut-praise">操作マスター！早上がりも安全撤退もバッチリ。本番でハイスコアをねらおう！</div>
           </div>
 
-          <div style="display:flex; gap:8px; align-items:stretch;">
-            <button class="btn-retry-big" style="flex:1;" onclick="resetGame()">もう一回あそぶ！ [Enter / Space]</button>
-            <button class="btn-settings-secondary" style="height:auto; padding:0 12px; font-size:12px; white-space:nowrap; display:inline-flex; align-items:center; gap:5px;" onclick="showTitleScreen()" title="タイトル画面へもどる"><svg class="ui-ic ic-sm" aria-hidden="true"><use href="#ic-home"/></svg> タイトル</button>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ================= RECIPE BOOK MODAL (#16, #19) ================= -->
-  <div id="recipe-modal" class="game-modal" onclick="if(event.target===this) closeModals()">
-    <div class="modal-sheet">
-      <div class="modal-head">
-        <span style="font-size:16px; font-weight:900;">化合物（役）一覧 — <span id="recipe-count">全26種</span></span>
-        <button class="game-mini-btn" onclick="closeModals()">とじる (Esc)</button>
-      </div>
-      <div class="recipe-filter-bar" aria-label="置換基で絞り込み">
-        <div id="recipe-filter-chips" class="recipe-filter-chips"></div>
-        <div class="recipe-filter-actions">
-          <button id="btn-recipe-board-filter" type="button" class="filter-util-btn is-accent"
-            onclick="applyBoardRecipeFilter()"
-            onmouseenter="setRecipeHelp('いまベンゼン環に置いている置換基をすべて含む役だけに絞り込みます')"
-            onmouseleave="setRecipeHelp()">今の盤面で絞る</button>
-          <button id="btn-recipe-clear-filter" type="button" class="filter-util-btn"
-            onclick="clearRecipeFilter()"
-            onmouseenter="setRecipeHelp('絞り込みを解除して全26種の役を表示します')"
-            onmouseleave="setRecipeHelp()">クリア</button>
-        </div>
-      </div>
-      <div id="recipe-grid" class="modal-grid"></div>
-      <div class="modal-help-footer" aria-live="polite">
-        <span class="modal-help-pill">ガイド</span>
-        <span id="recipe-help-text" class="modal-help-text">カードをクリック：くわしく見る ／ 置換基チップ：複数えらんで絞り込み ／ Esc：とじる</span>
-      </div>
-    </div>
-  </div>
-
-  <!-- ================= RECIPE DETAIL MODAL (2nd Layer — #16, #19) ================= -->
-  <div id="recipe-detail-modal" class="game-modal" onclick="if(event.target===this) closeRecipeDetail()">
-    <div class="modal-sheet detail-sheet">
-      <div class="modal-head">
-        <button type="button" class="game-mini-btn" onclick="closeRecipeDetail()"
-          onmouseenter="setDetailHelp('役一覧にもどります（Escキーでももどれます）')"
-          onmouseleave="setDetailHelp()"><svg class="ui-ic ic-sm" aria-hidden="true"><use href="#ic-chevron-left"/></svg> 一覧にもどる</button>
-        <div style="display:flex; align-items:center; gap:6px;">
-          <button id="btn-detail-prev" type="button" class="game-mini-btn" onclick="stepRecipeDetail(-1)"
-            onmouseenter="setDetailHelp('ひとつ前の役を表示します（←キー）')"
-            onmouseleave="setDetailHelp()"><svg class="ui-ic ic-sm" aria-hidden="true"><use href="#ic-chevron-left"/></svg> まえ</button>
-          <span id="detail-index-label" style="font-size:12px; font-weight:900; color:#facc15; min-width:48px; text-align:center;">1 / 26</span>
-          <button id="btn-detail-next" type="button" class="game-mini-btn" onclick="stepRecipeDetail(1)"
-            onmouseenter="setDetailHelp('つぎの役を表示します（→キー）')"
-            onmouseleave="setDetailHelp()">つぎ <svg class="ui-ic ic-sm" aria-hidden="true"><use href="#ic-chevron-right"/></svg></button>
-        </div>
-      </div>
-      <div class="detail-body">
-        <div class="detail-struct-box">
-          <div id="detail-svg-wrap"></div>
-          <div id="detail-struct-cap" class="detail-struct-cap"></div>
-        </div>
-        <div class="detail-info">
-          <div class="detail-badges">
-            <span id="detail-rank-pill" class="recipe-rank-pill rank-SS">RANK SS</span>
-            <span id="detail-cat-badge" class="detail-cat-badge">4置換・伝説の大役</span>
-          </div>
-          <div class="detail-title-row">
-            <h3 id="detail-name" class="detail-name">ピクリン酸</h3>
-            <span id="detail-score-inline" class="detail-score-inline"
-              onmouseenter="setDetailHelp('基本スコア：残りターンに応じてさらに最大+30%の早上がりボーナスが加算されます')"
-              onmouseleave="setDetailHelp()">0 pt</span>
-          </div>
-          <div id="detail-iupac-box" class="detail-iupac-box">
-            <span class="detail-iupac-label">正式名</span>
-            <span id="detail-iupac-text">2,4,6-トリニトロフェノール</span>
-          </div>
-          <div id="detail-groups" class="detail-groups"></div>
-          <div id="detail-trivia" class="detail-trivia"></div>
-          <details id="detail-more-box" class="detail-more-box">
-            <summary
-              onmouseenter="setDetailHelp('クリックすると、スコア算出に使う出現確率と合成障壁（ハメット則）を確認できます')"
-              onmouseleave="setDetailHelp()">スコア算出データをみる</summary>
-            <div class="detail-stats">
-              <div class="detail-stat-card"
-                onmouseenter="setDetailHelp('達成確率（6T）：6ターン以内に必要な牌を引き切れる確率。低いほど高得点')"
-                onmouseleave="setDetailHelp()">
-                <div class="detail-stat-label">6T達成確率</div>
-                <div id="detail-stat-prob" class="detail-stat-val">0%</div>
-              </div>
-              <div class="detail-stat-card"
-                onmouseenter="setDetailHelp('合成障壁（Σσ+）：ハメット則による現実の作りにくさ。プラスが大きいほど高得点')"
-                onmouseleave="setDetailHelp()">
-                <div class="detail-stat-label">合成障壁 Σσ+</div>
-                <div id="detail-stat-hammett" class="detail-stat-val">0.00</div>
-              </div>
+          <div class="result-actions-stack">
+            <button id="btn-result-retry" type="button" class="btn-retry-big" onclick="handleResultRetry()">もう一回あそぶ！</button>
+            <div class="result-sub-actions">
+              <button id="btn-replay-finisher" type="button" class="btn-replay-secondary" onclick="replayBenFinisher()"><svg class="ui-ic ic-sm" aria-hidden="true"><use href="#ic-play"/></svg> 演出をもう一回みる</button>
+              <button type="button" class="btn-result-title" onclick="showTitleScreen()" title="タイトル画面へもどる"><svg class="ui-ic ic-sm" aria-hidden="true"><use href="#ic-home"/></svg> タイトルへ</button>
             </div>
-          </details>
+          </div>
         </div>
       </div>
+    </div>
+  </div>
+
+  <!-- ================= RECIPE BOOK MODAL (Single-Sheet List ⇄ Detail) ================= -->
+  <div id="recipe-modal" class="game-modal" onclick="if(event.target===this) closeModals()">
+    <div class="modal-sheet recipe-sheet">
+      <div class="modal-head">
+        <div class="recipe-head-list">
+          <span style="font-size:16px; font-weight:900;">化合物（役）一覧 — <span id="recipe-count">全26種</span></span>
+        </div>
+        <div class="recipe-head-detail">
+          <button type="button" class="game-mini-btn" onclick="closeRecipeDetail()"
+            onmouseenter="setRecipeHelp('役一覧にもどります')"
+            onmouseleave="setRecipeHelp()"><svg class="ui-ic ic-sm" aria-hidden="true"><use href="#ic-chevron-left"/></svg> 一覧にもどる</button>
+          <div class="recipe-detail-nav">
+            <button id="btn-detail-prev" type="button" class="game-mini-btn" onclick="stepRecipeDetail(-1)"
+              onmouseenter="setRecipeHelp('ひとつ前の役を表示します')"
+              onmouseleave="setRecipeHelp()"><svg class="ui-ic ic-sm" aria-hidden="true"><use href="#ic-chevron-left"/></svg> まえ</button>
+            <span id="detail-index-label" class="recipe-index-label">1 / 26</span>
+            <button id="btn-detail-next" type="button" class="game-mini-btn" onclick="stepRecipeDetail(1)"
+              onmouseenter="setRecipeHelp('つぎの役を表示します')"
+              onmouseleave="setRecipeHelp()">つぎ <svg class="ui-ic ic-sm" aria-hidden="true"><use href="#ic-chevron-right"/></svg></button>
+            <span class="recipe-head-divider" aria-hidden="true"></span>
+          </div>
+        </div>
+        <button type="button" class="game-mini-btn" onclick="closeModals()">とじる</button>
+      </div>
+
+      <!-- View 1: Scannable Recipe List -->
+      <div class="recipe-list-view">
+        <div class="recipe-filter-bar" aria-label="置換基で絞り込み">
+          <div id="recipe-filter-chips" class="recipe-filter-chips"></div>
+          <div class="recipe-filter-actions">
+            <button id="btn-recipe-board-filter" type="button" class="filter-util-btn is-accent"
+              onclick="applyBoardRecipeFilter()"
+              onmouseenter="setRecipeHelp('いまベンゼン環に置いている置換基をすべて含む役だけに絞り込みます')"
+              onmouseleave="setRecipeHelp()">今の盤面で絞る</button>
+            <button id="btn-recipe-clear-filter" type="button" class="filter-util-btn"
+              onclick="clearRecipeFilter()"
+              onmouseenter="setRecipeHelp('絞り込みを解除して全26種の役を表示します')"
+              onmouseleave="setRecipeHelp()">クリア</button>
+          </div>
+        </div>
+        <div id="recipe-grid" class="modal-grid"></div>
+      </div>
+
+      <!-- View 2: Progressive-Disclosure Compound Detail -->
+      <div class="recipe-detail-view">
+        <div class="detail-body">
+          <div class="detail-struct-box">
+            <div id="detail-svg-wrap"></div>
+            <div id="detail-struct-cap" class="detail-struct-cap"></div>
+          </div>
+          <div class="detail-info">
+            <div class="detail-badges">
+              <span id="detail-rank-pill" class="recipe-rank-pill rank-SS">RANK SS</span>
+              <span id="detail-cat-badge" class="detail-cat-badge">4置換・伝説の大役</span>
+            </div>
+            <div class="detail-title-row">
+              <h3 id="detail-name" class="detail-name">ピクリン酸</h3>
+              <span id="detail-score-inline" class="detail-score-inline"
+                onmouseenter="setDetailHelp('基本スコア：残りターンに応じてさらに最大+30%の早上がりボーナスが加算されます')"
+                onmouseleave="setDetailHelp()">0 pt</span>
+            </div>
+            <div id="detail-iupac-box" class="detail-iupac-box">
+              <span class="detail-iupac-label">正式名</span>
+              <span id="detail-iupac-text">2,4,6-トリニトロフェノール</span>
+            </div>
+            <div id="detail-groups" class="detail-groups"></div>
+            <div id="detail-trivia" class="detail-trivia"></div>
+            <details id="detail-more-box" class="detail-more-box">
+              <summary
+                onmouseenter="setDetailHelp('クリックすると、スコア算出に使う出現確率と合成障壁（ハメット則）を確認できます')"
+                onmouseleave="setDetailHelp()">スコア算出データをみる</summary>
+              <div class="detail-stats">
+                <div class="detail-stat-card"
+                  onmouseenter="setDetailHelp('達成確率（6T）：6ターン以内に必要な牌を引き切れる確率。低いほど高得点')"
+                  onmouseleave="setDetailHelp()">
+                  <div class="detail-stat-label">6T達成確率</div>
+                  <div id="detail-stat-prob" class="detail-stat-val">0%</div>
+                </div>
+                <div class="detail-stat-card"
+                  onmouseenter="setDetailHelp('合成障壁（Σσ+）：ハメット則による現実の作りにくさ。プラスが大きいほど高得点')"
+                  onmouseleave="setDetailHelp()">
+                  <div class="detail-stat-label">合成障壁 Σσ+</div>
+                  <div id="detail-stat-hammett" class="detail-stat-val">0.00</div>
+                </div>
+              </div>
+            </details>
+          </div>
+        </div>
+      </div>
+
       <div class="modal-help-footer" aria-live="polite">
-        <span class="modal-help-pill">解説</span>
-        <span id="detail-help-text" class="modal-help-text">属性や置換基にカーソルを合わせると1行解説が出ます ／ ←→：前後の役 ／ Esc：一覧へもどる</span>
+        <span id="recipe-help-pill" class="modal-help-pill">ガイド</span>
+        <span id="recipe-help-text" class="modal-help-text">カードをクリック：くわしく見る ／ 置換基チップ：複数えらんで絞り込み</span>
       </div>
     </div>
   </div>
@@ -432,8 +464,8 @@
       <div class="modal-head">
         <span style="font-size:16px; font-weight:900;">ハイスコア・ランキング</span>
         <div style="display:flex; gap:6px;">
-          <button class="game-mini-btn" onclick="handleClearRanking()">リセット</button>
-          <button class="game-mini-btn" onclick="closeModals()">とじる (Esc)</button>
+          <button id="btn-ranking-reset" type="button" class="game-mini-btn is-danger" onclick="handleClearRanking()">リセット</button>
+          <button type="button" class="game-mini-btn" onclick="closeModals()">とじる</button>
         </div>
       </div>
       <div id="ranking-body" style="padding:16px; display:flex; flex-direction:column; gap:8px;"></div>
@@ -445,6 +477,7 @@
     <div class="modal-sheet settings-sheet">
       <div class="modal-head">
         <span id="settings-modal-title" style="font-size:16px; font-weight:900;">ゲーム設定</span>
+        <button type="button" class="game-mini-btn" onclick="cancelSettingsChanges()">とじる</button>
       </div>
 
       <div class="settings-body">
@@ -517,6 +550,154 @@
     </div>
   </div>
 
+  <!-- ================= 1-PAGE HOW-TO-PLAY MODAL ================= -->
+  <div id="guide-modal" class="game-modal" onclick="if(event.target===this) closeModals()">
+    <div class="modal-sheet guide-sheet">
+      <div class="modal-head">
+        <span style="font-size:16px; font-weight:900;">あそびかた</span>
+        <button class="game-mini-btn" onclick="closeModals()">とじる</button>
+      </div>
+
+      <div class="guide-body">
+        <!-- Top Row: 3-Step Visual Flow -->
+        <div class="guide-steps-row" aria-label="基本のながれ">
+          <!-- Step 1 -->
+          <div class="guide-step-card">
+            <div class="guide-step-head">
+              <span class="guide-step-num">1</span>
+              <span class="guide-step-title">ひいて、おく</span>
+            </div>
+            <div class="guide-step-diagram" aria-hidden="true">
+              <svg viewBox="0 0 184 68">
+                <!-- Drawn tile -->
+                <rect x="4" y="15" width="40" height="38" rx="7" fill="#bae6fd" stroke="#111827" stroke-width="2.5"/>
+                <text x="24" y="39" text-anchor="middle" font-size="14" font-weight="900" fill="#0c4a6e">OH</text>
+                <!-- Arrow -->
+                <path d="M51 34 H74 M68 28 L75 34 L68 40" fill="none" stroke="#0284c7" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                <!-- Benzene ring with slot 1 highlighted -->
+                <line x1="118" y1="21" x2="118" y2="11" stroke="#111827" stroke-width="2.5" stroke-linecap="round"/>
+                <polygon points="118,21 136,31 136,49 118,59 100,49 100,31" fill="#ffffff" stroke="#111827" stroke-width="2.8" stroke-linejoin="round"/>
+                <circle cx="118" cy="40" r="9" fill="none" stroke="#0284c7" stroke-width="2" stroke-dasharray="4 3"/>
+                <circle cx="118" cy="11" r="10.5" fill="#fde047" stroke="#111827" stroke-width="2.2"/>
+                <text x="118" y="15" text-anchor="middle" font-size="10.5" font-weight="900" fill="#111827">OH</text>
+                <text x="142" y="25" font-size="11" font-weight="900" fill="#475569">1〜6位</text>
+              </svg>
+            </div>
+            <p class="guide-step-desc">ひいたパーツを6角形のすきな場所（1〜6位）に<strong>「おく！」</strong>（ダブルクリックOK）。</p>
+          </div>
+
+          <div class="guide-step-arrow" aria-hidden="true">
+            <svg class="ui-ic ic-lg"><use href="#ic-chevron-right"/></svg>
+          </div>
+
+          <!-- Step 2 -->
+          <div class="guide-step-card">
+            <div class="guide-step-head">
+              <span class="guide-step-num">2</span>
+              <span class="guide-step-title">役をつくる</span>
+            </div>
+            <div class="guide-step-diagram" aria-hidden="true">
+              <svg viewBox="0 0 216 68">
+                <!-- 1-sub ring -->
+                <polygon points="30,20 44,28 44,44 30,52 16,44 16,28" fill="#ffffff" stroke="#111827" stroke-width="2.4" stroke-linejoin="round"/>
+                <circle cx="30" cy="36" r="7" fill="none" stroke="#0284c7" stroke-width="1.8" stroke-dasharray="3 2.5"/>
+                <circle cx="30" cy="11" r="6.5" fill="#bae6fd" stroke="#111827" stroke-width="2"/>
+                <text x="30" y="65" text-anchor="middle" font-size="10.5" font-weight="900" fill="#475569">1個で役!</text>
+                <!-- Upgrade arrow -->
+                <path d="M55 36 H77 M71 30 L78 36 L71 42" fill="none" stroke="#0284c7" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+                <!-- 2-sub ring -->
+                <polygon points="104,20 118,28 118,44 104,52 90,44 90,28" fill="#fef9c3" stroke="#111827" stroke-width="2.4" stroke-linejoin="round"/>
+                <circle cx="104" cy="36" r="7" fill="none" stroke="#f59e0b" stroke-width="1.8" stroke-dasharray="3 2.5"/>
+                <circle cx="104" cy="11" r="6.5" fill="#bae6fd" stroke="#111827" stroke-width="2"/>
+                <circle cx="104" cy="60" r="6.5" fill="#fde047" stroke="#111827" stroke-width="2"/>
+                <text x="169" y="33" text-anchor="middle" font-size="12.5" font-weight="900" fill="#dc2626">点数UP!</text>
+                <text x="169" y="49" text-anchor="middle" font-size="11" font-weight="900" fill="#111827">2〜4個で大役</text>
+              </svg>
+            </div>
+            <p class="guide-step-desc"><strong>1個だけでも役が完成！</strong>さらに組み合わせて2〜4個の大役もねらえます。</p>
+          </div>
+
+          <div class="guide-step-arrow" aria-hidden="true">
+            <svg class="ui-ic ic-lg"><use href="#ic-chevron-right"/></svg>
+          </div>
+
+          <!-- Step 3 -->
+          <div class="guide-step-card">
+            <div class="guide-step-head">
+              <span class="guide-step-num">3</span>
+              <span class="guide-step-title">「ベン！！」でアガリ</span>
+            </div>
+            <div class="guide-step-diagram" aria-hidden="true">
+              <svg viewBox="0 0 188 68">
+                <rect x="6" y="12" width="84" height="44" rx="10" fill="#fde047" stroke="#111827" stroke-width="3"/>
+                <text x="48" y="40" text-anchor="middle" font-size="16" font-weight="900" fill="#111827">ベン！！</text>
+                <rect x="98" y="12" width="84" height="21" rx="5" fill="#111827"/>
+                <text x="140" y="26.5" text-anchor="middle" font-size="10.5" font-weight="900" fill="#fde047">早上がりボーナス</text>
+                <text x="140" y="52" text-anchor="middle" font-size="15" font-weight="900" fill="#dc2626">最大 +30%</text>
+              </svg>
+            </div>
+            <p class="guide-step-desc">役ができたら<strong>「ベン！！」</strong>！のこりターンが多いほど<strong>早上がりボーナス</strong>！</p>
+          </div>
+        </div>
+
+        <!-- Bottom Row: 2-Column Rules & Tips -->
+        <div class="guide-bottom-grid">
+          <!-- Left: Board Rules -->
+          <div class="guide-panel">
+            <div class="guide-panel-title">盤面のルール</div>
+            <div class="guide-rot-box">
+              <svg viewBox="0 0 132 52" aria-hidden="true">
+                <!-- Left ring: 1 & 2 -->
+                <polygon points="24,10 38,18 38,34 24,42 10,34 10,18" fill="#ffffff" stroke="#111827" stroke-width="2.4" stroke-linejoin="round"/>
+                <circle cx="24" cy="10" r="5" fill="#fde047" stroke="#111827" stroke-width="2"/>
+                <circle cx="38" cy="18" r="5" fill="#bae6fd" stroke="#111827" stroke-width="2"/>
+                <!-- Equal sign -->
+                <text x="66" y="31" text-anchor="middle" font-size="18" font-weight="900" fill="#0284c7">=</text>
+                <!-- Right ring: 3 & 4 -->
+                <polygon points="104,10 118,18 118,34 104,42 90,34 90,18" fill="#ffffff" stroke="#111827" stroke-width="2.4" stroke-linejoin="round"/>
+                <circle cx="118" cy="34" r="5" fill="#fde047" stroke="#111827" stroke-width="2"/>
+                <circle cx="104" cy="42" r="5" fill="#bae6fd" stroke="#111827" stroke-width="2"/>
+              </svg>
+              <div class="guide-rot-caption">
+                回転・裏返ししても同じ役！
+                <span>となり・1つおき・向かい側だけで判定</span>
+              </div>
+            </div>
+            <ul class="guide-rule-list">
+              <li><span class="guide-bullet"></span><span><strong>上書きOK</strong>：置いたパーツの上から交換できます。</span></li>
+              <li><span class="guide-bullet"></span><span><strong>パス / Hにもどす</strong>：不要牌を流す・消す（各1T消費）。</span></li>
+            </ul>
+          </div>
+
+          <!-- Right: Tips for Beginners -->
+          <div class="guide-panel">
+            <div class="guide-panel-title">化学を知らなくても勝てるコツ</div>
+            <ul class="guide-rule-list">
+              <li><span class="guide-bullet"></span><span><strong>「あと1手で完成！」</strong>：押すと置く場所を自動選択。</span></li>
+              <li><span class="guide-bullet"></span><span><strong>「役一覧」→「今の盤面で絞る」</strong>：狙える役だけ表示。</span></li>
+              <li><span class="guide-bullet is-warn"></span><span><span class="guide-warn-pill">注意</span> <strong>0ターンで役なしは 0 pt</strong>！撤退や早上がりで回避。</span></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="guide-actions-bar">
+        <button type="button" class="btn-guide-tutorial"
+          onclick="startTutorial()"
+          onmouseenter="setGuideHelp('本編と同じ盤面で、置く・パス・Hにもどす・ベン！！を約40秒で体験します')"
+          onmouseleave="setGuideHelp()">
+          <svg class="ui-ic ic-sm" aria-hidden="true"><use href="#ic-play"/></svg>
+          チュートリアルで体験する（約40秒）
+        </button>
+      </div>
+
+      <div class="modal-help-footer" aria-live="polite">
+        <span class="modal-help-pill">ガイド</span>
+        <span id="guide-help-text" class="modal-help-text">はじめての方は左下の「チュートリアルで体験する」がおすすめです</span>
+      </div>
+    </div>
+  </div>
+
   <script src="js/data-chemistry.js"></script>
   <script src="js/data-finisher-themes.js"></script>
   <script src="js/engine-sound.js"></script>
@@ -525,6 +706,7 @@
   <script src="js/engine-mol3d.js"></script>
   <script src="js/game-storage.js"></script>
   <script src="js/game-state.js"></script>
+  <script src="js/game-tutorial.js"></script>
   <script src="js/game-finisher.js"></script>
   <script src="js/ui-render.js"></script>
   <script src="js/ui-modals.js"></script>

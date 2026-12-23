@@ -70,22 +70,19 @@ function renderSettingsModal() {
   if (!footer) return;
 
   if (!isPlaying) {
-    footer.innerHTML = `
-      <button class="btn-settings-primary" onclick="closeModals()">とじる (Esc)</button>
-    `;
+    footer.innerHTML = '';
   } else if (pending) {
     footer.innerHTML = `
-      <button class="btn-settings-secondary" onclick="cancelSettingsChanges()">キャンセル (Esc)</button>
-      <button class="btn-settings-primary" onclick="applySettingsAndRestart()">適用してやり直す</button>
+      <button type="button" class="btn-settings-danger" onclick="applySettingsAndRestart()">適用してやり直す</button>
     `;
   } else {
     footer.innerHTML = `
-      <div class="settings-footer-spacer">
-        <button class="btn-settings-secondary" onclick="restartFromMenu()"><svg class="ui-ic ic-sm" aria-hidden="true"><use href="#ic-rotate"/></svg> やり直す</button>
-        <button class="btn-settings-secondary" onclick="openRankingFromMenu()"><svg class="ui-ic ic-sm" aria-hidden="true"><use href="#ic-trophy"/></svg> ランキング</button>
-        <button class="btn-settings-secondary" onclick="goToTitleFromMenu()"><svg class="ui-ic ic-sm" aria-hidden="true"><use href="#ic-home"/></svg> タイトルへ</button>
+      <div class="settings-footer-actions">
+        <button type="button" class="btn-settings-secondary" onclick="openRankingFromMenu()"><svg class="ui-ic ic-sm" aria-hidden="true"><use href="#ic-trophy"/></svg> ランキング</button>
+        <button type="button" class="btn-settings-secondary" onclick="startTutorialFromMenu()"><svg class="ui-ic ic-sm" aria-hidden="true"><use href="#ic-help"/></svg> チュートリアル</button>
+        <button type="button" class="btn-settings-secondary" onclick="restartFromMenu()"><svg class="ui-ic ic-sm" aria-hidden="true"><use href="#ic-rotate"/></svg> やり直す</button>
+        <button type="button" class="btn-settings-secondary" onclick="goToTitleFromMenu()"><svg class="ui-ic ic-sm" aria-hidden="true"><use href="#ic-home"/></svg> タイトルへ</button>
       </div>
-      <button class="btn-settings-primary" onclick="closeModals()"><svg class="ui-ic ic-sm" aria-hidden="true"><use href="#ic-play"/></svg> ゲームにもどる (Esc)</button>
     `;
   }
 }
@@ -135,6 +132,7 @@ function selectSettingReducedMotion(enabled) {
 }
 
 function applySettingsAndRestart() {
+  if (typeof endTutorial === 'function') endTutorial(false);
   state.drawMode = settingsDraft.drawMode;
   state.maxTurns = settingsDraft.maxTurns;
   persistSettings();
@@ -153,7 +151,16 @@ function cancelSettingsChanges() {
 function restartFromMenu() {
   closeModals();
   SFX.cursor();
-  resetGame();
+  if (typeof isTutorialActive === 'function' && isTutorialActive()) {
+    beginTutorialSession();
+  } else {
+    resetGame();
+  }
+}
+
+function startTutorialFromMenu() {
+  closeModals();
+  startTutorial();
 }
 
 function openRankingFromMenu() {

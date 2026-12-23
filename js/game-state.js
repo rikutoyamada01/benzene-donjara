@@ -46,6 +46,11 @@ function drawWeighted(exclude = []) {
 }
 
 function dealDraw() {
+  if (typeof isTutorialActive === 'function' && isTutorialActive()) {
+    state.drawnOptions = getTutorialDrawForCurrentStep();
+    state.selectedDraftIdx = 0;
+    return;
+  }
   if (state.drawMode === 'draft') {
     const opts = [];
     for (let i = 0; i < 3; i++) opts.push(drawWeighted(opts));
@@ -99,11 +104,12 @@ function consumeTurn() {
 
 function actionPlace() {
   if (state.gameOver || state.isBusy) return;
+  const idx = state.selectedVertex;
+  if (typeof canTutorialPerform === 'function' && !canTutorialPerform('place', idx)) return;
   const gKey = state.drawnOptions[state.selectedDraftIdx];
   if (!gKey) return;
 
   state.isBusy = true;
-  const idx = state.selectedVertex;
   state.ring[idx] = gKey;
   state.placedCount += 1;
   SFX.place(state.placedCount);
@@ -120,20 +126,26 @@ function actionPlace() {
 
   scheduleActionTimer(() => {
     state.isBusy = false;
+    if (typeof onTutorialActionCompleted === 'function') onTutorialActionCompleted('place', idx);
     consumeTurn();
   }, 55);
 }
 
 function actionPass() {
   if (state.gameOver || state.isBusy) return;
+  if (typeof canTutorialPerform === 'function' && !canTutorialPerform('pass', state.selectedVertex)) return;
   SFX.pass();
+  if (typeof onTutorialActionCompleted === 'function') onTutorialActionCompleted('pass', state.selectedVertex);
   consumeTurn();
 }
 
 function actionRemoveToH() {
   if (state.gameOver || state.isBusy || state.ring[state.selectedVertex] === 'H') return;
-  state.ring[state.selectedVertex] = 'H';
+  const idx = state.selectedVertex;
+  if (typeof canTutorialPerform === 'function' && !canTutorialPerform('remove', idx)) return;
+  state.ring[idx] = 'H';
   SFX.remove();
+  if (typeof onTutorialActionCompleted === 'function') onTutorialActionCompleted('remove', idx);
   consumeTurn();
 }
 
@@ -143,6 +155,7 @@ function selectVertex(i) {
   SFX.cursor();
   renderRing();
   renderBottomControls();
+  if (typeof renderTutorialHud === 'function') renderTutorialHud();
 }
 
 function selectDraft(i) {
