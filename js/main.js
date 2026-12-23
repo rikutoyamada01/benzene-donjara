@@ -111,7 +111,7 @@ function initJoyConControls() {
     if (typeof renderJoyConSettings === 'function') renderJoyConSettings();
   });
 
-  window.JoyConBridge.on('buttondown', ({ side, button }) => {
+  window.JoyConBridge.on('buttondown', ({ side, button, bothShoulders }) => {
     if (typeof highlightJoyConGuideFromHardware === 'function' && highlightJoyConGuideFromHardware(side, button)) {
       return;
     }
@@ -179,11 +179,13 @@ function initJoyConControls() {
       return;
     }
 
-    // Playing state
+    // Playing state (skip single SL/SR step if both shoulders are pressed together)
     if (button === 'sl') {
+      if (bothShoulders) return;
       if (state.drawMode === 'draft') selectDraft(state.selectedDraftIdx - 1);
       else selectVertex(state.selectedVertex - 1);
     } else if (button === 'sr') {
+      if (bothShoulders) return;
       if (state.drawMode === 'draft') selectDraft(state.selectedDraftIdx + 1);
       else selectVertex(state.selectedVertex + 1);
     } else if (isRight) {
@@ -194,6 +196,20 @@ function initJoyConControls() {
     } else if (isLeft) {
       actionRemoveToH();
     }
+  });
+
+  // SL + SR simultaneous press: triggers "ベン!!" in button-only mode
+  window.JoyConBridge.on('bothshoulders', () => {
+    if (state.screen !== 'playing' || state.gameOver) return;
+    if (document.querySelector('.game-modal.open')) return;
+    const benMode = typeof getJoyConBenMode === 'function' ? getJoyConBenMode() : 'hold';
+    if (benMode !== 'button') return;
+
+    if (!lookupCompound(state.ring)) {
+      window.JoyConBridge.playBenRumble('NONE');
+      return;
+    }
+    triggerBen(false);
   });
 
   // 6-way direct vertex selection from sideways analog stick (90 deg rotated)
@@ -229,24 +245,25 @@ function initJoyConControls() {
     }
   });
 
-  // Mahjong-tile forward-tip ("カタッと奥に倒す") triggers "ベン!!" ONLY when a Yaku is formed
-  window.JoyConBridge.on('benflip', ({ side, holdingShoulder }) => {
+  // Mahjong-tile forward-tip ("カタッと奥に倒す") triggers "ベン!!"
+  // Rank-scaled HD rumble is played inside playBenCutin(); no-Yaku gives a single short click only.
+  window.JoyConBridge.on('benflip', ({ side, holdingBothShoulders }) => {
     if (typeof highlightJoyConGuideFromHardware === 'function' && highlightJoyConGuideFromHardware(side, 'shake')) {
-      window.JoyConBridge.rumble(220, 580, 0.45, 95);
+      window.JoyConBridge.playBenRumble('NONE');
       return;
     }
     if (state.screen !== 'playing' || state.gameOver) return;
     if (document.querySelector('.game-modal.open')) return;
 
-    const benMode = typeof getJoyConBenMode === 'function' ? getJoyConBenMode() : 'tilt';
-    if (benMode === 'off') return;
-    if (benMode === 'hold' && !holdingShoulder) return;
+    const benMode = typeof getJoyConBenMode === 'function' ? getJoyConBenMode() : 'hold';
+    if (benMode === 'button') return;
+    if (benMode === 'hold' && !holdingBothShoulders) return;
 
-    // Guard against accidental 0pt game over: require an active compound (Yaku)
-    if (!lookupCompound(state.ring)) return;
-
-    // Crisp mahjong-tile-flip tactile rumble ("カタッ！")
-    window.JoyConBridge.rumble(220, 580, 0.55, 95);
+    if (!lookupCompound(state.ring)) {
+      // No Yaku: single tactile pulse on flip only (does not end game)
+      window.JoyConBridge.playBenRumble('NONE');
+      return;
+    }
     triggerBen(false);
   });
 }

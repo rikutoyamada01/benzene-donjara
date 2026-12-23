@@ -15,6 +15,9 @@ function clearCutinTimers() {
   currentCutinOnDone = null;
   cancelAllFx();
   triggerShake('stop');
+  if (window.JoyConBridge && typeof window.JoyConBridge.stopRumble === 'function') {
+    window.JoyConBridge.stopRumble();
+  }
   const chargeBox = document.getElementById('yakuman-charge-box');
   if (chargeBox) chargeBox.style.display = 'none';
   const overlay = document.getElementById('ben-overlay');
@@ -31,6 +34,9 @@ function skipBenCutin() {
 function playBenCutin(comp, onDone) {
   clearCutinTimers();
   currentCutinOnDone = onDone;
+  if (window.JoyConBridge && typeof window.JoyConBridge.playBenRumble === 'function') {
+    window.JoyConBridge.playBenRumble(comp ? comp.rank : 'NONE');
+  }
   const overlay = document.getElementById('ben-overlay');
   const sunburst = document.getElementById('sunburst');
   const chargeBox = document.getElementById('yakuman-charge-box');

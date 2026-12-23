@@ -551,15 +551,15 @@
             </div>
             <div id="joycon-status-hint" class="settings-hint">PCのBluetoothでペアリング後、Chrome / Edge（localhost または HTTPS）から接続できます。</div>
             <div class="settings-row">
-              <div class="settings-row-label">奥に倒して「ベン！！」の誤動作防止（役成立時のみ有効）</div>
+              <div class="settings-row-label">「ベン！！」の発動方法（Joy-Con）</div>
               <div class="settings-seg">
-                <button type="button" id="seg-jcben-tilt" class="seg-btn is-active" onclick="selectSettingJoyConBenMode('tilt')">奥に倒す</button>
-                <button type="button" id="seg-jcben-hold" class="seg-btn" onclick="selectSettingJoyConBenMode('hold')">SL/SR＋倒す</button>
-                <button type="button" id="seg-jcben-off" class="seg-btn" onclick="selectSettingJoyConBenMode('off')">OFF</button>
+                <button type="button" id="seg-jcben-hold" class="seg-btn is-active" onclick="selectSettingJoyConBenMode('hold')">SL+SR＋倒す</button>
+                <button type="button" id="seg-jcben-tilt" class="seg-btn" onclick="selectSettingJoyConBenMode('tilt')">奥に倒すのみ</button>
+                <button type="button" id="seg-jcben-button" class="seg-btn" onclick="selectSettingJoyConBenMode('button')">SL+SR同時押し</button>
               </div>
-              <div id="settings-jcben-hint" class="settings-hint">役ができている時に水平からカタッと奥へ倒すと「ベン！！」が発動します（役なし時は誤動作しません）。</div>
+              <div id="settings-jcben-hint" class="settings-hint">SL と SR の両方を押しながら奥へカタッと倒すと発動します（最も誤動作しにくい推奨設定）。</div>
             </div>
-            <div class="joycon-controls-note">横持ち操作：スティック / SL・SR で選択 ／ 右=おく ／ 下=パス ／ 左=Hにもどす ／ 上=役一覧 ／ 奥に倒して「ベン！！」</div>
+            <div class="joycon-controls-note">横持ち操作：スティック / SL・SR で選択 ／ 右=おく ／ 下=パス ／ 左=Hにもどす ／ 上=役一覧 ／ SL+SR＋奥倒しで「ベン！！」</div>
           </div>
         </div>
       </div>

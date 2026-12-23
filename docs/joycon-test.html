@@ -194,10 +194,10 @@
       valTilt.textContent = `${forwardDeg.toFixed(1)}°（${armed ? '構えOK' : '水平に戻して構え'}）`;
     });
 
-    window.JoyConBridge.on('benflip', ({ side, forwardDeg, holdingShoulder }) => {
+    window.JoyConBridge.on('benflip', ({ side, forwardDeg, holdingBothShoulders }) => {
       valShake.textContent = `ベン！！検出 [${side}] ${forwardDeg.toFixed(1)}°`;
-      appendLog(`奥倒し検出（ベン！！）: [${side}] ${forwardDeg.toFixed(1)}° / SL・SR押下=${holdingShoulder}`);
-      window.JoyConBridge.rumble(220, 580, 0.55, 95);
+      appendLog(`奥倒し検出（ベン！！）: [${side}] ${forwardDeg.toFixed(1)}° / SL+SR両方押下=${holdingBothShoulders}`);
+      window.JoyConBridge.playBenRumble(holdingBothShoulders ? 'SS' : 'NONE');
     });
 
     document.getElementById('btn-connect').addEventListener('click', async () => {

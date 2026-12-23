@@ -6,14 +6,14 @@ const settingsDraft = {
   maxTurns: 6,
 };
 
-let joyconBenMode = 'tilt';
+let joyconBenMode = 'hold';
 
 function getJoyConBenMode() {
   return joyconBenMode;
 }
 
 function setJoyConBenMode(mode) {
-  joyconBenMode = ['tilt', 'hold', 'off'].includes(mode) ? mode : 'tilt';
+  joyconBenMode = ['hold', 'tilt', 'button'].includes(mode) ? mode : 'hold';
 }
 
 function persistSettings() {
@@ -229,18 +229,18 @@ function renderJoyConSettings(errorMsg = '') {
       : (errorMsg || (env.supported ? '未接続' : env.message));
   }
 
-  ['tilt', 'hold', 'off'].forEach((m) => {
+  ['hold', 'tilt', 'button'].forEach((m) => {
     const btn = document.getElementById(`seg-jcben-${m}`);
     if (btn) btn.classList.toggle('is-active', joyconBenMode === m);
   });
   const benHint = document.getElementById('settings-jcben-hint');
   if (benHint) {
     if (joyconBenMode === 'hold') {
-      benHint.textContent = 'SL または SR を押しながら奥へ倒した時だけ発動します（展示・誤動作防止に最適）。';
-    } else if (joyconBenMode === 'off') {
-      benHint.textContent = '傾きによる「ベン！！」発動を無効にしています（画面のボタンまたは Space キーで発動）。';
+      benHint.textContent = 'SL と SR の両方を押しながら奥へカタッと倒すと発動します（最も誤動作しにくい推奨設定）。';
+    } else if (joyconBenMode === 'button') {
+      benHint.textContent = '傾きを使わず、SL と SR の同時押しだけで「ベン！！」を発動します（傾き誤爆ゼロで確実に上がれます）。';
     } else {
-      benHint.textContent = '役ができている時に水平からカタッと奥へ倒すと「ベン！！」が発動します（役なし時は誤動作しません）。';
+      benHint.textContent = 'ボタン不要で水平からカタッと奥へ倒すと「ベン！！」が発動します（役なし時は短い振動 1 回のみ）。';
     }
   }
 }
@@ -297,24 +297,24 @@ const JC_GUIDE_INFO = {
     btnBottom: { title: '下ボタン（A）', action: 'パス / もどる', desc: '引いた官能基を見送って次のターンへ進みます。モーダル表示中は閉じる操作になります。' },
     btnLeft:   { title: '左ボタン（B）', action: 'H にもどす', desc: '選択中の頂点の官能基を 1 ターン消費して水素（H）に戻します。' },
     btnTop:    { title: '上ボタン（Y）', action: '役一覧の開閉', desc: 'プレイ中でもワンボタンで化合物の役一覧（レシピ帳）を開閉できます。' },
-    sl:        { title: '左肩ボタン（SL）', action: '左へ切替（頂点 / 3択ドラフト）', desc: '1枚引き時は頂点を反時計回りに移動、3択ドラフト時は左の候補牌へ切り替えます。' },
-    sr:        { title: '右肩ボタン（SR）', action: '右へ切替（頂点 / 3択ドラフト）', desc: '1枚引き時は頂点を時計回りに移動、3択ドラフト時は右の候補牌へ切り替えます。' },
+    sl:        { title: '左肩ボタン（SL）', action: '左へ切替 ／ SR と同時押しでベンロック解除', desc: '単押しで頂点・3択ドラフトを左へ切替。SR と両方押しながら奥へ倒すと安全に「ベン！！」を発動できます。' },
+    sr:        { title: '右肩ボタン（SR）', action: '右へ切替 ／ SL と同時押しでベンロック解除', desc: '単押しで頂点・3択ドラフトを右へ切替。SL と両方押しながら奥へ倒すと安全に「ベン！！」を発動できます。' },
     stick:     { title: 'アナログスティック（左）', action: 'ベンゼン環の 6 頂点を直接選択', desc: '横持ちで倒した 6 方向にそのままベンゼン環の頂点（1〜6位）がスナップします。' },
     subLeft:   { title: 'HOME ボタン（左上）', action: '予備ボタン', desc: '横持ち時は左上に配置されます。' },
     subRight:  { title: '+ ボタン（右上）', action: '設定・ポーズメニュー開閉', desc: 'プレイ中に設定ややり直しメニューを開閉できます。' },
-    imu:       { title: '6軸 IMU（カタッと奥に倒す）', action: '「ベン！！」発動（役成立時のみ）', desc: '麻雀でアガリ牌を倒して見せるように、水平の構えからレール側をカタッと奥へ倒すと「ベン！！」が発動します。役なし時は誤動作しません。' },
+    imu:       { title: '6軸 IMU（SL+SR＋奥に倒す）', action: '「ベン！！」発動（ランク別 HD 振動）', desc: '麻雀牌を倒すように SL+SR を押しながら奥へ倒すと発動。SS は演出終了まで長時間、S は約半分、A/B は短時間、役なしは倒した瞬間の 1 回だけ振動します。' },
   },
   L: {
     btnRight:  { title: '右ボタン（↓）', action: '官能基をおく / 決定', desc: 'Joy-Con (L) 横持ちの決定位置（↓）。選択中の頂点に官能基を配置します。' },
     btnBottom: { title: '下ボタン（←）', action: 'パス / もどる', desc: 'Joy-Con (L) 横持ちのキャンセル位置（←）。パスまたはモーダルを閉じます。' },
     btnLeft:   { title: '左ボタン（↑）', action: 'H にもどす', desc: '選択中の頂点の官能基を 1 ターン消費して水素（H）に戻します。' },
     btnTop:    { title: '上ボタン（→）', action: '役一覧の開閉', desc: 'プレイ中でも化合物の役一覧（レシピ帳）を開閉できます。' },
-    sl:        { title: '左肩ボタン（SL）', action: '左へ切替（頂点 / 3択ドラフト）', desc: '1枚引き時は頂点を反時計回りに移動、3択ドラフト時は左の候補牌へ切り替えます。' },
-    sr:        { title: '右肩ボタン（SR）', action: '右へ切替（頂点 / 3択ドラフト）', desc: '1枚引き時は頂点を時計回りに移動、3択ドラフト時は右の候補牌へ切り替えます。' },
+    sl:        { title: '左肩ボタン（SL）', action: '左へ切替 ／ SR と同時押しでベンロック解除', desc: '単押しで頂点・3択ドラフトを左へ切替。SR と両方押しながら奥へ倒すと安全に「ベン！！」を発動できます。' },
+    sr:        { title: '右肩ボタン（SR）', action: '右へ切替 ／ SL と同時押しでベンロック解除', desc: '単押しで頂点・3択ドラフトを右へ切替。SL と両方押しながら奥へ倒すと安全に「ベン！！」を発動できます。' },
     stick:     { title: 'アナログスティック（左）', action: 'ベンゼン環の 6 頂点を直接選択', desc: '横持ちで倒した 6 方向にそのままベンゼン環の頂点（1〜6位）がスナップします。' },
     subLeft:   { title: '− ボタン（左上）', action: '設定・ポーズメニュー開閉', desc: 'プレイ中に設定ややり直しメニューを開閉できます。' },
     subRight:  { title: 'キャプチャーボタン（右上）', action: '予備ボタン', desc: '横持ち時は右上に配置されます。' },
-    imu:       { title: '6軸 IMU（カタッと奥に倒す）', action: '「ベン！！」発動（役成立時のみ）', desc: '麻雀でアガリ牌を倒して見せるように、水平の構えからレール側をカタッと奥へ倒すと「ベン！！」が発動します。役なし時は誤動作しません。' },
+    imu:       { title: '6軸 IMU（SL+SR＋奥に倒す）', action: '「ベン！！」発動（ランク別 HD 振動）', desc: '麻雀牌を倒すように SL+SR を押しながら奥へ倒すと発動。SS は演出終了まで長時間、S は約半分、A/B は短時間、役なしは倒した瞬間の 1 回だけ振動します。' },
   },
 };
 

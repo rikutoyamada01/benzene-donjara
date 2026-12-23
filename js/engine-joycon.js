@@ -1,7 +1,7 @@
 // =========================================================================
 // JOY-CON WEB-HID BRIDGE (uses vendor/joy-con-webhid.es.js)
-// Supports horizontal (sideways) button/stick input, IMU tilt, HD rumble,
-// and mahjong-tile-style forward-tip ("奥に倒す") gesture with safety guards.
+// Supports horizontal (sideways) button/stick input, IMU forward-tip
+// ("カタッと奥に倒す"), SL+SR dual-shoulder safety lock, and rank-scaled HD rumble.
 // =========================================================================
 (function (global) {
   'use strict';
@@ -18,6 +18,7 @@
 
   let libModule = null;
   let pollTimer = null;
+  let rumbleTimers = [];
 
   // Map<HIDDevice, { joyCon, side, productName, prevButtons, lastBattery, flipState }>
   const trackedDevices = new Map();
@@ -154,6 +155,7 @@
       side,
       productName,
       prevButtons: {},
+      prevBothShoulders: false,
       lastBattery: null,
       flipState: {
         neutralSince: 0,
@@ -172,14 +174,20 @@
         stateEntry.lastBattery = detail.batteryLevel;
       }
 
-      // Edge-detected button presses
+      // Edge-detected button presses + SL & SR dual-press detection
       const buttons = detail.buttonStatus || {};
+      const bothShoulders = Boolean(buttons.sl && buttons.sr);
+      if (bothShoulders && !stateEntry.prevBothShoulders) {
+        emit('bothshoulders', { side, productName });
+      }
+      stateEntry.prevBothShoulders = bothShoulders;
+
       for (const [btnName, pressed] of Object.entries(buttons)) {
         const wasPressed = Boolean(stateEntry.prevButtons[btnName]);
         if (pressed && !wasPressed) {
-          emit('buttondown', { side, button: btnName, productName });
+          emit('buttondown', { side, button: btnName, productName, bothShoulders });
         } else if (!pressed && wasPressed) {
-          emit('buttonup', { side, button: btnName, productName });
+          emit('buttonup', { side, button: btnName, productName, bothShoulders });
         }
         stateEntry.prevButtons[btnName] = Boolean(pressed);
       }
@@ -194,7 +202,6 @@
       let forwardDeg = fs.smoothedDeg;
       if (accel) {
         const rawDeg = calcForwardTiltDeg(side, accel);
-        // Light low-pass filter to ignore hand jitter
         forwardDeg = fs.smoothedDeg * 0.65 + rawDeg * 0.35;
         fs.smoothedDeg = forwardDeg;
 
@@ -223,12 +230,11 @@
             fs.armed = false;
             fs.pastThresholdSince = 0;
             fs.lastTriggeredAt = now;
-            const holdingShoulder = Boolean(buttons.sl || buttons.sr);
             emit('benflip', {
               side,
               forwardDeg,
               gyroPitchSpeed,
-              holdingShoulder,
+              holdingBothShoulders: bothShoulders,
             });
           }
         } else if (forwardDeg < FLIP_TRIGGER_DEG * 0.8) {
@@ -244,6 +250,7 @@
           gamma: orientation ? Number(orientation.gamma) : 0,
           forwardDeg,
           armed: fs.armed,
+          bothShoulders,
           accel,
         });
       }
@@ -298,6 +305,7 @@
   }
 
   async function disconnectAll() {
+    stopRumble();
     stopPolling();
     for (const [device, entry] of trackedDevices.entries()) {
       try {
@@ -318,24 +326,80 @@
     }));
   }
 
-  async function rumble(lowFreq = 320, highFreq = 600, amplitude = 0.4, durationMs = 140) {
-    const tasks = [];
+  function sendRumbleRaw(lowFreq, highFreq, amplitude) {
     for (const entry of trackedDevices.values()) {
       if (typeof entry.joyCon.rumble === 'function') {
-        tasks.push(
-          entry.joyCon.rumble(lowFreq, highFreq, amplitude).catch(() => {})
-        );
+        entry.joyCon.rumble(lowFreq, highFreq, amplitude).catch(() => {});
       }
     }
-    await Promise.all(tasks);
+  }
+
+  function stopRumble() {
+    rumbleTimers.forEach((id) => clearTimeout(id));
+    rumbleTimers = [];
+    sendRumbleRaw(320, 600, 0);
+  }
+
+  async function rumble(lowFreq = 320, highFreq = 600, amplitude = 0.4, durationMs = 140) {
+    if (trackedDevices.size === 0) return;
+    stopRumble();
+    sendRumbleRaw(lowFreq, highFreq, amplitude);
     if (durationMs > 0) {
-      setTimeout(() => {
-        for (const entry of trackedDevices.values()) {
-          if (typeof entry.joyCon.rumble === 'function') {
-            entry.joyCon.rumble(lowFreq, highFreq, 0).catch(() => {});
-          }
-        }
-      }, durationMs);
+      rumbleTimers.push(setTimeout(() => sendRumbleRaw(lowFreq, highFreq, 0), durationMs));
+    }
+  }
+
+  // Play a multi-step HD rumble sequence (refreshes Joy-Con motor for multi-second effects)
+  function rumbleSequence(steps) {
+    if (trackedDevices.size === 0 || !Array.isArray(steps) || steps.length === 0) return;
+    stopRumble();
+    let elapsed = 0;
+    steps.forEach((step) => {
+      const startAt = elapsed;
+      const dur = Math.max(0, Number(step.durationMs) || 0);
+      rumbleTimers.push(setTimeout(() => {
+        sendRumbleRaw(step.lowFreq || 320, step.highFreq || 600, step.amplitude || 0);
+      }, startAt));
+      elapsed += dur;
+    });
+    rumbleTimers.push(setTimeout(() => sendRumbleRaw(320, 600, 0), elapsed));
+  }
+
+  // Rank-scaled HD rumble matching playBenCutin durations:
+  // - SS   : ~2700ms continuous rumble (charge 0-850ms -> massive blast 850-2700ms)
+  // - S    : ~1350ms (half of SS: brief charge 0-320ms -> strong burst 320-1350ms)
+  // - A    : ~420ms crisp impact rumble
+  // - B    : ~220ms short brisk tactile rumble
+  // - NONE : ~85ms single click pulse only
+  function playBenRumble(rank) {
+    if (trackedDevices.size === 0) return;
+    if (rank === 'SS') {
+      rumbleSequence([
+        { lowFreq: 160, highFreq: 320, amplitude: 0.35, durationMs: 420 },
+        { lowFreq: 180, highFreq: 420, amplitude: 0.58, durationMs: 430 },
+        { lowFreq: 160, highFreq: 520, amplitude: 0.90, durationMs: 600 },
+        { lowFreq: 180, highFreq: 560, amplitude: 0.80, durationMs: 600 },
+        { lowFreq: 200, highFreq: 500, amplitude: 0.60, durationMs: 450 },
+        { lowFreq: 220, highFreq: 440, amplitude: 0.35, durationMs: 200 },
+      ]);
+    } else if (rank === 'S') {
+      rumbleSequence([
+        { lowFreq: 190, highFreq: 380, amplitude: 0.32, durationMs: 320 },
+        { lowFreq: 200, highFreq: 560, amplitude: 0.72, durationMs: 550 },
+        { lowFreq: 230, highFreq: 520, amplitude: 0.45, durationMs: 480 },
+      ]);
+    } else if (rank === 'A') {
+      rumbleSequence([
+        { lowFreq: 250, highFreq: 600, amplitude: 0.52, durationMs: 260 },
+        { lowFreq: 280, highFreq: 540, amplitude: 0.28, durationMs: 160 },
+      ]);
+    } else if (rank === 'B') {
+      rumbleSequence([
+        { lowFreq: 290, highFreq: 640, amplitude: 0.38, durationMs: 220 },
+      ]);
+    } else {
+      // No Yaku: single short tactile click only
+      rumble(220, 480, 0.28, 85);
     }
   }
 
@@ -346,6 +410,9 @@
     disconnectAll,
     getConnectedDevices,
     rumble,
+    rumbleSequence,
+    stopRumble,
+    playBenRumble,
     on,
     off,
   };

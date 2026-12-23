@@ -29,7 +29,7 @@ const DEFAULT_SETTINGS = {
   maxTurns: 6,
   soundOn: true,
   reducedMotion: false,
-  joyconBenMode: 'tilt',
+  joyconBenMode: 'hold',
 };
 
 function loadSettings() {
@@ -41,7 +41,7 @@ function loadSettings() {
       maxTurns: [6, 8, 10].includes(raw.maxTurns) ? raw.maxTurns : 6,
       soundOn: typeof raw.soundOn === 'boolean' ? raw.soundOn : true,
       reducedMotion: typeof raw.reducedMotion === 'boolean' ? raw.reducedMotion : false,
-      joyconBenMode: ['tilt', 'hold', 'off'].includes(raw.joyconBenMode) ? raw.joyconBenMode : 'tilt',
+      joyconBenMode: ['hold', 'tilt', 'button'].includes(raw.joyconBenMode) ? raw.joyconBenMode : 'hold',
     };
   } catch {
     return { ...DEFAULT_SETTINGS };
