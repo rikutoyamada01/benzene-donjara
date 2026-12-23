@@ -33,7 +33,8 @@ function setDetailHelp(text) {
 
 function setGuideHelp(text) {
   const el = document.getElementById('guide-help-text');
-  if (el) el.textContent = text || GUIDE_DEFAULT_HELP;
+  const defaultHelp = (window.inputGuide && window.inputGuide.getGuideDefaultHelp()) || GUIDE_DEFAULT_HELP;
+  if (el) el.textContent = text || defaultHelp;
 }
 
 function setRecipeViewMode(mode) {

@@ -1,11 +1,15 @@
 // =========================================================================
-// 9. KEYBOARD CONTROLS (Fast Skip & Instant Retry — Sakurai #178, #209)
+// 9. KEYBOARD CONTROLS (driven by InputGuide.KEYBOARD_CONTROLS SSOT)
 // =========================================================================
 window.addEventListener('keydown', (e) => {
+  const action = window.InputGuide && typeof window.InputGuide.resolveKeyboardAction === 'function'
+    ? window.InputGuide.resolveKeyboardAction(e.key)
+    : null;
   const recipeModal = document.getElementById('recipe-modal');
   const isDetailOpen = recipeModal && recipeModal.classList.contains('open') && recipeModal.classList.contains('is-detail');
   const anyModal = document.querySelector('.game-modal.open');
-  if (e.key === 'Escape') {
+
+  if (action === 'settings') {
     if (e.repeat) return;
     if (isDetailOpen) {
       closeRecipeDetail();
@@ -26,7 +30,7 @@ window.addEventListener('keydown', (e) => {
     if (e.key === 'ArrowRight') { e.preventDefault(); stepRecipeDetail(1); return; }
     return;
   }
-  if (e.key === 'r' || e.key === 'R') {
+  if (action === 'recipe') {
     if (e.repeat) return;
     if (anyModal) {
       if (anyModal.id === 'recipe-modal') closeModals();
@@ -35,7 +39,7 @@ window.addEventListener('keydown', (e) => {
     }
     return;
   }
-  if (e.key === '?' || e.key === 'h' || e.key === 'H') {
+  if (action === 'guide') {
     if (e.repeat) return;
     if (anyModal) {
       if (anyModal.id === 'guide-modal') closeModals();
@@ -48,48 +52,48 @@ window.addEventListener('keydown', (e) => {
 
   if (state.screen === 'title') {
     if (e.repeat) return;
-    if (e.key === 'Enter' || e.key === ' ') {
+    if (action === 'place' || action === 'ben') {
       e.preventDefault();
       startGameFromTitle();
-    } else if (e.key === 's' || e.key === 'S') {
+    } else if (action === 'titleSettings') {
       openSettingsModal();
     }
     return;
   }
 
   if (state.gameOver) {
-    if (e.key === 'Enter' || e.key === ' ') {
+    if (action === 'place' || action === 'ben') {
       e.preventDefault();
       if (e.repeat) return;
       if (state.inCutin) {
-        skipBenCutin(); // Instant skip (preserves replay vs initial callback)!
+        skipBenCutin();
       } else if (performance.now() - resultPanelOpenedAt >= 350) {
-        handleResultRetry(); // Instant retry (or exit tutorial to real game) after short guard!
+        handleResultRetry();
       }
     }
     return;
   }
 
-  if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); selectVertex(state.selectedVertex + 1); }
-  else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); selectVertex(state.selectedVertex - 1); }
+  if (action === 'nextVertex') { e.preventDefault(); selectVertex(state.selectedVertex + 1); }
+  else if (action === 'prevVertex') { e.preventDefault(); selectVertex(state.selectedVertex - 1); }
   else if (e.key >= '1' && e.key <= '3') {
     if (state.drawMode === 'draft') selectDraft(Number(e.key) - 1);
   }
-  else if (e.key === 'Enter' || e.key === 'z' || e.key === 'Z') {
+  else if (action === 'place') {
     e.preventDefault();
     if (!e.repeat) actionPlace();
   }
-  else if (e.key === 'x' || e.key === 'X') { if (!e.repeat) actionPass(); }
-  else if (e.key === 'd' || e.key === 'D' || e.key === 'Backspace') {
+  else if (action === 'pass') { if (!e.repeat) actionPass(); }
+  else if (action === 'remove') {
     e.preventDefault();
     if (!e.repeat) actionRemoveToH();
   }
-  else if (e.key === ' ') {
+  else if (action === 'ben') {
     e.preventDefault();
     if (!e.repeat) triggerBen(false);
   }
-  else if (e.key === 'q' || e.key === 'Q') { selectDraft(state.selectedDraftIdx - 1); }
-  else if (e.key === 'e' || e.key === 'E') { selectDraft(state.selectedDraftIdx + 1); }
+  else if (action === 'draftPrev') { selectDraft(state.selectedDraftIdx - 1); }
+  else if (action === 'draftNext') { selectDraft(state.selectedDraftIdx + 1); }
 });
 
 // =========================================================================
@@ -105,6 +109,8 @@ function initInputGuide() {
 
   window.inputGuide = window.InputGuide.createInputGuideController({
     getFooterEl: () => document.getElementById('play-help-footer'),
+    getGuideStep1El: () => document.getElementById('guide-step1-desc'),
+    getMolHintEl: () => document.getElementById('mol-drag-hint'),
     getContext: () => {
       const recipeModal = document.getElementById('recipe-modal');
       return {
@@ -128,6 +134,8 @@ function syncActiveInputGuideProvider() {
   window.inputGuide.setProvider(hasJoyCon ? joyconHintProvider : keyboardHintProvider);
   if (typeof setTitleHelp === 'function') setTitleHelp();
   if (typeof setRecipeHelp === 'function') setRecipeHelp();
+  if (typeof setGuideHelp === 'function') setGuideHelp();
+  if (typeof renderTutorialHud === 'function') renderTutorialHud();
 }
 
 function initJoyConControls() {
