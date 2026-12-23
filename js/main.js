@@ -229,15 +229,24 @@ function initJoyConControls() {
     }
   });
 
-  // Shake / tilt gesture triggers "ベン!!" with HD rumble
-  window.JoyConBridge.on('shake', ({ side }) => {
+  // Mahjong-tile forward-tip ("カタッと奥に倒す") triggers "ベン!!" ONLY when a Yaku is formed
+  window.JoyConBridge.on('benflip', ({ side, holdingShoulder }) => {
     if (typeof highlightJoyConGuideFromHardware === 'function' && highlightJoyConGuideFromHardware(side, 'shake')) {
-      window.JoyConBridge.rumble(260, 540, 0.35, 120);
+      window.JoyConBridge.rumble(220, 580, 0.45, 95);
       return;
     }
     if (state.screen !== 'playing' || state.gameOver) return;
     if (document.querySelector('.game-modal.open')) return;
-    window.JoyConBridge.rumble(320, 640, 0.5, 180);
+
+    const benMode = typeof getJoyConBenMode === 'function' ? getJoyConBenMode() : 'tilt';
+    if (benMode === 'off') return;
+    if (benMode === 'hold' && !holdingShoulder) return;
+
+    // Guard against accidental 0pt game over: require an active compound (Yaku)
+    if (!lookupCompound(state.ring)) return;
+
+    // Crisp mahjong-tile-flip tactile rumble ("カタッ！")
+    window.JoyConBridge.rumble(220, 580, 0.55, 95);
     triggerBen(false);
   });
 }
@@ -252,6 +261,7 @@ function bootApp() {
   state.maxTurns = saved.maxTurns;
   setSoundEnabled(saved.soundOn, false);
   setReducedMotion(saved.reducedMotion);
+  if (typeof setJoyConBenMode === 'function') setJoyConBenMode(saved.joyconBenMode);
 
   const qs = new URLSearchParams(location.search);
   const demo = qs.get('demo');

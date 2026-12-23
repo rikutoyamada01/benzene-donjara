@@ -6,12 +6,23 @@ const settingsDraft = {
   maxTurns: 6,
 };
 
+let joyconBenMode = 'tilt';
+
+function getJoyConBenMode() {
+  return joyconBenMode;
+}
+
+function setJoyConBenMode(mode) {
+  joyconBenMode = ['tilt', 'hold', 'off'].includes(mode) ? mode : 'tilt';
+}
+
 function persistSettings() {
   saveSettings({
     drawMode: state.drawMode,
     maxTurns: state.maxTurns,
     soundOn: isSoundEnabled(),
     reducedMotion: isReducedMotion(),
+    joyconBenMode,
   });
 }
 
@@ -217,6 +228,28 @@ function renderJoyConSettings(errorMsg = '') {
       ? `接続中: ${devices.map((d) => `${d.productName} [${d.side}]`).join(' / ')}`
       : (errorMsg || (env.supported ? '未接続' : env.message));
   }
+
+  ['tilt', 'hold', 'off'].forEach((m) => {
+    const btn = document.getElementById(`seg-jcben-${m}`);
+    if (btn) btn.classList.toggle('is-active', joyconBenMode === m);
+  });
+  const benHint = document.getElementById('settings-jcben-hint');
+  if (benHint) {
+    if (joyconBenMode === 'hold') {
+      benHint.textContent = 'SL または SR を押しながら奥へ倒した時だけ発動します（展示・誤動作防止に最適）。';
+    } else if (joyconBenMode === 'off') {
+      benHint.textContent = '傾きによる「ベン！！」発動を無効にしています（画面のボタンまたは Space キーで発動）。';
+    } else {
+      benHint.textContent = '役ができている時に水平からカタッと奥へ倒すと「ベン！！」が発動します（役なし時は誤動作しません）。';
+    }
+  }
+}
+
+function selectSettingJoyConBenMode(mode) {
+  setJoyConBenMode(mode);
+  SFX.cursor();
+  persistSettings();
+  renderJoyConSettings();
 }
 
 async function connectJoyConFromSettings() {
@@ -269,7 +302,7 @@ const JC_GUIDE_INFO = {
     stick:     { title: 'アナログスティック（左）', action: 'ベンゼン環の 6 頂点を直接選択', desc: '横持ちで倒した 6 方向にそのままベンゼン環の頂点（1〜6位）がスナップします。' },
     subLeft:   { title: 'HOME ボタン（左上）', action: '予備ボタン', desc: '横持ち時は左上に配置されます。' },
     subRight:  { title: '+ ボタン（右上）', action: '設定・ポーズメニュー開閉', desc: 'プレイ中に設定ややり直しメニューを開閉できます。' },
-    imu:       { title: '6軸 IMU（本体を振る・倒す）', action: '「ベン！！」発動（アガリ）', desc: '役が完成したら横持ちのまま本体を振る／倒すと HD 振動とともに「ベン！！」が発動します。' },
+    imu:       { title: '6軸 IMU（カタッと奥に倒す）', action: '「ベン！！」発動（役成立時のみ）', desc: '麻雀でアガリ牌を倒して見せるように、水平の構えからレール側をカタッと奥へ倒すと「ベン！！」が発動します。役なし時は誤動作しません。' },
   },
   L: {
     btnRight:  { title: '右ボタン（↓）', action: '官能基をおく / 決定', desc: 'Joy-Con (L) 横持ちの決定位置（↓）。選択中の頂点に官能基を配置します。' },
@@ -281,7 +314,7 @@ const JC_GUIDE_INFO = {
     stick:     { title: 'アナログスティック（左）', action: 'ベンゼン環の 6 頂点を直接選択', desc: '横持ちで倒した 6 方向にそのままベンゼン環の頂点（1〜6位）がスナップします。' },
     subLeft:   { title: '− ボタン（左上）', action: '設定・ポーズメニュー開閉', desc: 'プレイ中に設定ややり直しメニューを開閉できます。' },
     subRight:  { title: 'キャプチャーボタン（右上）', action: '予備ボタン', desc: '横持ち時は右上に配置されます。' },
-    imu:       { title: '6軸 IMU（本体を振る・倒す）', action: '「ベン！！」発動（アガリ）', desc: '役が完成したら横持ちのまま本体を振る／倒すと HD 振動とともに「ベン！！」が発動します。' },
+    imu:       { title: '6軸 IMU（カタッと奥に倒す）', action: '「ベン！！」発動（役成立時のみ）', desc: '麻雀でアガリ牌を倒して見せるように、水平の構えからレール側をカタッと奥へ倒すと「ベン！！」が発動します。役なし時は誤動作しません。' },
   },
 };
 

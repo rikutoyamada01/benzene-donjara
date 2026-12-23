@@ -1,19 +1,25 @@
 // =========================================================================
 // JOY-CON WEB-HID BRIDGE (uses vendor/joy-con-webhid.es.js)
-// Conflict-free standalone engine module — does not modify existing UI/state.
+// Supports horizontal (sideways) button/stick input, IMU tilt, HD rumble,
+// and mahjong-tile-style forward-tip ("奥に倒す") gesture with safety guards.
 // =========================================================================
 (function (global) {
   'use strict';
 
   const POLL_INTERVAL_MS = 2000;
-  const SHAKE_THRESHOLD_G = 1.65;
-  const SHAKE_COOLDOWN_MS = 650;
+
+  // Forward-tip ("カタッと奥に倒す") state machine parameters
+  const NEUTRAL_MAX_DEG = 24;        // Horizontal hold posture range
+  const ARM_HOLD_MS = 220;           // Must hold neutral posture before arming
+  const FLIP_TRIGGER_DEG = 46;       // Forward tilt threshold (rail dipping away)
+  const FLIP_MIN_GYRO_DPS = 95;      // Intentional snappy "カタッ" angular speed
+  const FLIP_HOLD_FALLBACK_MS = 140; // Or deliberate steady tilt past threshold
+  const FLIP_COOLDOWN_MS = 1200;     // Prevent accidental double triggers
 
   let libModule = null;
   let pollTimer = null;
-  let lastShakeTime = 0;
 
-  // Map<HIDDevice, { joyCon, side, prevButtons, lastBattery }>
+  // Map<HIDDevice, { joyCon, side, productName, prevButtons, lastBattery, flipState }>
   const trackedDevices = new Map();
 
   // Map<string, Set<Function>>
@@ -115,6 +121,17 @@
     return 'other';
   }
 
+  // Compute forward-tip angle in degrees (positive = rail SL/SR tipping away/down)
+  function calcForwardTiltDeg(side, accel) {
+    if (!accel) return 0;
+    const ay = Number(accel.y) || 0;
+    const az = Number(accel.z) || 0;
+    // Hardware Y points toward rail on Joy-Con (L) and away from rail on Joy-Con (R)
+    const railAxis = side === 'L' ? ay : -ay;
+    const verticalAxis = Math.max(0.0001, Math.abs(az));
+    return Math.atan2(railAxis, verticalAxis) * (180 / Math.PI);
+  }
+
   async function attachJoyCon(joyCon, lib) {
     if (!joyCon || !joyCon.device || joyCon.eventListenerAttached) return;
 
@@ -138,6 +155,13 @@
       productName,
       prevButtons: {},
       lastBattery: null,
+      flipState: {
+        neutralSince: 0,
+        armed: false,
+        pastThresholdSince: 0,
+        lastTriggeredAt: 0,
+        smoothedDeg: 0,
+      },
     };
     trackedDevices.set(joyCon.device, stateEntry);
 
@@ -160,30 +184,68 @@
         stateEntry.prevButtons[btnName] = Boolean(pressed);
       }
 
-      // Orientation & IMU
+      // Orientation & forward-tip ("カタッと奥に倒す") detection
       const orientation = detail.actualOrientation || null;
       const accel = detail.actualAccelerometer || null;
+      const gyroDps = detail.actualGyroscope && detail.actualGyroscope.dps ? detail.actualGyroscope.dps : null;
+      const fs = stateEntry.flipState;
+      const now = performance.now();
+
+      let forwardDeg = fs.smoothedDeg;
+      if (accel) {
+        const rawDeg = calcForwardTiltDeg(side, accel);
+        // Light low-pass filter to ignore hand jitter
+        forwardDeg = fs.smoothedDeg * 0.65 + rawDeg * 0.35;
+        fs.smoothedDeg = forwardDeg;
+
+        const gyroPitchSpeed = gyroDps
+          ? Math.max(Math.abs(Number(gyroDps.x) || 0), Math.abs(Number(gyroDps.y) || 0))
+          : 0;
+
+        // 1. Arm only after holding near-horizontal neutral posture
+        if (Math.abs(forwardDeg) <= NEUTRAL_MAX_DEG) {
+          if (fs.neutralSince === 0) fs.neutralSince = now;
+          if (!fs.armed && now - fs.neutralSince >= ARM_HOLD_MS && now - fs.lastTriggeredAt >= FLIP_COOLDOWN_MS) {
+            fs.armed = true;
+          }
+          fs.pastThresholdSince = 0;
+        } else {
+          fs.neutralSince = 0;
+        }
+
+        // 2. Trigger when tipped forward ("奥に倒す") from armed neutral posture
+        if (fs.armed && forwardDeg >= FLIP_TRIGGER_DEG) {
+          if (fs.pastThresholdSince === 0) fs.pastThresholdSince = now;
+          const isSnappyFlip = gyroPitchSpeed >= FLIP_MIN_GYRO_DPS;
+          const isDeliberateHold = now - fs.pastThresholdSince >= FLIP_HOLD_FALLBACK_MS;
+
+          if (isSnappyFlip || isDeliberateHold) {
+            fs.armed = false;
+            fs.pastThresholdSince = 0;
+            fs.lastTriggeredAt = now;
+            const holdingShoulder = Boolean(buttons.sl || buttons.sr);
+            emit('benflip', {
+              side,
+              forwardDeg,
+              gyroPitchSpeed,
+              holdingShoulder,
+            });
+          }
+        } else if (forwardDeg < FLIP_TRIGGER_DEG * 0.8) {
+          fs.pastThresholdSince = 0;
+        }
+      }
+
       if (orientation || accel) {
         emit('tilt', {
           side,
           alpha: orientation ? Number(orientation.alpha) : 0,
           beta: orientation ? Number(orientation.beta) : 0,
           gamma: orientation ? Number(orientation.gamma) : 0,
+          forwardDeg,
+          armed: fs.armed,
           accel,
         });
-      }
-
-      // Shake / swing gesture detection (for "ベン!!" trigger)
-      if (accel) {
-        const ax = Number(accel.x) || 0;
-        const ay = Number(accel.y) || 0;
-        const az = Number(accel.z) || 0;
-        const mag = Math.sqrt(ax * ax + ay * ay + az * az);
-        const now = performance.now();
-        if (mag >= SHAKE_THRESHOLD_G && now - lastShakeTime >= SHAKE_COOLDOWN_MS) {
-          lastShakeTime = now;
-          emit('shake', { side, magnitude: mag, accel });
-        }
       }
 
       emit('input', { side, productName, detail });
@@ -204,7 +266,6 @@
         }
       }
     }
-    // Detect disconnected devices
     for (const [device, entry] of trackedDevices.entries()) {
       if (!device.opened) {
         trackedDevices.delete(device);

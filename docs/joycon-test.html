@@ -127,11 +127,11 @@
           <div id="val-button" class="stat-val">-</div>
         </div>
         <div class="stat-box">
-          <div class="stat-label">傾き（alpha / beta / gamma）</div>
-          <div id="val-tilt" class="stat-val">0 / 0 / 0</div>
+          <div class="stat-label">奥への傾き角度 / 構え状態</div>
+          <div id="val-tilt" class="stat-val">0.0°（構え待ち）</div>
         </div>
         <div class="stat-box">
-          <div class="stat-label">シェイク検出（「ベン！！」用）</div>
+          <div class="stat-label">奥倒し検出（「ベン！！」用）</div>
           <div id="val-shake" class="stat-val">待機中</div>
         </div>
       </div>
@@ -190,14 +190,14 @@
       appendLog(`ボタン押下: [${side}] ${button}`);
     });
 
-    window.JoyConBridge.on('tilt', ({ alpha, beta, gamma }) => {
-      valTilt.textContent = `${alpha.toFixed(1)} / ${beta.toFixed(1)} / ${gamma.toFixed(1)}`;
+    window.JoyConBridge.on('tilt', ({ forwardDeg, armed }) => {
+      valTilt.textContent = `${forwardDeg.toFixed(1)}°（${armed ? '構えOK' : '水平に戻して構え'}）`;
     });
 
-    window.JoyConBridge.on('shake', ({ side, magnitude }) => {
-      valShake.textContent = `検出! [${side}] ${magnitude.toFixed(2)} G`;
-      appendLog(`シェイク検出（ベン！！トリガー候補）: [${side}] ${magnitude.toFixed(2)} G`);
-      window.JoyConBridge.rumble(320, 640, 0.5, 180);
+    window.JoyConBridge.on('benflip', ({ side, forwardDeg, holdingShoulder }) => {
+      valShake.textContent = `ベン！！検出 [${side}] ${forwardDeg.toFixed(1)}°`;
+      appendLog(`奥倒し検出（ベン！！）: [${side}] ${forwardDeg.toFixed(1)}° / SL・SR押下=${holdingShoulder}`);
+      window.JoyConBridge.rumble(220, 580, 0.55, 95);
     });
 
     document.getElementById('btn-connect').addEventListener('click', async () => {

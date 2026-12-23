@@ -550,7 +550,16 @@
               <button type="button" id="btn-joycon-disconnect" class="btn-joycon-sub" onclick="disconnectJoyConFromSettings()" disabled>切断</button>
             </div>
             <div id="joycon-status-hint" class="settings-hint">PCのBluetoothでペアリング後、Chrome / Edge（localhost または HTTPS）から接続できます。</div>
-            <div class="joycon-controls-note">横持ち操作：スティック / SL・SR で選択 ／ 右=おく ／ 下=パス ／ 左=Hにもどす ／ 上=役一覧 ／ 振って「ベン！！」</div>
+            <div class="settings-row">
+              <div class="settings-row-label">奥に倒して「ベン！！」の誤動作防止（役成立時のみ有効）</div>
+              <div class="settings-seg">
+                <button type="button" id="seg-jcben-tilt" class="seg-btn is-active" onclick="selectSettingJoyConBenMode('tilt')">奥に倒す</button>
+                <button type="button" id="seg-jcben-hold" class="seg-btn" onclick="selectSettingJoyConBenMode('hold')">SL/SR＋倒す</button>
+                <button type="button" id="seg-jcben-off" class="seg-btn" onclick="selectSettingJoyConBenMode('off')">OFF</button>
+              </div>
+              <div id="settings-jcben-hint" class="settings-hint">役ができている時に水平からカタッと奥へ倒すと「ベン！！」が発動します（役なし時は誤動作しません）。</div>
+            </div>
+            <div class="joycon-controls-note">横持ち操作：スティック / SL・SR で選択 ／ 右=おく ／ 下=パス ／ 左=Hにもどす ／ 上=役一覧 ／ 奥に倒して「ベン！！」</div>
           </div>
         </div>
       </div>
@@ -789,7 +798,7 @@
             <svg viewBox="0 0 420 206" class="jc-svg-ctrl" role="img" aria-label="Joy-Con横持ちボタン図解">
               <g class="jc-hs" data-jckey="imu" onclick="selectJoyConGuideKey('imu')">
                 <rect class="jc-imu-ring" x="16" y="10" width="388" height="184" rx="50" stroke-width="2" stroke-dasharray="6 5" />
-                <text x="210" y="186" text-anchor="middle" font-size="11.5" font-weight="800" fill="#475569">本体を振る・倒す（6軸 IMU — クリック可）</text>
+                <text x="210" y="186" text-anchor="middle" font-size="11.5" font-weight="800" fill="#475569">カタッと奥に倒す（6軸 IMU — クリック可）</text>
               </g>
               <g class="jc-hs" data-jckey="sl" onclick="selectJoyConGuideKey('sl')">
                 <rect class="jc-shape" x="88" y="28" width="66" height="22" rx="7" stroke-width="2.5" />
@@ -839,7 +848,7 @@
               <button type="button" class="jc-quick-btn" data-jckey="sl" onclick="selectJoyConGuideKey('sl')">SL</button>
               <button type="button" class="jc-quick-btn" data-jckey="sr" onclick="selectJoyConGuideKey('sr')">SR</button>
               <button type="button" class="jc-quick-btn" data-jckey="stick" onclick="selectJoyConGuideKey('stick')">Stick</button>
-              <button type="button" class="jc-quick-btn" data-jckey="imu" onclick="selectJoyConGuideKey('imu')">振る（ベン！！）</button>
+              <button type="button" class="jc-quick-btn" data-jckey="imu" onclick="selectJoyConGuideKey('imu')">奥に倒す（ベン！！）</button>
             </div>
           </div>
 
