@@ -66,6 +66,8 @@ function renderSettingsModal() {
   const pendingNote = document.getElementById('settings-pending-note');
   if (pendingNote) pendingNote.classList.toggle('show', pending);
 
+  renderJoyConSettings();
+
   const footer = document.getElementById('settings-footer');
   if (!footer) return;
 
@@ -171,3 +173,67 @@ function openRankingFromMenu() {
 function goToTitleFromMenu() {
   showTitleScreen();
 }
+
+function renderJoyConSettings(errorMsg = '') {
+  const badge = document.getElementById('joycon-status-badge');
+  const hint = document.getElementById('joycon-status-hint');
+  const btnConnect = document.getElementById('btn-joycon-connect');
+  const btnRumble = document.getElementById('btn-joycon-rumble');
+  const btnDisconnect = document.getElementById('btn-joycon-disconnect');
+  if (!badge || !hint) return;
+
+  if (!window.JoyConBridge) {
+    badge.textContent = '読込エラー';
+    badge.className = 'joycon-status-badge is-unsupported';
+    hint.textContent = 'Joy-Con モジュールを読み込めませんでした。';
+    return;
+  }
+
+  const env = window.JoyConBridge.getEnvironmentStatus();
+  const devices = window.JoyConBridge.getConnectedDevices();
+  const connected = devices.length > 0;
+
+  if (btnRumble) btnRumble.disabled = !connected;
+  if (btnDisconnect) btnDisconnect.disabled = !connected;
+  if (btnConnect) btnConnect.textContent = connected ? 'Joy-Con を追加接続' : 'Joy-Con を接続';
+
+  if (connected) {
+    badge.textContent = `接続中 (${devices.length}台)`;
+    badge.className = 'joycon-status-badge is-connected';
+    const names = devices.map((d) => `${d.productName} [${d.side}]`).join(' / ');
+    hint.textContent = errorMsg || `接続済み: ${names}`;
+  } else if (!env.supported) {
+    badge.textContent = '環境要確認';
+    badge.className = 'joycon-status-badge is-unsupported';
+    hint.textContent = errorMsg || env.message;
+  } else {
+    badge.textContent = '未接続';
+    badge.className = 'joycon-status-badge';
+    hint.textContent = errorMsg || 'PCのBluetoothでペアリング後、「Joy-Con を接続」を押してください。';
+  }
+}
+
+async function connectJoyConFromSettings() {
+  if (!window.JoyConBridge) return;
+  try {
+    SFX.cursor();
+    await window.JoyConBridge.connect();
+    renderJoyConSettings();
+  } catch (err) {
+    renderJoyConSettings(err && err.message ? err.message : '接続に失敗しました。');
+  }
+}
+
+async function testJoyConRumbleFromSettings() {
+  if (!window.JoyConBridge) return;
+  SFX.cursor();
+  await window.JoyConBridge.rumble(320, 620, 0.45, 150);
+}
+
+async function disconnectJoyConFromSettings() {
+  if (!window.JoyConBridge) return;
+  SFX.cursor();
+  await window.JoyConBridge.disconnectAll();
+  renderJoyConSettings();
+}
+

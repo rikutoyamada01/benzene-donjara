@@ -640,24 +640,83 @@
 }
 .settings-device-box {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
+  flex-direction: column;
+  gap: 8px;
   background: var(--surface);
-  border: 2px dashed #94a3b8;
+  border: 2.5px solid var(--ink);
   border-radius: 10px;
-  padding: 8px 12px;
+  padding: 10px 12px;
   font-size: 12px;
   font-weight: 800;
-  color: var(--text-sub);
+  color: var(--ink);
 }
-.settings-chip-soon {
-  background: #e2e8f0;
+.joycon-status-badge {
+  background: var(--surface-muted);
   color: var(--text-sub);
+  border: 2px solid var(--ink);
   font-size: 11px;
   font-weight: 900;
-  padding: 2px 8px;
+  padding: 1px 8px;
   border-radius: 999px;
+}
+.joycon-status-badge.is-connected {
+  background: #dcfce7;
+  color: #166534;
+  border-color: #16a34a;
+}
+.joycon-status-badge.is-unsupported {
+  background: #fef3c7;
+  color: #92400e;
+  border-color: #d97706;
+}
+.joycon-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.btn-joycon-connect {
+  height: 36px;
+  padding: 0 14px;
+  background: var(--accent-yellow);
+  color: var(--ink);
+  border: 3px solid var(--ink);
+  border-radius: 10px;
+  box-shadow: 0 3px 0 var(--ink);
+  font-size: 12.5px;
+  font-weight: 900;
+  cursor: pointer;
+  transition: transform 0.06s ease, box-shadow 0.06s ease, filter 0.1s ease;
+}
+.btn-joycon-connect:hover { filter: brightness(1.03); }
+.btn-joycon-connect:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
+.btn-joycon-sub {
+  height: 36px;
+  padding: 0 12px;
+  background: var(--surface);
+  color: var(--ink);
+  border: 3px solid var(--ink);
+  border-radius: 10px;
+  box-shadow: 0 3px 0 var(--ink);
+  font-size: 12px;
+  font-weight: 900;
+  cursor: pointer;
+  transition: transform 0.06s ease, background 0.1s ease, box-shadow 0.06s ease;
+}
+.btn-joycon-sub:hover:not(:disabled) { background: var(--hover-yellow); }
+.btn-joycon-sub:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
+.btn-joycon-sub:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+.joycon-controls-note {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-sub);
+  background: var(--surface-sub);
+  border-radius: 6px;
+  padding: 6px 8px;
+  line-height: 1.45;
 }
 .settings-footer {
   padding: 12px 18px;

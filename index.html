@@ -536,12 +536,20 @@
           </div>
         </div>
 
-        <!-- Section 3: Controller / Joy-Con slot -->
+        <!-- Section 3: Controller / Joy-Con (WebHID) -->
         <div class="settings-group">
-          <div class="settings-group-title"><span>操作・コントローラー</span></div>
+          <div class="settings-group-title">
+            <span>操作・コントローラー</span>
+            <span id="joycon-status-badge" class="joycon-status-badge">未接続</span>
+          </div>
           <div class="settings-device-box">
-            <span>Joy-Con（WebHID）接続</span>
-            <span class="settings-chip-soon">今後のアップデートで対応予定</span>
+            <div class="joycon-actions">
+              <button type="button" id="btn-joycon-connect" class="btn-joycon-connect" onclick="connectJoyConFromSettings()">Joy-Con を接続</button>
+              <button type="button" id="btn-joycon-rumble" class="btn-joycon-sub" onclick="testJoyConRumbleFromSettings()" disabled>振動テスト</button>
+              <button type="button" id="btn-joycon-disconnect" class="btn-joycon-sub" onclick="disconnectJoyConFromSettings()" disabled>切断</button>
+            </div>
+            <div id="joycon-status-hint" class="settings-hint">PCのBluetoothでペアリング後、Chrome / Edge（localhost または HTTPS）から接続できます。</div>
+            <div class="joycon-controls-note">横持ち操作：スティック / SL・SR で選択 ／ 右=おく ／ 下=パス ／ 左=Hにもどす ／ 上=役一覧 ／ 振って「ベン！！」</div>
           </div>
         </div>
       </div>
@@ -704,6 +712,7 @@
   <script src="js/engine-fx.js"></script>
   <script src="js/engine-fx-finishers.js"></script>
   <script src="js/engine-mol3d.js"></script>
+  <script src="js/engine-joycon.js"></script>
   <script src="js/game-storage.js"></script>
   <script src="js/game-state.js"></script>
   <script src="js/game-tutorial.js"></script>
@@ -713,6 +722,5 @@
   <script src="js/ui-title.js"></script>
   <script src="js/ui-settings.js"></script>
   <script src="js/main.js"></script>
-  <script src="js/engine-joycon.js"></script>
 </body>
 </html>

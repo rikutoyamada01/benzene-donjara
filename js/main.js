@@ -92,9 +92,152 @@ window.addEventListener('keydown', (e) => {
   else if (e.key === 'e' || e.key === 'E') { selectDraft(state.selectedDraftIdx + 1); }
 });
 
+// =========================================================================
+// 9B. JOY-CON SIDEWAYS CONTROLS (R / L Horizontal Hold — WebHID)
+// =========================================================================
+function initJoyConControls() {
+  if (!window.JoyConBridge) return;
+
+  let lastStickMoveAt = 0;
+  let lastStickVertex = -1;
+  const STICK_DEADZONE = 0.55;
+  const STICK_COOLDOWN_MS = 140;
+
+  window.JoyConBridge.on('connect', () => {
+    if (typeof renderJoyConSettings === 'function') renderJoyConSettings();
+  });
+
+  window.JoyConBridge.on('disconnect', () => {
+    if (typeof renderJoyConSettings === 'function') renderJoyConSettings();
+  });
+
+  window.JoyConBridge.on('buttondown', ({ side, button }) => {
+    const recipeModal = document.getElementById('recipe-modal');
+    const isDetailOpen = recipeModal && recipeModal.classList.contains('open') && recipeModal.classList.contains('is-detail');
+    const anyModal = document.querySelector('.game-modal.open');
+
+    // Horizontal (sideways) button mapping for both Joy-Con (R) and Joy-Con (L)
+    const isRight  = (side === 'R' && button === 'x') || (side === 'L' && button === 'down');
+    const isBottom = (side === 'R' && button === 'a') || (side === 'L' && button === 'left');
+    const isLeft   = (side === 'R' && button === 'b') || (side === 'L' && button === 'up');
+    const isTop    = (side === 'R' && button === 'y') || (side === 'L' && button === 'right');
+    const isMenu   = button === 'plus' || button === 'minus';
+
+    if (isMenu) {
+      if (isDetailOpen) {
+        closeRecipeDetail();
+      } else if (anyModal) {
+        if (anyModal.id === 'settings-modal') cancelSettingsChanges();
+        else closeModals();
+      } else if (!state.inCutin) {
+        openSettingsModal();
+      }
+      return;
+    }
+
+    if (isTop) {
+      if (anyModal) {
+        if (anyModal.id === 'recipe-modal') closeModals();
+      } else {
+        openModal('recipe-modal');
+      }
+      return;
+    }
+
+    if (isDetailOpen) {
+      if (button === 'sl') stepRecipeDetail(-1);
+      else if (button === 'sr') stepRecipeDetail(1);
+      else if (isBottom) closeRecipeDetail();
+      return;
+    }
+
+    if (anyModal) {
+      if (isBottom) {
+        if (anyModal.id === 'settings-modal') cancelSettingsChanges();
+        else closeModals();
+      }
+      return;
+    }
+
+    if (state.screen === 'title') {
+      if (isRight) startGameFromTitle();
+      return;
+    }
+
+    if (state.gameOver) {
+      if (isRight) {
+        if (state.inCutin) {
+          skipBenCutin();
+        } else if (performance.now() - resultPanelOpenedAt >= 350) {
+          handleResultRetry();
+        }
+      }
+      return;
+    }
+
+    // Playing state
+    if (button === 'sl') {
+      if (state.drawMode === 'draft') selectDraft(state.selectedDraftIdx - 1);
+      else selectVertex(state.selectedVertex - 1);
+    } else if (button === 'sr') {
+      if (state.drawMode === 'draft') selectDraft(state.selectedDraftIdx + 1);
+      else selectVertex(state.selectedVertex + 1);
+    } else if (isRight) {
+      actionPlace();
+      window.JoyConBridge.rumble(260, 520, 0.28, 70);
+    } else if (isBottom) {
+      actionPass();
+    } else if (isLeft) {
+      actionRemoveToH();
+    }
+  });
+
+  // 6-way direct vertex selection from sideways analog stick (90 deg rotated)
+  window.JoyConBridge.on('input', ({ side, detail }) => {
+    if (state.screen !== 'playing' || state.gameOver) return;
+    if (document.querySelector('.game-modal.open')) return;
+
+    const raw = side === 'L' ? detail.analogStickLeft : detail.analogStickRight;
+    if (!raw) return;
+
+    const rx = Number(raw.horizontal);
+    const ry = Number(raw.vertical);
+    if (!Number.isFinite(rx) || !Number.isFinite(ry)) return;
+
+    // Convert raw stick axes to horizontal hold screen space (+hx right, +hy down)
+    const hx = side === 'R' ? -ry : ry;
+    const hy = side === 'R' ? rx : -rx;
+    const mag = Math.hypot(hx, hy);
+    if (mag < STICK_DEADZONE) {
+      lastStickVertex = -1;
+      return;
+    }
+
+    const deg = Math.atan2(hy, hx) * (180 / Math.PI) + 90;
+    const targetIdx = ((Math.round(deg / 60) % 6) + 6) % 6;
+    const now = performance.now();
+    if (targetIdx !== lastStickVertex && now - lastStickMoveAt >= STICK_COOLDOWN_MS) {
+      lastStickVertex = targetIdx;
+      lastStickMoveAt = now;
+      if (state.selectedVertex !== targetIdx) {
+        selectVertex(targetIdx);
+      }
+    }
+  });
+
+  // Shake / tilt gesture triggers "ベン!!" with HD rumble
+  window.JoyConBridge.on('shake', () => {
+    if (state.screen !== 'playing' || state.gameOver) return;
+    if (document.querySelector('.game-modal.open')) return;
+    window.JoyConBridge.rumble(320, 640, 0.5, 180);
+    triggerBen(false);
+  });
+}
+
 // Boot
 function bootApp() {
   initFx();
+  initJoyConControls();
 
   const saved = loadSettings();
   state.drawMode = saved.drawMode;
