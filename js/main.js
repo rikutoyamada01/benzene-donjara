@@ -112,6 +112,10 @@ function initJoyConControls() {
   });
 
   window.JoyConBridge.on('buttondown', ({ side, button }) => {
+    if (typeof highlightJoyConGuideFromHardware === 'function' && highlightJoyConGuideFromHardware(side, button)) {
+      return;
+    }
+
     const recipeModal = document.getElementById('recipe-modal');
     const isDetailOpen = recipeModal && recipeModal.classList.contains('open') && recipeModal.classList.contains('is-detail');
     const anyModal = document.querySelector('.game-modal.open');
@@ -226,7 +230,11 @@ function initJoyConControls() {
   });
 
   // Shake / tilt gesture triggers "ベン!!" with HD rumble
-  window.JoyConBridge.on('shake', () => {
+  window.JoyConBridge.on('shake', ({ side }) => {
+    if (typeof highlightJoyConGuideFromHardware === 'function' && highlightJoyConGuideFromHardware(side, 'shake')) {
+      window.JoyConBridge.rumble(260, 540, 0.35, 120);
+      return;
+    }
     if (state.screen !== 'playing' || state.gameOver) return;
     if (document.querySelector('.game-modal.open')) return;
     window.JoyConBridge.rumble(320, 640, 0.5, 180);

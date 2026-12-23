@@ -211,6 +211,12 @@ function renderJoyConSettings(errorMsg = '') {
     badge.className = 'joycon-status-badge';
     hint.textContent = errorMsg || 'PCのBluetoothでペアリング後、「Joy-Con を接続」を押してください。';
   }
+  const guideConn = document.getElementById('jc-guide-conn-status');
+  if (guideConn) {
+    guideConn.textContent = connected
+      ? `接続中: ${devices.map((d) => `${d.productName} [${d.side}]`).join(' / ')}`
+      : (errorMsg || (env.supported ? '未接続' : env.message));
+  }
 }
 
 async function connectJoyConFromSettings() {
@@ -236,4 +242,141 @@ async function disconnectJoyConFromSettings() {
   await window.JoyConBridge.disconnectAll();
   renderJoyConSettings();
 }
+
+// =========================================================================
+// 8C. IN-GAME INTERACTIVE JOY-CON GUIDE MODAL
+// =========================================================================
+const jcGuideState = {
+  tab: 'setup',
+  os: 'win',
+  side: 'R',
+  key: 'btnRight',
+};
+
+const JC_GUIDE_LABELS = {
+  R: { btnTop: 'Y', btnRight: 'X', btnBottom: 'A', btnLeft: 'B', subLeft: 'H', subRight: '+' },
+  L: { btnTop: '→', btnRight: '↓', btnBottom: '←', btnLeft: '↑', subLeft: '−', subRight: '□' },
+};
+
+const JC_GUIDE_INFO = {
+  R: {
+    btnRight:  { title: '右ボタン（X）', action: '官能基をおく / 決定', desc: '選択中のベンゼン環頂点に官能基を配置します（タイトルでは開始、結果画面ではリトライ）。配置時に軽い HD 振動が返ります。' },
+    btnBottom: { title: '下ボタン（A）', action: 'パス / もどる', desc: '引いた官能基を見送って次のターンへ進みます。モーダル表示中は閉じる操作になります。' },
+    btnLeft:   { title: '左ボタン（B）', action: 'H にもどす', desc: '選択中の頂点の官能基を 1 ターン消費して水素（H）に戻します。' },
+    btnTop:    { title: '上ボタン（Y）', action: '役一覧の開閉', desc: 'プレイ中でもワンボタンで化合物の役一覧（レシピ帳）を開閉できます。' },
+    sl:        { title: '左肩ボタン（SL）', action: '左へ切替（頂点 / 3択ドラフト）', desc: '1枚引き時は頂点を反時計回りに移動、3択ドラフト時は左の候補牌へ切り替えます。' },
+    sr:        { title: '右肩ボタン（SR）', action: '右へ切替（頂点 / 3択ドラフト）', desc: '1枚引き時は頂点を時計回りに移動、3択ドラフト時は右の候補牌へ切り替えます。' },
+    stick:     { title: 'アナログスティック（左）', action: 'ベンゼン環の 6 頂点を直接選択', desc: '横持ちで倒した 6 方向にそのままベンゼン環の頂点（1〜6位）がスナップします。' },
+    subLeft:   { title: 'HOME ボタン（左上）', action: '予備ボタン', desc: '横持ち時は左上に配置されます。' },
+    subRight:  { title: '+ ボタン（右上）', action: '設定・ポーズメニュー開閉', desc: 'プレイ中に設定ややり直しメニューを開閉できます。' },
+    imu:       { title: '6軸 IMU（本体を振る・倒す）', action: '「ベン！！」発動（アガリ）', desc: '役が完成したら横持ちのまま本体を振る／倒すと HD 振動とともに「ベン！！」が発動します。' },
+  },
+  L: {
+    btnRight:  { title: '右ボタン（↓）', action: '官能基をおく / 決定', desc: 'Joy-Con (L) 横持ちの決定位置（↓）。選択中の頂点に官能基を配置します。' },
+    btnBottom: { title: '下ボタン（←）', action: 'パス / もどる', desc: 'Joy-Con (L) 横持ちのキャンセル位置（←）。パスまたはモーダルを閉じます。' },
+    btnLeft:   { title: '左ボタン（↑）', action: 'H にもどす', desc: '選択中の頂点の官能基を 1 ターン消費して水素（H）に戻します。' },
+    btnTop:    { title: '上ボタン（→）', action: '役一覧の開閉', desc: 'プレイ中でも化合物の役一覧（レシピ帳）を開閉できます。' },
+    sl:        { title: '左肩ボタン（SL）', action: '左へ切替（頂点 / 3択ドラフト）', desc: '1枚引き時は頂点を反時計回りに移動、3択ドラフト時は左の候補牌へ切り替えます。' },
+    sr:        { title: '右肩ボタン（SR）', action: '右へ切替（頂点 / 3択ドラフト）', desc: '1枚引き時は頂点を時計回りに移動、3択ドラフト時は右の候補牌へ切り替えます。' },
+    stick:     { title: 'アナログスティック（左）', action: 'ベンゼン環の 6 頂点を直接選択', desc: '横持ちで倒した 6 方向にそのままベンゼン環の頂点（1〜6位）がスナップします。' },
+    subLeft:   { title: '− ボタン（左上）', action: '設定・ポーズメニュー開閉', desc: 'プレイ中に設定ややり直しメニューを開閉できます。' },
+    subRight:  { title: 'キャプチャーボタン（右上）', action: '予備ボタン', desc: '横持ち時は右上に配置されます。' },
+    imu:       { title: '6軸 IMU（本体を振る・倒す）', action: '「ベン！！」発動（アガリ）', desc: '役が完成したら横持ちのまま本体を振る／倒すと HD 振動とともに「ベン！！」が発動します。' },
+  },
+};
+
+function openJoyConGuideModal(initialTab = 'setup') {
+  SFX.cursor();
+  closeModals();
+  switchJoyConGuideTab(initialTab);
+  renderJoyConSettings();
+  openModal('joycon-guide-modal');
+}
+
+function closeJoyConGuideToSettings() {
+  SFX.cursor();
+  closeModals();
+  openSettingsModal();
+}
+
+function switchJoyConGuideTab(tab) {
+  jcGuideState.tab = tab;
+  document.querySelectorAll('#joycon-guide-modal .jc-tab-btn').forEach((btn) => {
+    btn.classList.toggle('is-active', btn.dataset.jctab === tab);
+  });
+  ['setup', 'mapping', 'trouble'].forEach((id) => {
+    const el = document.getElementById(`jc-panel-${id}`);
+    if (el) el.classList.toggle('is-hidden', id !== tab);
+  });
+}
+
+function switchJoyConGuideOs(os) {
+  jcGuideState.os = os;
+  document.querySelectorAll('#joycon-guide-modal .jc-os-btn').forEach((btn) => {
+    btn.classList.toggle('is-active', btn.dataset.jcos === os);
+  });
+  const winEl = document.getElementById('jc-os-win');
+  const macEl = document.getElementById('jc-os-mac');
+  if (winEl) winEl.classList.toggle('is-hidden', os !== 'win');
+  if (macEl) macEl.classList.toggle('is-hidden', os !== 'mac');
+}
+
+function switchJoyConGuideSide(side) {
+  if (side !== 'R' && side !== 'L') return;
+  jcGuideState.side = side;
+  document.querySelectorAll('#joycon-guide-modal .jc-side-btn').forEach((btn) => {
+    btn.classList.toggle('is-active', btn.dataset.jcside === side);
+  });
+  const labels = JC_GUIDE_LABELS[side];
+  Object.entries(labels).forEach(([k, txt]) => {
+    const el = document.getElementById(`jcg-lbl-${k}`);
+    if (el) el.textContent = txt;
+  });
+  selectJoyConGuideKey(jcGuideState.key);
+}
+
+function selectJoyConGuideKey(key) {
+  const info = JC_GUIDE_INFO[jcGuideState.side] && JC_GUIDE_INFO[jcGuideState.side][key];
+  if (!info) return;
+  jcGuideState.key = key;
+  document.querySelectorAll('#joycon-guide-modal .jc-hs, #joycon-guide-modal .jc-quick-btn').forEach((el) => {
+    el.classList.toggle('is-selected', el.classList.contains('jc-hs') && el.dataset.jckey === key);
+    el.classList.toggle('is-active', el.classList.contains('jc-quick-btn') && el.dataset.jckey === key);
+  });
+  const titleEl = document.getElementById('jcg-title');
+  const actionEl = document.getElementById('jcg-action');
+  const descEl = document.getElementById('jcg-desc');
+  if (titleEl) titleEl.textContent = info.title;
+  if (actionEl) actionEl.textContent = info.action;
+  if (descEl) descEl.textContent = info.desc;
+}
+
+function highlightJoyConGuideFromHardware(side, button) {
+  const modal = document.getElementById('joycon-guide-modal');
+  if (!modal || !modal.classList.contains('open')) return false;
+  if (side === 'R' || side === 'L') switchJoyConGuideSide(side);
+  switchJoyConGuideTab('mapping');
+
+  let key = null;
+  if (button === 'sl' || button === 'sr') key = button;
+  else if (button === 'shake') key = 'imu';
+  else if (side === 'R') {
+    if (button === 'x') key = 'btnRight';
+    else if (button === 'a') key = 'btnBottom';
+    else if (button === 'b') key = 'btnLeft';
+    else if (button === 'y') key = 'btnTop';
+    else if (button === 'plus') key = 'subRight';
+    else if (button === 'home') key = 'subLeft';
+  } else if (side === 'L') {
+    if (button === 'down') key = 'btnRight';
+    else if (button === 'left') key = 'btnBottom';
+    else if (button === 'up') key = 'btnLeft';
+    else if (button === 'right') key = 'btnTop';
+    else if (button === 'minus') key = 'subLeft';
+    else if (button === 'capture') key = 'subRight';
+  }
+  if (key) selectJoyConGuideKey(key);
+  return true;
+}
+
 
