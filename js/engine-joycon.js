@@ -365,41 +365,61 @@
     rumbleTimers.push(setTimeout(() => sendRumbleRaw(320, 600, 0), elapsed));
   }
 
-  // Rank-scaled HD rumble matching playBenCutin durations:
-  // - SS   : ~2700ms continuous rumble (charge 0-850ms -> massive blast 850-2700ms)
-  // - S    : ~1350ms (half of SS: brief charge 0-320ms -> strong burst 320-1350ms)
-  // - A    : ~420ms crisp impact rumble
-  // - B    : ~220ms short brisk tactile rumble
-  // - NONE : ~85ms single click pulse only
-  function playBenRumble(rank) {
+  // Split a continuous rumble span into motor-refresh chunks so Joy-Con does not auto-decay
+  function buildSustainedSteps(totalMs, startAmp, endAmp, lowFreq, highFreq, chunkMs = 450) {
+    const dur = Math.max(0, Math.round(totalMs));
+    if (dur <= 0) return [];
+    const count = Math.max(1, Math.ceil(dur / chunkMs));
+    const steps = [];
+    for (let i = 0; i < count; i++) {
+      const segMs = i === count - 1 ? dur - i * chunkMs : chunkMs;
+      const t = count === 1 ? 0 : i / (count - 1);
+      const amp = startAmp + (endAmp - startAmp) * t;
+      steps.push({ lowFreq, highFreq, amplitude: amp, durationMs: Math.max(40, segMs) });
+    }
+    return steps;
+  }
+
+  // Dynamic, timing-driven HD rumble (no hardcoded finisher durations).
+  // `timing` is supplied by game-finisher.js: { chargeMs, totalMs, ssTotalMs }
+  function playBenRumble(rank, timing = {}) {
     if (trackedDevices.size === 0) return;
-    if (rank === 'SS') {
-      rumbleSequence([
-        { lowFreq: 160, highFreq: 320, amplitude: 0.35, durationMs: 420 },
-        { lowFreq: 180, highFreq: 420, amplitude: 0.58, durationMs: 430 },
-        { lowFreq: 160, highFreq: 520, amplitude: 0.90, durationMs: 600 },
-        { lowFreq: 180, highFreq: 560, amplitude: 0.80, durationMs: 600 },
-        { lowFreq: 200, highFreq: 500, amplitude: 0.60, durationMs: 450 },
-        { lowFreq: 220, highFreq: 440, amplitude: 0.35, durationMs: 200 },
-      ]);
-    } else if (rank === 'S') {
-      rumbleSequence([
-        { lowFreq: 190, highFreq: 380, amplitude: 0.32, durationMs: 320 },
-        { lowFreq: 200, highFreq: 560, amplitude: 0.72, durationMs: 550 },
-        { lowFreq: 230, highFreq: 520, amplitude: 0.45, durationMs: 480 },
-      ]);
-    } else if (rank === 'A') {
-      rumbleSequence([
-        { lowFreq: 250, highFreq: 600, amplitude: 0.52, durationMs: 260 },
-        { lowFreq: 280, highFreq: 540, amplitude: 0.28, durationMs: 160 },
-      ]);
-    } else if (rank === 'B') {
-      rumbleSequence([
-        { lowFreq: 290, highFreq: 640, amplitude: 0.38, durationMs: 220 },
-      ]);
-    } else {
-      // No Yaku: single short tactile click only
+
+    if (!rank || rank === 'NONE') {
+      // No Yaku: single short tactile pulse only
       rumble(220, 480, 0.28, 85);
+      return;
+    }
+
+    const chargeMs = Math.max(0, Number(timing.chargeMs) || 0);
+    const totalMs = Math.max(chargeMs, Number(timing.totalMs) || 0);
+    const releaseMs = Math.max(0, totalMs - chargeMs);
+    const ssTotalMs = Math.max(totalMs, Number(timing.ssTotalMs) || totalMs);
+
+    if (rank === 'SS') {
+      // Continuous rumble through charge + full finisher duration until cut-in ends
+      const steps = [
+        ...buildSustainedSteps(chargeMs, 0.34, 0.60, 165, 380, 400),
+        ...buildSustainedSteps(releaseMs, 0.90, 0.38, 175, 540, 450),
+      ];
+      rumbleSequence(steps);
+    } else if (rank === 'S') {
+      // Roughly half of SS total duration, capped to own finisher duration
+      const targetTotal = Math.min(totalMs, Math.round(ssTotalMs * 0.5));
+      const impactMs = Math.max(180, targetTotal - chargeMs);
+      const steps = [
+        ...buildSustainedSteps(chargeMs, 0.30, 0.42, 190, 380, 350),
+        ...buildSustainedSteps(impactMs, 0.72, 0.38, 205, 560, 420),
+      ];
+      rumbleSequence(steps);
+    } else if (rank === 'A') {
+      // Short impact proportional to own finisher duration
+      const impactMs = Math.min(releaseMs || totalMs, Math.max(240, Math.round(totalMs * 0.36)));
+      rumbleSequence(buildSustainedSteps(impactMs, 0.52, 0.26, 250, 600, 240));
+    } else {
+      // Rank B: crisp brief pulse proportional to own finisher duration
+      const impactMs = Math.min(releaseMs || totalMs, Math.max(160, Math.round(totalMs * 0.32)));
+      rumble(290, 640, 0.38, impactMs);
     }
   }
 

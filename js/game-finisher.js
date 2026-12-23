@@ -1,6 +1,13 @@
 // =========================================================================
 // 5. "BEN!!" FINISHER SEQUENCE (Flash -> Flip -> Slam -> Explosion -> Result)
 // =========================================================================
+const FINISHER_TIMING = {
+  SS: { chargeMs: 850, totalMs: 2750 },
+  S:  { chargeMs: 320, totalMs: 1720 },
+  A:  { chargeMs: 0,   totalMs: 1150 },
+  B:  { chargeMs: 0,   totalMs: 680  },
+};
+
 let currentBenComp = null;
 let cutinSubTimers = [];
 let currentCutinOnDone = null;
@@ -35,7 +42,12 @@ function playBenCutin(comp, onDone) {
   clearCutinTimers();
   currentCutinOnDone = onDone;
   if (window.JoyConBridge && typeof window.JoyConBridge.playBenRumble === 'function') {
-    window.JoyConBridge.playBenRumble(comp ? comp.rank : 'NONE');
+    const rank = comp ? comp.rank : 'NONE';
+    const timing = FINISHER_TIMING[rank] || { chargeMs: 0, totalMs: 0 };
+    window.JoyConBridge.playBenRumble(rank, {
+      ...timing,
+      ssTotalMs: FINISHER_TIMING.SS.totalMs,
+    });
   }
   const overlay = document.getElementById('ben-overlay');
   const sunburst = document.getElementById('sunburst');
@@ -143,6 +155,7 @@ function playBenCutin(comp, onDone) {
   };
 
   // Rank SS (Yakuman) & Rank S: Dramatic Phase 0 "Tame" (Anticipation Blackout -> Explosive Release!)
+  const t = FINISHER_TIMING[rank] || FINISHER_TIMING.B;
   if (rank === 'SS') {
     overlay.classList.add('is-blackout');
     warnTitle.textContent = '【 役 満 確 定 】';
@@ -151,11 +164,11 @@ function playBenCutin(comp, onDone) {
     warnBand.style.borderColor = '#ef4444';
     retrigger([warnBand]);
     chargeBox.style.display = 'flex';
-    SFX.yakumanCharge(0.85);
+    SFX.yakumanCharge(t.chargeMs / 1000);
     spawnYakumanChargeFx(true);
-    cutinSubTimers.push(setTimeout(() => { if (state.inCutin) triggerShake('charge'); }, 360));
-    cutinSubTimers.push(setTimeout(unleash, 850));
-    state.cutinTimer = setTimeout(onDone, 2750);
+    cutinSubTimers.push(setTimeout(() => { if (state.inCutin) triggerShake('charge'); }, Math.round(t.chargeMs * 0.42)));
+    cutinSubTimers.push(setTimeout(unleash, t.chargeMs));
+    state.cutinTimer = setTimeout(onDone, t.totalMs);
   } else if (rank === 'S') {
     overlay.classList.add('is-blackout');
     warnTitle.textContent = '【 大 役 確 定 】';
@@ -164,17 +177,17 @@ function playBenCutin(comp, onDone) {
     warnBand.style.borderColor = '#38bdf8';
     retrigger([warnBand]);
     chargeBox.style.display = 'flex';
-    SFX.yakumanCharge(0.32);
+    SFX.yakumanCharge(t.chargeMs / 1000);
     spawnYakumanChargeFx(false);
-    cutinSubTimers.push(setTimeout(unleash, 320));
-    state.cutinTimer = setTimeout(onDone, 1720);
+    cutinSubTimers.push(setTimeout(unleash, t.chargeMs));
+    state.cutinTimer = setTimeout(onDone, t.totalMs);
   } else if (rank === 'A') {
     unleash();
-    state.cutinTimer = setTimeout(onDone, 1150);
+    state.cutinTimer = setTimeout(onDone, t.totalMs);
   } else {
     // Rank B: super crisp & brisk!
     unleash();
-    state.cutinTimer = setTimeout(onDone, 680);
+    state.cutinTimer = setTimeout(onDone, t.totalMs);
   }
 }
 
