@@ -40,14 +40,17 @@
   const DEFAULT_BEN_MODE = BEN_MODES[0].id;
 
   // Single Source of Truth: Horizontal (sideways) button/sensor mapping for both R and L
+  // Note: On Joy-Con (L) held sideways (90deg CCW), the printed arrows rotate with the
+  // controller, so right button shows → (raw: down), bottom shows ↓ (raw: left),
+  // left shows ← (raw: up), and top shows ↑ (raw: right).
   const SIDEWAYS_CONTROLS = Object.freeze([
     Object.freeze({
       key: 'btnRight',
       quickLabel: '右ボタン',
       shortAction: '右=おく',
       phys: { R: 'x', L: 'down' },
-      svgLabel: { R: 'X', L: '↓' },
-      title: { R: '右ボタン（X）', L: '右ボタン（↓）' },
+      svgLabel: { R: 'X', L: '→' },
+      title: { R: '右ボタン（X）', L: '右ボタン（→）' },
       action: '官能基をおく / 決定',
       desc: '選択中のベンゼン環頂点に官能基を配置します（タイトルでは開始、結果画面ではリトライ）。配置時に軽い HD 振動が返ります。',
     }),
@@ -56,8 +59,8 @@
       quickLabel: '下ボタン',
       shortAction: '下=パス',
       phys: { R: 'a', L: 'left' },
-      svgLabel: { R: 'A', L: '←' },
-      title: { R: '下ボタン（A）', L: '下ボタン（←）' },
+      svgLabel: { R: 'A', L: '↓' },
+      title: { R: '下ボタン（A）', L: '下ボタン（↓）' },
       action: 'パス / もどる',
       desc: '引いた官能基を見送って次のターンへ進みます。モーダル表示中は閉じる操作になります。',
     }),
@@ -66,8 +69,8 @@
       quickLabel: '左ボタン',
       shortAction: '左=Hにもどす',
       phys: { R: 'b', L: 'up' },
-      svgLabel: { R: 'B', L: '↑' },
-      title: { R: '左ボタン（B）', L: '左ボタン（↑）' },
+      svgLabel: { R: 'B', L: '←' },
+      title: { R: '左ボタン（B）', L: '左ボタン（←）' },
       action: 'H にもどす',
       desc: '選択中の頂点の官能基を 1 ターン消費して水素（H）に戻します。',
     }),
@@ -76,8 +79,8 @@
       quickLabel: '上ボタン',
       shortAction: '上=役一覧',
       phys: { R: 'y', L: 'right' },
-      svgLabel: { R: 'Y', L: '→' },
-      title: { R: '上ボタン（Y）', L: '上ボタン（→）' },
+      svgLabel: { R: 'Y', L: '↑' },
+      title: { R: '上ボタン（Y）', L: '上ボタン（↑）' },
       action: '役一覧の開閉',
       desc: 'プレイ中でもワンボタンで化合物の役一覧（レシピ帳）を開閉できます。',
     }),
