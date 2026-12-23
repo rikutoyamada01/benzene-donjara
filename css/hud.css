@@ -9,7 +9,9 @@
   align-items: center;
   padding: 8px 16px 0;
   gap: 10px;
+  pointer-events: none;
 }
+.hud-top > * { pointer-events: auto; }
 .hud-top > .turn-plate  { justify-self: start; }
 .hud-top > .yaku-banner { justify-self: center; }
 .hud-top > .hud-tools   { justify-self: end; }
@@ -151,9 +153,13 @@
   flex-shrink: 0;
   transition: transform 0.08s, box-shadow 0.08s, background 0.1s;
 }
-.game-mini-btn:hover { background: #fef9c3; }
-.game-mini-btn:active { transform: translateY(3px); box-shadow: 0 0 0 #111827; }
-.game-mini-btn.is-on { background: #38bdf8; color: #111827; }
+.game-mini-btn:hover { background: var(--hover-yellow); }
+.game-mini-btn:active { transform: translateY(3px); box-shadow: 0 0 0 var(--ink); }
+.game-mini-btn.is-on { background: #38bdf8; color: var(--ink); }
+.game-mini-btn.is-danger { background: #fee2e2; color: #991b1b; }
+.game-mini-btn.is-danger:hover { background: #fecaca; }
+.game-mini-btn.is-danger.is-confirming { background: #ef4444; color: #ffffff; }
+.game-mini-btn.is-danger.is-confirming:hover { background: #dc2626; }
 
 /* =========================================================================
    BOTTOM CONSOLE DOCK (Donjara Hand + Big A-Button Action + BEN!! Lever)
@@ -166,7 +172,9 @@
   justify-content: space-between;
   padding: 0 18px 8px;
   gap: 14px;
+  pointer-events: none;
 }
+.hud-bottom > * { pointer-events: auto; }
 
 /* Drawn Tile Tray (Physical Mahjong/Donjara Stand) */
 .hand-dock {
@@ -216,6 +224,29 @@
 .donjara-tile.chosen {
   transform: translateY(-4px) scale(1.03);
   box-shadow: 0 0 0 4px #facc15, 0 8px 0 #111827;
+}
+.tile-key-badge {
+  position: absolute;
+  top: -9px;
+  left: -8px;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  background: #111827;
+  color: #ffffff;
+  border: 2px solid #ffffff;
+  font-size: 11px;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35);
+  font-family: ui-monospace, monospace;
+}
+.donjara-tile.chosen .tile-key-badge {
+  background: #facc15;
+  color: #111827;
+  border-color: #111827;
 }
 .tile-pt-pill {
   position: absolute;
@@ -281,14 +312,14 @@
   cursor: pointer;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
   white-space: nowrap;
   transition: transform 0.08s, box-shadow 0.08s;
 }
 .btn-sub-action:active { transform: translateY(3px); box-shadow: 0 1px 0 #111827; }
 .btn-sub-action:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
 .btn-pass { background: #e2e8f0; color: #111827; }
-.btn-pass:hover { background: #cbd5e1; }
+.btn-pass:hover { background: var(--hover-yellow); }
 .btn-remove { background: #fda4af; color: #881337; }
 .btn-remove:hover:not(:disabled) { background: #fb7185; color: #ffffff; }
 

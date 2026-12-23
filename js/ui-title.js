@@ -1,7 +1,7 @@
 // =========================================================================
 // 8A. TITLE SCREEN & HEXAGON TRANSITION (Issue #4 — Sakurai #044 & #078)
 // =========================================================================
-const DEFAULT_TITLE_HELP = '官能基をくみあわせて有名化合物をつくるゲームです（Enter / Space ですぐスタート！）';
+const DEFAULT_TITLE_HELP = '官能基をくみあわせて有名化合物をつくるゲームです';
 let isTransitioning = false;
 
 function setTitleHelp(text) {
@@ -13,7 +13,7 @@ function updateTitleRuleSummary() {
   const el = document.getElementById('title-rule-summary');
   if (!el) return;
   const modeLabel = state.drawMode === 'draft' ? '3択ドラフト' : '1枚引き';
-  el.textContent = `[Enter / Space]  ${modeLabel}・${state.maxTurns}ターン`;
+  el.textContent = `${modeLabel}・${state.maxTurns}ターン`;
 }
 
 function triggerStageEnterAnim() {
@@ -56,6 +56,7 @@ function applyTitleScreenImmediate() {
   cancelAllFx(true);
   stopMolSim();
   closeModals();
+  if (typeof endTutorial === 'function' && isTutorialActive()) endTutorial(true);
 
   state.screen = 'title';
   state.gameOver = false;

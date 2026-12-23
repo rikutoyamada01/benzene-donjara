@@ -129,7 +129,8 @@ function renderRing() {
 function renderDrawnTiles() {
   const box = document.getElementById('drawn-tiles');
   const tag = document.getElementById('hand-dock-tag');
-  tag.textContent = state.drawMode === 'draft' ? '3択からえらぶ (Q/E)' : 'ひいた牌';
+  const isDraft = state.drawMode === 'draft';
+  tag.textContent = isDraft ? '3択からえらぶ' : 'ひいた牌';
   box.innerHTML = '';
 
   state.drawnOptions.forEach((gKey, idx) => {
@@ -159,10 +160,10 @@ function renderBottomControls() {
   if (comp && !state.gameOver) {
     const early = calcEarlyFinishScore(comp.score, state.turnsLeft, state.maxTurns);
     benBtn.disabled = false;
-    benSub.textContent = `${comp.name} (${early.finalScore.toLocaleString()}pt) [Space]`;
+    benSub.textContent = `${comp.name} (${early.finalScore.toLocaleString()}pt)`;
   } else {
     benBtn.disabled = true;
-    benSub.textContent = '役ができたら Space';
+    benSub.textContent = '役ができたらアガれる';
   }
 }
 
@@ -171,4 +172,5 @@ function renderAll() {
   renderRing();
   renderDrawnTiles();
   renderBottomControls();
+  if (typeof renderTutorialHud === 'function') renderTutorialHud();
 }

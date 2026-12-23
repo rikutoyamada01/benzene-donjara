@@ -2,6 +2,20 @@
    RESET & FULL-VIEWPORT LOCK (Zero Scroll, Monitor / Arcade Game Canvas)
    ========================================================================= */
 :root {
+  /* Color Tokens (see DESIGN.md) */
+  --ink: #111827;
+  --surface: #ffffff;
+  --surface-sub: #f8fafc;
+  --surface-muted: #f1f5f9;
+  --text-sub: #475569;
+  --lab-blue: #0284c7;
+  --lab-tint: #f0f9ff;
+  --accent-yellow: #fde047;
+  --hover-yellow: #fef9c3;
+  --score-red: #dc2626;
+  --action-green: #22c55e;
+
+  /* Z-index layers */
   --z-board: 10;
   --z-hud: 15;
   --z-reach: 20;
@@ -24,6 +38,22 @@
   user-select: none;
   -webkit-user-select: none;
 }
+
+/* Unified Lucide SVG Icon Style (stroke-width 2.5 matches arcade bold outlines) */
+.ui-ic {
+  width: 15px;
+  height: 15px;
+  display: inline-block;
+  vertical-align: -0.18em;
+  flex-shrink: 0;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ui-ic.ic-sm { width: 13px; height: 13px; }
+.ui-ic.ic-lg { width: 17px; height: 17px; }
 
 html, body {
   width: 100vw;

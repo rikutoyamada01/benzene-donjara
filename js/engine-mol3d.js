@@ -119,7 +119,33 @@ const molLab = {
   ring6: null,
   comp: null,
   viewMode: 'stick',
+  showLabels: true,
+  autoSpin: true,
+  isDragging: false,
+  dragBound: false,
 };
+
+function applyMolLabels() {
+  const v = molLab.viewer;
+  if (!v) return;
+  v.removeAllLabels();
+  if (!molLab.showLabels) return;
+  const model = v.getModel();
+  if (!model) return;
+  const atoms = model.selectedAtoms({});
+  atoms.forEach(atom => {
+    if (!atom || atom.elem === 'H') return;
+    v.addLabel(atom.elem, {
+      position: { x: atom.x, y: atom.y, z: atom.z },
+      fontColor: '#ffffff',
+      fontSize: 13,
+      font: 'sans-serif',
+      showBackground: false,
+      inFront: true,
+      alignment: 'center',
+    });
+  });
+}
 
 function applyMolViewStyle() {
   const v = molLab.viewer;
@@ -133,6 +159,7 @@ function applyMolViewStyle() {
   } else {
     v.setStyle({}, { stick: { radius: 0.16, colorscheme: 'Jmol' }, sphere: { scale: 0.28, colorscheme: 'Jmol' } });
   }
+  applyMolLabels();
   v.render();
 }
 
@@ -147,20 +174,69 @@ function setMolViewMode(mode) {
   SFX.cursor();
 }
 
+function toggleMolLabels() {
+  molLab.showLabels = !molLab.showLabels;
+  const btn = document.getElementById('btn-mol-labels');
+  if (btn) btn.classList.toggle('is-active', molLab.showLabels);
+  applyMolLabels();
+  if (molLab.viewer) molLab.viewer.render();
+  SFX.cursor();
+}
+
+function toggleMolSpin() {
+  molLab.autoSpin = !molLab.autoSpin;
+  const btn = document.getElementById('btn-mol-spin');
+  if (btn) btn.classList.toggle('is-active', molLab.autoSpin);
+  if (molLab.viewer) {
+    molLab.viewer.spin(molLab.autoSpin && !molLab.isDragging ? 'y' : false, 0.45);
+  }
+  SFX.cursor();
+}
+
+function bindMolDragPause(stage) {
+  if (molLab.dragBound || !stage) return;
+  molLab.dragBound = true;
+  const pauseDrag = () => {
+    molLab.isDragging = true;
+    if (molLab.viewer) molLab.viewer.spin(false);
+  };
+  const resumeDrag = () => {
+    if (!molLab.isDragging) return;
+    molLab.isDragging = false;
+    const panel = document.getElementById('result-panel');
+    const visible = panel && panel.style.display !== 'none';
+    if (visible && molLab.autoSpin && molLab.viewer) {
+      molLab.viewer.spin('y', 0.45);
+    }
+  };
+  stage.addEventListener('pointerdown', pauseDrag);
+  stage.addEventListener('mousedown', pauseDrag);
+  stage.addEventListener('touchstart', pauseDrag, { passive: true });
+  window.addEventListener('pointerup', resumeDrag);
+  window.addEventListener('pointercancel', resumeDrag);
+  window.addEventListener('mouseup', resumeDrag);
+  window.addEventListener('touchend', resumeDrag, { passive: true });
+}
+
 function startMolSim(ring6, comp) {
   stopMolSim();
   molLab.ring6 = [...ring6];
   molLab.comp = comp || null;
   molLab.viewMode = 'stick';
+  molLab.isDragging = false;
 
   ['stick', 'cpk', 'surface'].forEach(m => {
     const id = m === 'surface' ? 'btn-view-surf' : `btn-view-${m}`;
     const btn = document.getElementById(id);
     if (btn) btn.classList.toggle('is-active', m === 'stick');
   });
+  const labelBtn = document.getElementById('btn-mol-labels');
+  if (labelBtn) labelBtn.classList.toggle('is-active', molLab.showLabels);
+  const spinBtn = document.getElementById('btn-mol-spin');
+  if (spinBtn) spinBtn.classList.toggle('is-active', molLab.autoSpin);
 
   const replayBtn = document.getElementById('btn-replay-finisher');
-  if (replayBtn) replayBtn.style.display = comp ? 'inline-block' : 'none';
+  if (replayBtn) replayBtn.style.display = comp ? 'inline-flex' : 'none';
 
   const fallback = buildFallbackSdfAndMeta(ring6);
   const meta = document.getElementById('mol-meta-txt');
@@ -185,15 +261,17 @@ function startMolSim(ring6, comp) {
         antialias: true,
       });
     }
+    bindMolDragPause(stage);
     const v = molLab.viewer;
     v.resize();
     v.removeAllModels();
     v.removeAllSurfaces();
+    v.removeAllLabels();
     v.addModel(sdf, 'sdf');
     applyMolViewStyle();
     v.zoomTo({}, 0);
     v.zoom(0.88);
-    v.spin('y', 0.45);
+    v.spin(molLab.autoSpin ? 'y' : false, 0.45);
     v.render();
   } else if (stage) {
     stage.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100%;color:#94a3b8;font-size:12px;font-weight:800;padding:12px;text-align:center;">3Dビューアを読み込めませんでした</div>';
@@ -201,6 +279,7 @@ function startMolSim(ring6, comp) {
 }
 
 function stopMolSim() {
+  molLab.isDragging = false;
   if (molLab.viewer) {
     molLab.viewer.spin(false);
   }

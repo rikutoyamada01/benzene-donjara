@@ -2,8 +2,15 @@
 // 9. KEYBOARD CONTROLS (Fast Skip & Instant Retry — Sakurai #178, #209)
 // =========================================================================
 window.addEventListener('keydown', (e) => {
+  const recipeModal = document.getElementById('recipe-modal');
+  const isDetailOpen = recipeModal && recipeModal.classList.contains('open') && recipeModal.classList.contains('is-detail');
   const anyModal = document.querySelector('.game-modal.open');
   if (e.key === 'Escape') {
+    if (e.repeat) return;
+    if (isDetailOpen) {
+      closeRecipeDetail();
+      return;
+    }
     if (anyModal) {
       if (anyModal.id === 'settings-modal') cancelSettingsChanges();
       else closeModals();
@@ -14,7 +21,13 @@ window.addEventListener('keydown', (e) => {
       return;
     }
   }
+  if (isDetailOpen) {
+    if (e.key === 'ArrowLeft') { e.preventDefault(); stepRecipeDetail(-1); return; }
+    if (e.key === 'ArrowRight') { e.preventDefault(); stepRecipeDetail(1); return; }
+    return;
+  }
   if (e.key === 'r' || e.key === 'R') {
+    if (e.repeat) return;
     if (anyModal) {
       if (anyModal.id === 'recipe-modal') closeModals();
     } else {
@@ -22,9 +35,19 @@ window.addEventListener('keydown', (e) => {
     }
     return;
   }
+  if (e.key === '?' || e.key === 'h' || e.key === 'H') {
+    if (e.repeat) return;
+    if (anyModal) {
+      if (anyModal.id === 'guide-modal') closeModals();
+    } else {
+      openModal('guide-modal');
+    }
+    return;
+  }
   if (anyModal) return;
 
   if (state.screen === 'title') {
+    if (e.repeat) return;
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault();
       startGameFromTitle();
@@ -37,19 +60,34 @@ window.addEventListener('keydown', (e) => {
   if (state.gameOver) {
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault();
-      if (state.inCutin) skipBenCutin(); // Instant skip (preserves replay vs initial callback)!
-      else resetGame(); // Instant retry!
+      if (e.repeat) return;
+      if (state.inCutin) {
+        skipBenCutin(); // Instant skip (preserves replay vs initial callback)!
+      } else if (performance.now() - resultPanelOpenedAt >= 350) {
+        handleResultRetry(); // Instant retry (or exit tutorial to real game) after short guard!
+      }
     }
     return;
   }
 
   if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); selectVertex(state.selectedVertex + 1); }
   else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); selectVertex(state.selectedVertex - 1); }
-  else if (e.key >= '1' && e.key <= '6') { selectVertex(Number(e.key) - 1); }
-  else if (e.key === 'Enter' || e.key === 'z' || e.key === 'Z') { e.preventDefault(); actionPlace(); }
-  else if (e.key === 'x' || e.key === 'X') { actionPass(); }
-  else if (e.key === 'd' || e.key === 'D' || e.key === 'Backspace') { e.preventDefault(); actionRemoveToH(); }
-  else if (e.key === ' ') { e.preventDefault(); triggerBen(false); }
+  else if (e.key >= '1' && e.key <= '3') {
+    if (state.drawMode === 'draft') selectDraft(Number(e.key) - 1);
+  }
+  else if (e.key === 'Enter' || e.key === 'z' || e.key === 'Z') {
+    e.preventDefault();
+    if (!e.repeat) actionPlace();
+  }
+  else if (e.key === 'x' || e.key === 'X') { if (!e.repeat) actionPass(); }
+  else if (e.key === 'd' || e.key === 'D' || e.key === 'Backspace') {
+    e.preventDefault();
+    if (!e.repeat) actionRemoveToH();
+  }
+  else if (e.key === ' ') {
+    e.preventDefault();
+    if (!e.repeat) triggerBen(false);
+  }
   else if (e.key === 'q' || e.key === 'Q') { selectDraft(state.selectedDraftIdx - 1); }
   else if (e.key === 'e' || e.key === 'E') { selectDraft(state.selectedDraftIdx + 1); }
 });
