@@ -56,6 +56,14 @@ function openModal(id) {
   if (id === 'guide-modal') setGuideHelp();
   document.getElementById(id).classList.add('open');
   SFX.cursor();
+  const hasJoyCon = Boolean(
+    window.JoyConBridge &&
+    typeof window.JoyConBridge.getConnectedDevices === 'function' &&
+    window.JoyConBridge.getConnectedDevices().length > 0
+  );
+  if (window.FocusNav && (hasJoyCon || document.body.classList.contains('focus-nav-active'))) {
+    requestAnimationFrame(() => window.FocusNav.focusFirst());
+  }
 }
 
 let rankingResetArmed = false;

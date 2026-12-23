@@ -153,8 +153,11 @@
   function resolveSidewaysKey(side, rawButton) {
     if (!rawButton) return null;
     if (rawButton === 'benflip' || rawButton === 'shake') return 'imu';
-    const s = side === 'L' ? 'L' : 'R';
-    const found = SIDEWAYS_CONTROLS.find((c) => c.phys && c.phys[s] === rawButton);
+    const primary = side === 'L' ? 'L' : 'R';
+    const secondary = primary === 'L' ? 'R' : 'L';
+    const found =
+      SIDEWAYS_CONTROLS.find((c) => c.phys && c.phys[primary] === rawButton) ||
+      SIDEWAYS_CONTROLS.find((c) => c.phys && c.phys[secondary] === rawButton);
     return found ? found.key : null;
   }
 
@@ -281,6 +284,8 @@
     return Math.atan2(railAxis, verticalAxis) * (180 / Math.PI);
   }
 
+  const waitMs = (ms) => new Promise((r) => setTimeout(r, ms));
+
   async function attachJoyCon(joyCon, lib) {
     if (!joyCon || !joyCon.device || joyCon.eventListenerAttached) return;
 
@@ -290,9 +295,11 @@
     await joyCon.open();
     if (typeof joyCon.enableStandardFullMode === 'function') {
       await joyCon.enableStandardFullMode();
+      await waitMs(25);
     }
     if (typeof joyCon.enableIMUMode === 'function') {
       await joyCon.enableIMUMode();
+      await waitMs(25);
     }
     if (typeof joyCon.enableVibration === 'function') {
       await joyCon.enableVibration();
@@ -331,13 +338,14 @@
       stateEntry.prevBothShoulders = bothShoulders;
 
       for (const [btnName, pressed] of Object.entries(buttons)) {
+        if (btnName.startsWith('_') || typeof pressed !== 'boolean') continue;
         const wasPressed = Boolean(stateEntry.prevButtons[btnName]);
         if (pressed && !wasPressed) {
           emit('buttondown', { side, button: btnName, productName, bothShoulders });
         } else if (!pressed && wasPressed) {
           emit('buttonup', { side, button: btnName, productName, bothShoulders });
         }
-        stateEntry.prevButtons[btnName] = Boolean(pressed);
+        stateEntry.prevButtons[btnName] = pressed;
       }
 
       // Orientation & forward-tip ("カタッと奥に倒す") detection

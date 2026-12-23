@@ -375,9 +375,12 @@ function selectJoyConGuideKey(key) {
 function highlightJoyConGuideFromHardware(side, rawButton) {
   const modal = document.getElementById('joycon-guide-modal');
   if (!modal || !modal.classList.contains('open')) return false;
-  if (side === 'R' || side === 'L') switchJoyConGuideSide(side);
-  switchJoyConGuideTab('mapping');
+  // Only preview hardware presses on the interactive mapping tab (Tab 2),
+  // and always let + / - close the modal so Joy-Con users are never trapped.
+  if (jcGuideState.tab !== 'mapping') return false;
+  if (rawButton === 'plus' || rawButton === 'minus') return false;
 
+  if (side === 'R' || side === 'L') switchJoyConGuideSide(side);
   const key = window.JoyConBridge && typeof window.JoyConBridge.resolveSidewaysKey === 'function'
     ? window.JoyConBridge.resolveSidewaysKey(side, rawButton)
     : null;

@@ -1,79 +1,93 @@
 // =========================================================================
-// 9. KEYBOARD CONTROLS (driven by InputGuide.KEYBOARD_CONTROLS SSOT)
+// 9. KEYBOARD CONTROLS (driven by InputGuide.KEYBOARD_CONTROLS SSOT + FocusNav)
 // =========================================================================
+function closeActiveModalCleanly() {
+  const recipeModal = document.getElementById('recipe-modal');
+  const isDetailOpen = recipeModal && recipeModal.classList.contains('open') && recipeModal.classList.contains('is-detail');
+  if (isDetailOpen) {
+    closeRecipeDetail();
+    return true;
+  }
+  const anyModal = document.querySelector('.game-modal.open');
+  if (!anyModal) return false;
+  if (anyModal.id === 'joycon-guide-modal') closeJoyConGuideToSettings();
+  else if (anyModal.id === 'settings-modal') cancelSettingsChanges();
+  else closeModals();
+  return true;
+}
+
 window.addEventListener('keydown', (e) => {
   const action = window.InputGuide && typeof window.InputGuide.resolveKeyboardAction === 'function'
     ? window.InputGuide.resolveKeyboardAction(e.key)
     : null;
-  const recipeModal = document.getElementById('recipe-modal');
-  const isDetailOpen = recipeModal && recipeModal.classList.contains('open') && recipeModal.classList.contains('is-detail');
   const anyModal = document.querySelector('.game-modal.open');
+  const inMenuNav = window.FocusNav && window.FocusNav.isMenuNavigationActive();
 
   if (action === 'settings') {
     if (e.repeat) return;
-    if (isDetailOpen) {
-      closeRecipeDetail();
-      return;
-    }
-    if (anyModal) {
-      if (anyModal.id === 'settings-modal') cancelSettingsChanges();
-      else closeModals();
-      return;
-    }
-    if (state.screen === 'playing' && !state.inCutin) {
+    if (closeActiveModalCleanly()) return;
+    if (state.screen === 'playing' && !state.inCutin && !state.gameOver) {
       openSettingsModal();
       return;
     }
   }
-  if (isDetailOpen) {
-    if (e.key === 'ArrowLeft') { e.preventDefault(); stepRecipeDetail(-1); return; }
-    if (e.key === 'ArrowRight') { e.preventDefault(); stepRecipeDetail(1); return; }
-    return;
-  }
+
   if (action === 'recipe') {
     if (e.repeat) return;
     if (anyModal) {
       if (anyModal.id === 'recipe-modal') closeModals();
-    } else {
+    } else if (!state.inCutin) {
       openModal('recipe-modal');
     }
     return;
   }
+
   if (action === 'guide') {
     if (e.repeat) return;
     if (anyModal) {
       if (anyModal.id === 'guide-modal') closeModals();
-    } else {
+    } else if (!state.inCutin) {
       openModal('guide-modal');
     }
     return;
   }
-  if (anyModal) return;
 
-  if (state.screen === 'title') {
-    if (e.repeat) return;
+  // Unified Arrow / Enter navigation for Title Screen, all Modals, and Result Screen
+  if (inMenuNav) {
+    const dirMap = {
+      ArrowUp: 'up',
+      ArrowDown: 'down',
+      ArrowLeft: 'left',
+      ArrowRight: 'right',
+    };
+    if (dirMap[e.key]) {
+      e.preventDefault();
+      window.FocusNav.move(dirMap[e.key]);
+      return;
+    }
     if (action === 'place' || action === 'ben') {
       e.preventDefault();
-      startGameFromTitle();
-    } else if (action === 'titleSettings') {
+      if (e.repeat) return;
+      if (state.gameOver && !anyModal && performance.now() - resultPanelOpenedAt < 350) return;
+      window.FocusNav.activate();
+      return;
+    }
+    if (state.screen === 'title' && !anyModal && action === 'titleSettings') {
       openSettingsModal();
     }
     return;
   }
 
+  // Cut-in skip (while cut-in is playing, before result panel opens)
   if (state.gameOver) {
     if (action === 'place' || action === 'ben') {
       e.preventDefault();
-      if (e.repeat) return;
-      if (state.inCutin) {
-        skipBenCutin();
-      } else if (performance.now() - resultPanelOpenedAt >= 350) {
-        handleResultRetry();
-      }
+      if (!e.repeat && state.inCutin) skipBenCutin();
     }
     return;
   }
 
+  // Gameplay board controls
   if (action === 'nextVertex') { e.preventDefault(); selectVertex(state.selectedVertex + 1); }
   else if (action === 'prevVertex') { e.preventDefault(); selectVertex(state.selectedVertex - 1); }
   else if (e.key >= '1' && e.key <= '3') {
@@ -143,12 +157,17 @@ function initJoyConControls() {
 
   let lastStickMoveAt = 0;
   let lastStickVertex = -1;
+  let lastMenuStickDir = '';
   const STICK_DEADZONE = 0.55;
   const STICK_COOLDOWN_MS = 140;
+  const MENU_STICK_COOLDOWN_MS = 190;
 
   window.JoyConBridge.on('connect', () => {
     if (typeof renderJoyConSettings === 'function') renderJoyConSettings();
     syncActiveInputGuideProvider();
+    if (window.FocusNav && window.FocusNav.isMenuNavigationActive()) {
+      window.FocusNav.focusFirst();
+    }
   });
 
   window.JoyConBridge.on('disconnect', () => {
@@ -161,9 +180,8 @@ function initJoyConControls() {
       return;
     }
 
-    const recipeModal = document.getElementById('recipe-modal');
-    const isDetailOpen = recipeModal && recipeModal.classList.contains('open') && recipeModal.classList.contains('is-detail');
     const anyModal = document.querySelector('.game-modal.open');
+    const inMenuNav = window.FocusNav && window.FocusNav.isMenuNavigationActive();
 
     // Resolve logical sideways key from single source of truth
     const key = window.JoyConBridge.resolveSidewaysKey(side, button);
@@ -174,13 +192,10 @@ function initJoyConControls() {
     const isMenu   = button === 'plus' || button === 'minus';
 
     if (isMenu) {
-      if (isDetailOpen) {
-        closeRecipeDetail();
-      } else if (anyModal) {
-        if (anyModal.id === 'settings-modal') cancelSettingsChanges();
-        else closeModals();
-      } else if (!state.inCutin) {
+      if (closeActiveModalCleanly()) return;
+      if (!state.inCutin && !state.gameOver) {
         openSettingsModal();
+        if (window.FocusNav) window.FocusNav.focusFirst();
       }
       return;
     }
@@ -188,44 +203,42 @@ function initJoyConControls() {
     if (isTop) {
       if (anyModal) {
         if (anyModal.id === 'recipe-modal') closeModals();
-      } else {
+      } else if (!state.inCutin) {
         openModal('recipe-modal');
+        if (window.FocusNav) window.FocusNav.focusFirst();
       }
       return;
     }
 
-    if (isDetailOpen) {
-      if (key === 'sl') stepRecipeDetail(-1);
-      else if (key === 'sr') stepRecipeDetail(1);
-      else if (isBottom) closeRecipeDetail();
-      return;
-    }
-
-    if (anyModal) {
-      if (isBottom) {
-        if (anyModal.id === 'settings-modal') cancelSettingsChanges();
-        else closeModals();
+    // Unified Joy-Con navigation for Title Screen, all Modals, and Result Screen
+    if (inMenuNav) {
+      if (key === 'sl') {
+        window.FocusNav.move('prev');
+        return;
       }
-      return;
-    }
-
-    if (state.screen === 'title') {
-      if (isRight) startGameFromTitle();
-      return;
-    }
-
-    if (state.gameOver) {
+      if (key === 'sr') {
+        window.FocusNav.move('next');
+        return;
+      }
       if (isRight) {
-        if (state.inCutin) {
-          skipBenCutin();
-        } else if (performance.now() - resultPanelOpenedAt >= 350) {
-          handleResultRetry();
-        }
+        if (state.gameOver && !anyModal && performance.now() - resultPanelOpenedAt < 350) return;
+        window.FocusNav.activate();
+        return;
+      }
+      if (isBottom && anyModal) {
+        closeActiveModalCleanly();
+        return;
       }
       return;
     }
 
-    // Playing state (skip single SL/SR step if both shoulders are pressed together)
+    // Cut-in skip
+    if (state.gameOver) {
+      if (isRight && state.inCutin) skipBenCutin();
+      return;
+    }
+
+    // Gameplay board controls (skip single SL/SR step if both shoulders are pressed together)
     if (key === 'sl') {
       if (bothShoulders) return;
       if (state.drawMode === 'draft') selectDraft(state.selectedDraftIdx - 1);
@@ -239,8 +252,10 @@ function initJoyConControls() {
       window.JoyConBridge.rumble(260, 520, 0.28, 70);
     } else if (isBottom) {
       actionPass();
+      window.JoyConBridge.rumble(200, 420, 0.22, 55);
     } else if (isLeft) {
       actionRemoveToH();
+      window.JoyConBridge.rumble(240, 460, 0.24, 65);
     }
   });
 
@@ -258,11 +273,8 @@ function initJoyConControls() {
     triggerBen(false);
   });
 
-  // Direct vertex selection from sideways analog stick (shares geometry with ui-render.js)
+  // Sideways analog stick: 4-way FocusNav in menus/modals/result, 6-way ring snap in gameplay
   window.JoyConBridge.on('input', ({ side, detail }) => {
-    if (state.screen !== 'playing' || state.gameOver) return;
-    if (document.querySelector('.game-modal.open')) return;
-
     const raw = side === 'L' ? detail.analogStickLeft : detail.analogStickRight;
     if (!raw) return;
 
@@ -272,13 +284,34 @@ function initJoyConControls() {
 
     const hx = side === 'R' ? -ry : ry;
     const hy = side === 'R' ? rx : -rx;
-    if (Math.hypot(hx, hy) < STICK_DEADZONE) {
+    const mag = Math.hypot(hx, hy);
+    const now = performance.now();
+
+    if (window.FocusNav && window.FocusNav.isMenuNavigationActive()) {
+      if (mag < STICK_DEADZONE) {
+        lastMenuStickDir = '';
+        return;
+      }
+      const dir = Math.abs(hx) >= Math.abs(hy)
+        ? (hx > 0 ? 'right' : 'left')
+        : (hy > 0 ? 'down' : 'up');
+      if (dir !== lastMenuStickDir || now - lastStickMoveAt >= MENU_STICK_COOLDOWN_MS) {
+        lastMenuStickDir = dir;
+        lastStickMoveAt = now;
+        window.FocusNav.move(dir);
+      }
+      return;
+    }
+
+    if (state.screen !== 'playing' || state.gameOver) return;
+    if (document.querySelector('.game-modal.open')) return;
+
+    if (mag < STICK_DEADZONE) {
       lastStickVertex = -1;
       return;
     }
 
     const targetIdx = typeof getNearestVertexIndex === 'function' ? getNearestVertexIndex(hx, hy) : 0;
-    const now = performance.now();
     if (targetIdx !== lastStickVertex && now - lastStickMoveAt >= STICK_COOLDOWN_MS) {
       lastStickVertex = targetIdx;
       lastStickMoveAt = now;
