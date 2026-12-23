@@ -93,8 +93,43 @@ window.addEventListener('keydown', (e) => {
 });
 
 // =========================================================================
-// 9B. JOY-CON SIDEWAYS CONTROLS (R / L Horizontal Hold — WebHID)
+// 9B. INPUT GUIDE DI COMPOSITION ROOT & JOY-CON SIDEWAYS CONTROLS
 // =========================================================================
+let keyboardHintProvider = null;
+let joyconHintProvider = null;
+
+function initInputGuide() {
+  if (!window.InputGuide) return;
+  keyboardHintProvider = window.InputGuide.createKeyboardHintProvider();
+  joyconHintProvider = window.InputGuide.createJoyConHintProvider(window.JoyConBridge);
+
+  window.inputGuide = window.InputGuide.createInputGuideController({
+    getFooterEl: () => document.getElementById('play-help-footer'),
+    getContext: () => {
+      const recipeModal = document.getElementById('recipe-modal');
+      return {
+        drawMode: state.drawMode,
+        benMode: typeof getJoyConBenMode === 'function' ? getJoyConBenMode() : undefined,
+        isDetailOpen: Boolean(recipeModal && recipeModal.classList.contains('open') && recipeModal.classList.contains('is-detail')),
+      };
+    },
+    initialProvider: keyboardHintProvider,
+  });
+  window.inputGuide.render();
+}
+
+function syncActiveInputGuideProvider() {
+  if (!window.inputGuide) return;
+  const hasJoyCon = Boolean(
+    window.JoyConBridge &&
+    typeof window.JoyConBridge.getConnectedDevices === 'function' &&
+    window.JoyConBridge.getConnectedDevices().length > 0
+  );
+  window.inputGuide.setProvider(hasJoyCon ? joyconHintProvider : keyboardHintProvider);
+  if (typeof setTitleHelp === 'function') setTitleHelp();
+  if (typeof setRecipeHelp === 'function') setRecipeHelp();
+}
+
 function initJoyConControls() {
   if (!window.JoyConBridge) return;
 
@@ -105,10 +140,12 @@ function initJoyConControls() {
 
   window.JoyConBridge.on('connect', () => {
     if (typeof renderJoyConSettings === 'function') renderJoyConSettings();
+    syncActiveInputGuideProvider();
   });
 
   window.JoyConBridge.on('disconnect', () => {
     if (typeof renderJoyConSettings === 'function') renderJoyConSettings();
+    syncActiveInputGuideProvider();
   });
 
   window.JoyConBridge.on('buttondown', ({ side, button, bothShoulders }) => {
@@ -275,6 +312,7 @@ function bootApp() {
   setSoundEnabled(saved.soundOn, false);
   setReducedMotion(saved.reducedMotion);
   if (typeof setJoyConBenMode === 'function') setJoyConBenMode(saved.joyconBenMode);
+  initInputGuide();
 
   const qs = new URLSearchParams(location.search);
   const demo = qs.get('demo');

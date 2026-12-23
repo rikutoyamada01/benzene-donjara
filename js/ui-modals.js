@@ -22,12 +22,13 @@ const RANK_HELP = {
 
 function setRecipeHelp(text) {
   const el = document.getElementById('recipe-help-text');
-  const fallback = recipeUi.mode === 'detail' ? DETAIL_DEFAULT_HELP : RECIPE_DEFAULT_HELP;
-  if (el) el.textContent = text || fallback;
+  const defaultHelp = (window.inputGuide && window.inputGuide.getRecipeDefaultHelp())
+    || (recipeUi.mode === 'detail' ? DETAIL_DEFAULT_HELP : RECIPE_DEFAULT_HELP);
+  if (el) el.textContent = text || defaultHelp;
 }
 
 function setDetailHelp(text) {
-  setRecipeHelp(text || DETAIL_DEFAULT_HELP);
+  setRecipeHelp(text);
 }
 
 function setGuideHelp(text) {

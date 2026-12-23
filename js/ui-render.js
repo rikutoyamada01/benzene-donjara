@@ -182,4 +182,5 @@ function renderAll() {
   renderDrawnTiles();
   renderBottomControls();
   if (typeof renderTutorialHud === 'function') renderTutorialHud();
+  if (window.inputGuide) window.inputGuide.render();
 }

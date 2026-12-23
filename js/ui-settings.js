@@ -252,6 +252,7 @@ function selectSettingJoyConBenMode(mode) {
   SFX.cursor();
   persistSettings();
   renderJoyConSettings();
+  if (window.inputGuide) window.inputGuide.render();
 }
 
 async function connectJoyConFromSettings() {
