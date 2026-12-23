@@ -16,6 +16,154 @@
   const FLIP_HOLD_FALLBACK_MS = 140; // Or deliberate steady tilt past threshold
   const FLIP_COOLDOWN_MS = 1200;     // Prevent accidental double triggers
 
+  // Single Source of Truth: "ベン!!" activation modes
+  const BEN_MODES = Object.freeze([
+    Object.freeze({
+      id: 'hold',
+      label: 'SL+SR＋倒す',
+      shortNote: 'SL+SR＋奥倒しで「ベン！！」',
+      hint: 'SL と SR の両方を押しながら奥へカタッと倒すと発動します（最も誤動作しにくい推奨設定）。',
+    }),
+    Object.freeze({
+      id: 'tilt',
+      label: '奥に倒すのみ',
+      shortNote: '奥に倒して「ベン！！」',
+      hint: 'ボタン不要で水平からカタッと奥へ倒すと「ベン！！」が発動します（役なし時は短い振動 1 回のみ）。',
+    }),
+    Object.freeze({
+      id: 'button',
+      label: 'SL+SR同時押し',
+      shortNote: 'SL+SR同時押しで「ベン！！」',
+      hint: '傾きを使わず、SL と SR の同時押しだけで「ベン！！」を発動します（傾き誤爆ゼロで確実に上がれます）。',
+    }),
+  ]);
+  const DEFAULT_BEN_MODE = BEN_MODES[0].id;
+
+  // Single Source of Truth: Horizontal (sideways) button/sensor mapping for both R and L
+  const SIDEWAYS_CONTROLS = Object.freeze([
+    Object.freeze({
+      key: 'btnRight',
+      quickLabel: '右ボタン',
+      shortAction: '右=おく',
+      phys: { R: 'x', L: 'down' },
+      svgLabel: { R: 'X', L: '↓' },
+      title: { R: '右ボタン（X）', L: '右ボタン（↓）' },
+      action: '官能基をおく / 決定',
+      desc: '選択中のベンゼン環頂点に官能基を配置します（タイトルでは開始、結果画面ではリトライ）。配置時に軽い HD 振動が返ります。',
+    }),
+    Object.freeze({
+      key: 'btnBottom',
+      quickLabel: '下ボタン',
+      shortAction: '下=パス',
+      phys: { R: 'a', L: 'left' },
+      svgLabel: { R: 'A', L: '←' },
+      title: { R: '下ボタン（A）', L: '下ボタン（←）' },
+      action: 'パス / もどる',
+      desc: '引いた官能基を見送って次のターンへ進みます。モーダル表示中は閉じる操作になります。',
+    }),
+    Object.freeze({
+      key: 'btnLeft',
+      quickLabel: '左ボタン',
+      shortAction: '左=Hにもどす',
+      phys: { R: 'b', L: 'up' },
+      svgLabel: { R: 'B', L: '↑' },
+      title: { R: '左ボタン（B）', L: '左ボタン（↑）' },
+      action: 'H にもどす',
+      desc: '選択中の頂点の官能基を 1 ターン消費して水素（H）に戻します。',
+    }),
+    Object.freeze({
+      key: 'btnTop',
+      quickLabel: '上ボタン',
+      shortAction: '上=役一覧',
+      phys: { R: 'y', L: 'right' },
+      svgLabel: { R: 'Y', L: '→' },
+      title: { R: '上ボタン（Y）', L: '上ボタン（→）' },
+      action: '役一覧の開閉',
+      desc: 'プレイ中でもワンボタンで化合物の役一覧（レシピ帳）を開閉できます。',
+    }),
+    Object.freeze({
+      key: 'sl',
+      quickLabel: 'SL',
+      phys: { R: 'sl', L: 'sl' },
+      svgLabel: { R: 'SL', L: 'SL' },
+      title: { R: '左肩ボタン（SL）', L: '左肩ボタン（SL）' },
+      action: '左へ切替 ／ SR と同時押しでベン操作',
+      desc: '単押しで頂点・3択ドラフトを左へ切替。SR と両方押しながら奥へ倒すと安全に「ベン！！」を発動できます。',
+    }),
+    Object.freeze({
+      key: 'sr',
+      quickLabel: 'SR',
+      phys: { R: 'sr', L: 'sr' },
+      svgLabel: { R: 'SR', L: 'SR' },
+      title: { R: '右肩ボタン（SR）', L: '右肩ボタン（SR）' },
+      action: '右へ切替 ／ SL と同時押しでベン操作',
+      desc: '単押しで頂点・3択ドラフトを右へ切替。SL と両方押しながら奥へ倒すと安全に「ベン！！」を発動できます。',
+    }),
+    Object.freeze({
+      key: 'stick',
+      quickLabel: 'Stick',
+      phys: { R: null, L: null },
+      svgLabel: { R: 'Stick', L: 'Stick' },
+      title: { R: 'アナログスティック（左）', L: 'アナログスティック（左）' },
+      action: 'ベンゼン環の 6 頂点を直接選択',
+      desc: '横持ちで倒した 6 方向にそのままベンゼン環の頂点（1〜6位）がスナップします。',
+    }),
+    Object.freeze({
+      key: 'subLeft',
+      quickLabel: null,
+      phys: { R: 'home', L: 'minus' },
+      svgLabel: { R: 'H', L: '−' },
+      title: { R: 'HOME ボタン（左上）', L: '− ボタン（左上）' },
+      action: 'メニュー / 予備ボタン',
+      desc: 'Joy-Con (L) では設定・ポーズメニュー開閉、Joy-Con (R) では予備ボタンとして配置されます。',
+    }),
+    Object.freeze({
+      key: 'subRight',
+      quickLabel: null,
+      phys: { R: 'plus', L: 'capture' },
+      svgLabel: { R: '+', L: '□' },
+      title: { R: '+ ボタン（右上）', L: 'キャプチャーボタン（右上）' },
+      action: 'メニュー / 予備ボタン',
+      desc: 'Joy-Con (R) では設定・ポーズメニュー開閉、Joy-Con (L) では予備ボタンとして配置されます。',
+    }),
+    Object.freeze({
+      key: 'imu',
+      quickLabel: '奥に倒す（ベン！！）',
+      phys: { R: 'benflip', L: 'benflip' },
+      svgLabel: { R: 'IMU', L: 'IMU' },
+      title: { R: '6軸 IMU（SL+SR＋奥に倒す）', L: '6軸 IMU（SL+SR＋奥に倒す）' },
+      action: '「ベン！！」発動（ランク別 HD 振動）',
+      desc: '麻雀牌を倒すように SL+SR を押しながら奥へ倒すと発動。SS は演出終了まで長時間、S は約半分、A/B は短時間、役なしは倒した瞬間の 1 回だけ振動します。',
+    }),
+  ]);
+
+  function normalizeBenMode(mode) {
+    return BEN_MODES.some((m) => m.id === mode) ? mode : DEFAULT_BEN_MODE;
+  }
+
+  function getBenModeSpec(mode) {
+    const id = normalizeBenMode(mode);
+    return BEN_MODES.find((m) => m.id === id) || BEN_MODES[0];
+  }
+
+  function getControlSpec(key) {
+    return SIDEWAYS_CONTROLS.find((c) => c.key === key) || null;
+  }
+
+  function resolveSidewaysKey(side, rawButton) {
+    if (!rawButton) return null;
+    if (rawButton === 'benflip' || rawButton === 'shake') return 'imu';
+    const s = side === 'L' ? 'L' : 'R';
+    const found = SIDEWAYS_CONTROLS.find((c) => c.phys && c.phys[s] === rawButton);
+    return found ? found.key : null;
+  }
+
+  function formatControlsSummary(benMode) {
+    const modeSpec = getBenModeSpec(benMode);
+    const faceNotes = SIDEWAYS_CONTROLS.filter((c) => c.shortAction).map((c) => c.shortAction);
+    return `横持ち操作：スティック / SL・SR で選択 ／ ${faceNotes.join(' ／ ')} ／ ${modeSpec.shortNote}`;
+  }
+
   let libModule = null;
   let pollTimer = null;
   let rumbleTimers = [];
@@ -424,6 +572,14 @@
   }
 
   global.JoyConBridge = {
+    BEN_MODES,
+    DEFAULT_BEN_MODE,
+    SIDEWAYS_CONTROLS,
+    normalizeBenMode,
+    getBenModeSpec,
+    getControlSpec,
+    resolveSidewaysKey,
+    formatControlsSummary,
     isSupported,
     getEnvironmentStatus,
     connect,

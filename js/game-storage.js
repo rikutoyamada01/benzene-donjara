@@ -24,27 +24,34 @@ function clearRanking() {
 }
 
 const SETTINGS_KEY = 'benzene_arcade_settings_v1';
+function normalizeStoredBenMode(mode) {
+  if (window.JoyConBridge && typeof window.JoyConBridge.normalizeBenMode === 'function') {
+    return window.JoyConBridge.normalizeBenMode(mode);
+  }
+  return 'hold';
+}
+
 const DEFAULT_SETTINGS = {
   drawMode: 'single',
   maxTurns: 6,
   soundOn: true,
   reducedMotion: false,
-  joyconBenMode: 'hold',
+  joyconBenMode: normalizeStoredBenMode(),
 };
 
 function loadSettings() {
   try {
     const raw = JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}');
-    if (!raw || typeof raw !== 'object') return { ...DEFAULT_SETTINGS };
+    if (!raw || typeof raw !== 'object') return { ...DEFAULT_SETTINGS, joyconBenMode: normalizeStoredBenMode() };
     return {
       drawMode: raw.drawMode === 'draft' ? 'draft' : 'single',
       maxTurns: [6, 8, 10].includes(raw.maxTurns) ? raw.maxTurns : 6,
       soundOn: typeof raw.soundOn === 'boolean' ? raw.soundOn : true,
       reducedMotion: typeof raw.reducedMotion === 'boolean' ? raw.reducedMotion : false,
-      joyconBenMode: ['hold', 'tilt', 'button'].includes(raw.joyconBenMode) ? raw.joyconBenMode : 'hold',
+      joyconBenMode: normalizeStoredBenMode(raw.joyconBenMode),
     };
   } catch {
-    return { ...DEFAULT_SETTINGS };
+    return { ...DEFAULT_SETTINGS, joyconBenMode: normalizeStoredBenMode() };
   }
 }
 

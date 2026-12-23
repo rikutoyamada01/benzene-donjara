@@ -1,8 +1,12 @@
 // =========================================================================
 // 7. RENDERING
 // =========================================================================
-const VERTEX_COORDS = [0, 1, 2, 3, 4, 5].map(i => {
-  const rad = ((i * 60) - 90) * (Math.PI / 180);
+const RING_VERTEX_COUNT = 6;
+const RING_STEP_DEG = 360 / RING_VERTEX_COUNT;
+const RING_START_ANGLE_DEG = -90;
+
+const VERTEX_COORDS = Array.from({ length: RING_VERTEX_COUNT }, (_, i) => {
+  const rad = ((i * RING_STEP_DEG) + RING_START_ANGLE_DEG) * (Math.PI / 180);
   return {
     pctX: 50 + Math.cos(rad) * 39.5,
     pctY: 50 + Math.sin(rad) * 39.5,
@@ -12,6 +16,11 @@ const VERTEX_COORDS = [0, 1, 2, 3, 4, 5].map(i => {
     y2: 200 + Math.sin(rad) * 150,
   };
 });
+
+function getNearestVertexIndex(dx, dy) {
+  const deg = Math.atan2(dy, dx) * (180 / Math.PI) - RING_START_ANGLE_DEG;
+  return ((Math.round(deg / RING_STEP_DEG) % RING_VERTEX_COUNT) + RING_VERTEX_COUNT) % RING_VERTEX_COUNT;
+}
 
 function renderTopHud() {
   document.getElementById('turn-num').textContent = state.turnsLeft;

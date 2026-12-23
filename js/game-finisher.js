@@ -2,10 +2,11 @@
 // 5. "BEN!!" FINISHER SEQUENCE (Flash -> Flip -> Slam -> Explosion -> Result)
 // =========================================================================
 const FINISHER_TIMING = {
-  SS: { chargeMs: 850, totalMs: 2750 },
-  S:  { chargeMs: 320, totalMs: 1720 },
-  A:  { chargeMs: 0,   totalMs: 1150 },
-  B:  { chargeMs: 0,   totalMs: 680  },
+  SS:   { chargeMs: 850, totalMs: 2750 },
+  S:    { chargeMs: 320, totalMs: 1720 },
+  A:    { chargeMs: 0,   totalMs: 1150 },
+  B:    { chargeMs: 0,   totalMs: 680  },
+  NONE: { chargeMs: 0,   totalMs: 540  },
 };
 
 let currentBenComp = null;
@@ -89,7 +90,7 @@ function playBenCutin(comp, onDone) {
     cutinRibbon.style.borderColor = '#64748b';
     retrigger([cutinWord, cutinRibbon]);
     cutinBox.style.display = 'flex';
-    state.cutinTimer = setTimeout(onDone, 540);
+    state.cutinTimer = setTimeout(onDone, FINISHER_TIMING.NONE.totalMs);
     return;
   }
 

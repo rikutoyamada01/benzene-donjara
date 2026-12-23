@@ -120,11 +120,12 @@ function initJoyConControls() {
     const isDetailOpen = recipeModal && recipeModal.classList.contains('open') && recipeModal.classList.contains('is-detail');
     const anyModal = document.querySelector('.game-modal.open');
 
-    // Horizontal (sideways) button mapping for both Joy-Con (R) and Joy-Con (L)
-    const isRight  = (side === 'R' && button === 'x') || (side === 'L' && button === 'down');
-    const isBottom = (side === 'R' && button === 'a') || (side === 'L' && button === 'left');
-    const isLeft   = (side === 'R' && button === 'b') || (side === 'L' && button === 'up');
-    const isTop    = (side === 'R' && button === 'y') || (side === 'L' && button === 'right');
+    // Resolve logical sideways key from single source of truth
+    const key = window.JoyConBridge.resolveSidewaysKey(side, button);
+    const isRight  = key === 'btnRight';
+    const isBottom = key === 'btnBottom';
+    const isLeft   = key === 'btnLeft';
+    const isTop    = key === 'btnTop';
     const isMenu   = button === 'plus' || button === 'minus';
 
     if (isMenu) {
@@ -149,8 +150,8 @@ function initJoyConControls() {
     }
 
     if (isDetailOpen) {
-      if (button === 'sl') stepRecipeDetail(-1);
-      else if (button === 'sr') stepRecipeDetail(1);
+      if (key === 'sl') stepRecipeDetail(-1);
+      else if (key === 'sr') stepRecipeDetail(1);
       else if (isBottom) closeRecipeDetail();
       return;
     }
@@ -180,11 +181,11 @@ function initJoyConControls() {
     }
 
     // Playing state (skip single SL/SR step if both shoulders are pressed together)
-    if (button === 'sl') {
+    if (key === 'sl') {
       if (bothShoulders) return;
       if (state.drawMode === 'draft') selectDraft(state.selectedDraftIdx - 1);
       else selectVertex(state.selectedVertex - 1);
-    } else if (button === 'sr') {
+    } else if (key === 'sr') {
       if (bothShoulders) return;
       if (state.drawMode === 'draft') selectDraft(state.selectedDraftIdx + 1);
       else selectVertex(state.selectedVertex + 1);
@@ -202,7 +203,7 @@ function initJoyConControls() {
   window.JoyConBridge.on('bothshoulders', () => {
     if (state.screen !== 'playing' || state.gameOver) return;
     if (document.querySelector('.game-modal.open')) return;
-    const benMode = typeof getJoyConBenMode === 'function' ? getJoyConBenMode() : 'hold';
+    const benMode = typeof getJoyConBenMode === 'function' ? getJoyConBenMode() : window.JoyConBridge.DEFAULT_BEN_MODE;
     if (benMode !== 'button') return;
 
     if (!lookupCompound(state.ring)) {
@@ -212,7 +213,7 @@ function initJoyConControls() {
     triggerBen(false);
   });
 
-  // 6-way direct vertex selection from sideways analog stick (90 deg rotated)
+  // Direct vertex selection from sideways analog stick (shares geometry with ui-render.js)
   window.JoyConBridge.on('input', ({ side, detail }) => {
     if (state.screen !== 'playing' || state.gameOver) return;
     if (document.querySelector('.game-modal.open')) return;
@@ -224,17 +225,14 @@ function initJoyConControls() {
     const ry = Number(raw.vertical);
     if (!Number.isFinite(rx) || !Number.isFinite(ry)) return;
 
-    // Convert raw stick axes to horizontal hold screen space (+hx right, +hy down)
     const hx = side === 'R' ? -ry : ry;
     const hy = side === 'R' ? rx : -rx;
-    const mag = Math.hypot(hx, hy);
-    if (mag < STICK_DEADZONE) {
+    if (Math.hypot(hx, hy) < STICK_DEADZONE) {
       lastStickVertex = -1;
       return;
     }
 
-    const deg = Math.atan2(hy, hx) * (180 / Math.PI) + 90;
-    const targetIdx = ((Math.round(deg / 60) % 6) + 6) % 6;
+    const targetIdx = typeof getNearestVertexIndex === 'function' ? getNearestVertexIndex(hx, hy) : 0;
     const now = performance.now();
     if (targetIdx !== lastStickVertex && now - lastStickMoveAt >= STICK_COOLDOWN_MS) {
       lastStickVertex = targetIdx;
@@ -246,21 +244,19 @@ function initJoyConControls() {
   });
 
   // Mahjong-tile forward-tip ("カタッと奥に倒す") triggers "ベン!!"
-  // Rank-scaled HD rumble is played inside playBenCutin(); no-Yaku gives a single short click only.
   window.JoyConBridge.on('benflip', ({ side, holdingBothShoulders }) => {
-    if (typeof highlightJoyConGuideFromHardware === 'function' && highlightJoyConGuideFromHardware(side, 'shake')) {
+    if (typeof highlightJoyConGuideFromHardware === 'function' && highlightJoyConGuideFromHardware(side, 'benflip')) {
       window.JoyConBridge.playBenRumble('NONE');
       return;
     }
     if (state.screen !== 'playing' || state.gameOver) return;
     if (document.querySelector('.game-modal.open')) return;
 
-    const benMode = typeof getJoyConBenMode === 'function' ? getJoyConBenMode() : 'hold';
+    const benMode = typeof getJoyConBenMode === 'function' ? getJoyConBenMode() : window.JoyConBridge.DEFAULT_BEN_MODE;
     if (benMode === 'button') return;
     if (benMode === 'hold' && !holdingBothShoulders) return;
 
     if (!lookupCompound(state.ring)) {
-      // No Yaku: single tactile pulse on flip only (does not end game)
       window.JoyConBridge.playBenRumble('NONE');
       return;
     }

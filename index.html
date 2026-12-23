@@ -552,14 +552,10 @@
             <div id="joycon-status-hint" class="settings-hint">PCのBluetoothでペアリング後、Chrome / Edge（localhost または HTTPS）から接続できます。</div>
             <div class="settings-row">
               <div class="settings-row-label">「ベン！！」の発動方法（Joy-Con）</div>
-              <div class="settings-seg">
-                <button type="button" id="seg-jcben-hold" class="seg-btn is-active" onclick="selectSettingJoyConBenMode('hold')">SL+SR＋倒す</button>
-                <button type="button" id="seg-jcben-tilt" class="seg-btn" onclick="selectSettingJoyConBenMode('tilt')">奥に倒すのみ</button>
-                <button type="button" id="seg-jcben-button" class="seg-btn" onclick="selectSettingJoyConBenMode('button')">SL+SR同時押し</button>
-              </div>
-              <div id="settings-jcben-hint" class="settings-hint">SL と SR の両方を押しながら奥へカタッと倒すと発動します（最も誤動作しにくい推奨設定）。</div>
+              <div id="settings-jcben-seg" class="settings-seg"></div>
+              <div id="settings-jcben-hint" class="settings-hint"></div>
             </div>
-            <div class="joycon-controls-note">横持ち操作：スティック / SL・SR で選択 ／ 右=おく ／ 下=パス ／ 左=Hにもどす ／ 上=役一覧 ／ SL+SR＋奥倒しで「ベン！！」</div>
+            <div id="joycon-controls-note" class="joycon-controls-note"></div>
           </div>
         </div>
       </div>
@@ -840,16 +836,7 @@
               </g>
             </svg>
 
-            <div class="jc-quick-row">
-              <button type="button" class="jc-quick-btn is-active" data-jckey="btnRight" onclick="selectJoyConGuideKey('btnRight')">右ボタン</button>
-              <button type="button" class="jc-quick-btn" data-jckey="btnBottom" onclick="selectJoyConGuideKey('btnBottom')">下ボタン</button>
-              <button type="button" class="jc-quick-btn" data-jckey="btnLeft" onclick="selectJoyConGuideKey('btnLeft')">左ボタン</button>
-              <button type="button" class="jc-quick-btn" data-jckey="btnTop" onclick="selectJoyConGuideKey('btnTop')">上ボタン</button>
-              <button type="button" class="jc-quick-btn" data-jckey="sl" onclick="selectJoyConGuideKey('sl')">SL</button>
-              <button type="button" class="jc-quick-btn" data-jckey="sr" onclick="selectJoyConGuideKey('sr')">SR</button>
-              <button type="button" class="jc-quick-btn" data-jckey="stick" onclick="selectJoyConGuideKey('stick')">Stick</button>
-              <button type="button" class="jc-quick-btn" data-jckey="imu" onclick="selectJoyConGuideKey('imu')">奥に倒す（ベン！！）</button>
-            </div>
+            <div id="jc-quick-row" class="jc-quick-row"></div>
           </div>
 
           <div class="jc-detail-box">
