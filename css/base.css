@@ -260,3 +260,15 @@ html, body {
   0%   { opacity: 0; transform: translateY(20px); }
   100% { opacity: 1; transform: translateY(0); }
 }
+
+/* Keyboard / Joy-Con spatial focus indicator (high visibility, DESIGN.md compliant) */
+body.focus-nav-active button:focus,
+body.focus-nav-active summary:focus,
+body.focus-nav-active [tabindex="0"]:focus {
+  outline: 4px solid var(--lab-blue);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 6px var(--accent-yellow);
+  position: relative;
+  z-index: 5;
+}
+

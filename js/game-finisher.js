@@ -1,11 +1,41 @@
 // =========================================================================
 // 5. "BEN!!" FINISHER SEQUENCE (Flash -> Flip -> Slam -> Explosion -> Result)
 // =========================================================================
+const FINISHER_TIMING = {
+  SS:   { chargeMs: 850, totalMs: 2750 },
+  S:    { chargeMs: 320, totalMs: 1720 },
+  A:    { chargeMs: 0,   totalMs: 1150 },
+  B:    { chargeMs: 0,   totalMs: 680  },
+  NONE: { chargeMs: 0,   totalMs: 540  },
+};
+
+const CUTIN_PROMPT_DELAY_MS = 560;
+const CUTIN_NONE_PROMPT_DELAY_MS = 420;
+
 let currentBenComp = null;
 let cutinSubTimers = [];
 let currentCutinOnDone = null;
 let scoreAnimRafId = null;
 let resultPanelOpenedAt = 0;
+
+function hideCutinNextPrompt() {
+  state.cutinReadyToProceed = false;
+  const wrap = document.getElementById('cutin-next-wrap');
+  if (wrap) wrap.classList.remove('is-visible');
+  const overlay = document.getElementById('ben-overlay');
+  if (overlay) overlay.classList.remove('is-ready-to-proceed');
+}
+
+function showCutinNextPrompt(isReplay = false) {
+  if (!state.inCutin) return;
+  state.cutinReadyToProceed = true;
+  const btn = document.getElementById('btn-cutin-next');
+  if (btn) btn.textContent = isReplay ? '結果画面にもどる' : '結果詳細をみる';
+  const wrap = document.getElementById('cutin-next-wrap');
+  if (wrap) wrap.classList.add('is-visible');
+  const overlay = document.getElementById('ben-overlay');
+  if (overlay) overlay.classList.add('is-ready-to-proceed');
+}
 
 function clearCutinTimers() {
   if (state.cutinTimer) { clearTimeout(state.cutinTimer); state.cutinTimer = null; }
@@ -13,24 +43,42 @@ function clearCutinTimers() {
   cutinSubTimers.length = 0;
   if (scoreAnimRafId) { cancelAnimationFrame(scoreAnimRafId); scoreAnimRafId = null; }
   currentCutinOnDone = null;
+  hideCutinNextPrompt();
   cancelAllFx();
   triggerShake('stop');
+  if (window.JoyConBridge && typeof window.JoyConBridge.stopRumble === 'function') {
+    window.JoyConBridge.stopRumble();
+  }
   const chargeBox = document.getElementById('yakuman-charge-box');
   if (chargeBox) chargeBox.style.display = 'none';
   const overlay = document.getElementById('ben-overlay');
   if (overlay) overlay.classList.remove('is-blackout', 'is-subtle');
 }
 
-function skipBenCutin() {
-  if (!state.inCutin || !currentCutinOnDone) return;
+function proceedFromBenCutin() {
+  if (!state.inCutin || !state.cutinReadyToProceed || !currentCutinOnDone) return;
   const done = currentCutinOnDone;
   currentCutinOnDone = null;
+  hideCutinNextPrompt();
+  SFX.cursor();
   done();
 }
 
-function playBenCutin(comp, onDone) {
+function skipBenCutin() {
+  proceedFromBenCutin();
+}
+
+function playBenCutin(comp, onDone, isReplay = false) {
   clearCutinTimers();
   currentCutinOnDone = onDone;
+  if (window.JoyConBridge && typeof window.JoyConBridge.playBenRumble === 'function') {
+    const rank = comp ? comp.rank : 'NONE';
+    const timing = FINISHER_TIMING[rank] || { chargeMs: 0, totalMs: 0 };
+    window.JoyConBridge.playBenRumble(rank, {
+      ...timing,
+      ssTotalMs: FINISHER_TIMING.SS.totalMs,
+    });
+  }
   const overlay = document.getElementById('ben-overlay');
   const sunburst = document.getElementById('sunburst');
   const chargeBox = document.getElementById('yakuman-charge-box');
@@ -49,6 +97,7 @@ function playBenCutin(comp, onDone) {
   chargeBox.style.display = 'none';
   sunburst.style.display = 'none';
   cutinWord.classList.remove('is-small');
+  hideCutinNextPrompt();
   state.inCutin = true;
 
   const retrigger = (els) => els.forEach(el => {
@@ -57,7 +106,7 @@ function playBenCutin(comp, onDone) {
     el.style.animation = '';
   });
 
-  // Unregistered / Time-up: completely plain, zero special FX
+  // Unregistered / Time-up: plain cut-in, waits for button/key/click to proceed
   if (!comp) {
     overlay.classList.add('is-subtle');
     impactFlash(false);
@@ -71,7 +120,7 @@ function playBenCutin(comp, onDone) {
     cutinRibbon.style.borderColor = '#64748b';
     retrigger([cutinWord, cutinRibbon]);
     cutinBox.style.display = 'flex';
-    state.cutinTimer = setTimeout(onDone, 540);
+    state.cutinTimer = setTimeout(() => showCutinNextPrompt(isReplay), CUTIN_NONE_PROMPT_DELAY_MS);
     return;
   }
 
@@ -134,9 +183,11 @@ function playBenCutin(comp, onDone) {
     cutinRibbon.style.borderColor = theme.borderColor;
     retrigger([cutinWord, cutinComp, cutinRibbon]);
     cutinBox.style.display = 'flex';
+    state.cutinTimer = setTimeout(() => showCutinNextPrompt(isReplay), CUTIN_PROMPT_DELAY_MS);
   };
 
   // Rank SS (Yakuman) & Rank S: Dramatic Phase 0 "Tame" (Anticipation Blackout -> Explosive Release!)
+  const t = FINISHER_TIMING[rank] || FINISHER_TIMING.B;
   if (rank === 'SS') {
     overlay.classList.add('is-blackout');
     warnTitle.textContent = '【 役 満 確 定 】';
@@ -145,11 +196,10 @@ function playBenCutin(comp, onDone) {
     warnBand.style.borderColor = '#ef4444';
     retrigger([warnBand]);
     chargeBox.style.display = 'flex';
-    SFX.yakumanCharge(0.85);
+    SFX.yakumanCharge(t.chargeMs / 1000);
     spawnYakumanChargeFx(true);
-    cutinSubTimers.push(setTimeout(() => { if (state.inCutin) triggerShake('charge'); }, 360));
-    cutinSubTimers.push(setTimeout(unleash, 850));
-    state.cutinTimer = setTimeout(onDone, 2750);
+    cutinSubTimers.push(setTimeout(() => { if (state.inCutin) triggerShake('charge'); }, Math.round(t.chargeMs * 0.42)));
+    cutinSubTimers.push(setTimeout(unleash, t.chargeMs));
   } else if (rank === 'S') {
     overlay.classList.add('is-blackout');
     warnTitle.textContent = '【 大 役 確 定 】';
@@ -158,17 +208,11 @@ function playBenCutin(comp, onDone) {
     warnBand.style.borderColor = '#38bdf8';
     retrigger([warnBand]);
     chargeBox.style.display = 'flex';
-    SFX.yakumanCharge(0.32);
+    SFX.yakumanCharge(t.chargeMs / 1000);
     spawnYakumanChargeFx(false);
-    cutinSubTimers.push(setTimeout(unleash, 320));
-    state.cutinTimer = setTimeout(onDone, 1720);
-  } else if (rank === 'A') {
-    unleash();
-    state.cutinTimer = setTimeout(onDone, 1150);
+    cutinSubTimers.push(setTimeout(unleash, t.chargeMs));
   } else {
-    // Rank B: super crisp & brisk!
     unleash();
-    state.cutinTimer = setTimeout(onDone, 680);
   }
 }
 
@@ -187,7 +231,7 @@ function triggerBen(isAutoEnd = false) {
     cutinSubTimers.push(setTimeout(() => el.classList.add('ben-flip'), idx * 28));
   });
 
-  playBenCutin(comp, () => revealResultPanel(comp));
+  playBenCutin(comp, () => revealResultPanel(comp), false);
 }
 
 function replayBenFinisher() {
@@ -200,7 +244,10 @@ function replayBenFinisher() {
     document.getElementById('result-panel').style.display = 'block';
     resultPanelOpenedAt = performance.now();
     if (molLab.viewer) { molLab.viewer.resize(); molLab.viewer.render(); }
-  });
+    if (window.FocusNav && (document.body.classList.contains('focus-nav-active') || (window.JoyConBridge && window.JoyConBridge.getConnectedDevices().length > 0))) {
+      requestAnimationFrame(() => window.FocusNav.focusFirst());
+    }
+  }, true);
 }
 
 function revealResultPanel(comp) {
@@ -277,6 +324,9 @@ function revealResultPanel(comp) {
 
   panel.style.display = 'block';
   resultPanelOpenedAt = performance.now();
+  if (window.FocusNav && (document.body.classList.contains('focus-nav-active') || (window.JoyConBridge && window.JoyConBridge.getConnectedDevices().length > 0))) {
+    requestAnimationFrame(() => window.FocusNav.focusFirst());
+  }
   startMolSim(state.ring, comp);
   SFX.fanfare(rank);
   cutinSubTimers.push(setTimeout(() => SFX.stamp(), 200));

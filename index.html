@@ -266,7 +266,7 @@
     </section>
 
     <!-- ================= FOOTER HELP BAR ================= -->
-    <footer class="help-footer">
+    <footer id="play-help-footer" class="help-footer">
       <span>場所をえらんで「おく！」（ダブルクリックOK）</span>
       <span>／</span>
       <span>役ができたら「ベン！！」</span>
@@ -276,7 +276,7 @@
   </div>
 
   <!-- ================= "BEN!!" CUT-IN & RESULT OVERLAY ================= -->
-  <div id="ben-overlay">
+  <div id="ben-overlay" onclick="if (state.inCutin) proceedFromBenCutin()">
     <div id="sunburst"></div>
 
     <!-- Phase 0: SS/S Anticipation "Tame" Warning Band -->
@@ -292,6 +292,12 @@
       <div id="cutin-word" class="cutin-word">ベン！！</div>
       <div id="cutin-comp" class="cutin-comp">ピクリン酸</div>
       <div id="cutin-ribbon" class="cutin-ribbon">SYNTHESIS COMPLETE!</div>
+      <div id="cutin-next-wrap" class="cutin-next-wrap">
+        <button id="btn-cutin-next" type="button" class="btn-cutin-next" onclick="event.stopPropagation(); proceedFromBenCutin()">
+          結果詳細をみる
+        </button>
+        <div id="cutin-next-hint" class="cutin-next-hint">どれかのボタン・キー、またはクリックで次へ</div>
+      </div>
     </div>
 
     <!-- Phase 2: Arcade Result Card with 3Dmol.js Viewer -->
@@ -318,7 +324,7 @@
           <div class="mol-viewport">
             <div id="mol-3dmol-stage"></div>
             <span id="mol-src-badge" class="mol-src-badge">PubChem 3D (MMFF94s)</span>
-            <span class="mol-drag-hint">ドラッグ回転（中停止） / ホイール拡大</span>
+            <span id="mol-drag-hint" class="mol-drag-hint">ドラッグ回転（中停止） / ホイール拡大</span>
           </div>
           <div class="mol-stage-foot">
             <span id="mol-meta-txt" class="mol-meta-txt">C₆H₆ · 78.1 g/mol</span>
@@ -536,12 +542,26 @@
           </div>
         </div>
 
-        <!-- Section 3: Controller / Joy-Con slot -->
+        <!-- Section 3: Controller / Joy-Con (WebHID) -->
         <div class="settings-group">
-          <div class="settings-group-title"><span>操作・コントローラー</span></div>
+          <div class="settings-group-title">
+            <span>操作・コントローラー</span>
+            <span id="joycon-status-badge" class="joycon-status-badge">未接続</span>
+          </div>
           <div class="settings-device-box">
-            <span>Joy-Con（WebHID）接続</span>
-            <span class="settings-chip-soon">今後のアップデートで対応予定</span>
+            <div class="joycon-actions">
+              <button type="button" id="btn-joycon-connect" class="btn-joycon-connect" onclick="connectJoyConFromSettings()">Joy-Con を接続</button>
+              <button type="button" id="btn-joycon-guide" class="btn-joycon-sub" onclick="openJoyConGuideModal()">接続・操作ガイド</button>
+              <button type="button" id="btn-joycon-rumble" class="btn-joycon-sub" onclick="testJoyConRumbleFromSettings()" disabled>振動テスト</button>
+              <button type="button" id="btn-joycon-disconnect" class="btn-joycon-sub" onclick="disconnectJoyConFromSettings()" disabled>切断</button>
+            </div>
+            <div id="joycon-status-hint" class="settings-hint">PCのBluetoothでペアリング後、Chrome / Edge（localhost または HTTPS）から接続できます。</div>
+            <div class="settings-row">
+              <div class="settings-row-label">「ベン！！」の発動方法（Joy-Con）</div>
+              <div id="settings-jcben-seg" class="settings-seg"></div>
+              <div id="settings-jcben-hint" class="settings-hint"></div>
+            </div>
+            <div id="joycon-controls-note" class="joycon-controls-note"></div>
           </div>
         </div>
       </div>
@@ -583,7 +603,7 @@
                 <text x="142" y="25" font-size="11" font-weight="900" fill="#475569">1〜6位</text>
               </svg>
             </div>
-            <p class="guide-step-desc">ひいたパーツを6角形のすきな場所（1〜6位）に<strong>「おく！」</strong>（ダブルクリックOK）。</p>
+            <p id="guide-step1-desc" class="guide-step-desc">ひいたパーツを6角形のすきな場所（1〜6位）に<strong>「おく！」</strong>（ダブルクリックOK）。</p>
           </div>
 
           <div class="guide-step-arrow" aria-hidden="true">
@@ -673,7 +693,7 @@
           <div class="guide-panel">
             <div class="guide-panel-title">化学を知らなくても勝てるコツ</div>
             <ul class="guide-rule-list">
-              <li><span class="guide-bullet"></span><span><strong>「あと1手で完成！」</strong>：押すと置く場所を自動選択。</span></li>
+              <li><span class="guide-bullet"></span><span><strong>「あと1手で完成！」</strong>：押すと置く場所と対応する牌を自動選択。</span></li>
               <li><span class="guide-bullet"></span><span><strong>「役一覧」→「今の盤面で絞る」</strong>：狙える役だけ表示。</span></li>
               <li><span class="guide-bullet is-warn"></span><span><span class="guide-warn-pill">注意</span> <strong>0ターンで役なしは 0 pt</strong>！撤退や早上がりで回避。</span></li>
             </ul>
@@ -698,12 +718,174 @@
     </div>
   </div>
 
+  <!-- ================= JOY-CON INTERACTIVE GUIDE MODAL ================= -->
+  <div id="joycon-guide-modal" class="game-modal" onclick="if(event.target===this) closeJoyConGuideToSettings()">
+    <div class="modal-sheet jc-guide-sheet">
+      <div class="modal-head">
+        <span style="font-size:16px; font-weight:900;">Joy-Con 接続・横持ち操作ガイド</span>
+        <button type="button" class="game-mini-btn" onclick="closeJoyConGuideToSettings()">設定にもどる</button>
+      </div>
+
+      <div class="jc-guide-tabs" role="tablist" aria-label="Joy-Con ガイドタブ">
+        <button type="button" class="jc-tab-btn is-active" data-jctab="setup" onclick="switchJoyConGuideTab('setup')">1. 接続のしかた</button>
+        <button type="button" class="jc-tab-btn" data-jctab="mapping" onclick="switchJoyConGuideTab('mapping')">2. 横持ち操作マップ</button>
+        <button type="button" class="jc-tab-btn" data-jctab="trouble" onclick="switchJoyConGuideTab('trouble')">3. 困ったとき</button>
+      </div>
+
+      <div class="jc-guide-body">
+        <!-- Tab 1: Setup -->
+        <div id="jc-panel-setup" class="jc-guide-panel">
+          <div class="jc-step-block">
+            <div class="jc-step-head"><span class="jc-step-num">STEP 1</span> Joy-Con のシンクロボタンを 2〜3 秒長押し</div>
+            <p class="jc-step-text">Switch 本体とストラップを外し、側面レール（SL と SR の間）にある丸いシンクロボタンを長押しします。4つの緑色 LED が往復点滅したら待機状態です。</p>
+            <div class="jc-svg-wrap">
+              <svg viewBox="0 0 380 112" class="jc-svg-rail" role="img" aria-label="Joy-Con側面レールのシンクロボタン位置">
+                <rect x="24" y="30" width="332" height="50" rx="12" fill="#ffffff" stroke="#111827" stroke-width="2.5" />
+                <rect x="44" y="41" width="52" height="28" rx="6" fill="#f1f5f9" stroke="#111827" stroke-width="2" />
+                <text x="70" y="60" text-anchor="middle" font-size="12" font-weight="900" fill="#111827">SL</text>
+                <circle cx="128" cy="55" r="4.5" fill="#16a34a" />
+                <circle cx="144" cy="55" r="4.5" fill="#16a34a" opacity="0.55" />
+                <circle cx="160" cy="55" r="4.5" fill="#16a34a" opacity="0.25" />
+                <circle cx="176" cy="55" r="4.5" fill="#16a34a" opacity="0.12" />
+                <circle cx="220" cy="55" r="9.5" fill="#fde047" stroke="#111827" stroke-width="2.5" />
+                <rect x="284" y="41" width="52" height="28" rx="6" fill="#f1f5f9" stroke="#111827" stroke-width="2" />
+                <text x="310" y="60" text-anchor="middle" font-size="12" font-weight="900" fill="#111827">SR</text>
+                <line x1="152" y1="45" x2="152" y2="18" stroke="#475569" stroke-width="1.5" />
+                <text x="152" y="13" text-anchor="middle" font-size="11.5" font-weight="800" fill="#475569">緑LEDが往復点滅</text>
+                <line x1="220" y1="68" x2="220" y2="93" stroke="#0284c7" stroke-width="2" />
+                <text x="220" y="106" text-anchor="middle" font-size="12" font-weight="900" fill="#0284c7">シンクロボタン（2〜3秒長押し）</text>
+              </svg>
+            </div>
+          </div>
+
+          <div class="jc-step-block">
+            <div class="jc-step-head-row">
+              <div class="jc-step-head"><span class="jc-step-num">STEP 2</span> PC の Bluetooth でペアリング</div>
+              <div class="jc-mini-seg">
+                <button type="button" class="jc-os-btn is-active" data-jcos="win" onclick="switchJoyConGuideOs('win')">Windows</button>
+                <button type="button" class="jc-os-btn" data-jcos="mac" onclick="switchJoyConGuideOs('mac')">macOS</button>
+              </div>
+            </div>
+            <ol id="jc-os-win" class="jc-step-list">
+              <li>「設定」→「Bluetooth とデバイス」→「デバイスの追加」→「Bluetooth」を開く。</li>
+              <li>一覧の <code>Joy-Con (L)</code> または <code>Joy-Con (R)</code> を選んで「接続済み」にする。</li>
+            </ol>
+            <ol id="jc-os-mac" class="jc-step-list is-hidden">
+              <li>「システム設定」→「Bluetooth」を開き、Bluetooth をオンにする。</li>
+              <li>近くのデバイスに出る <code>Joy-Con (L)</code> / <code>(R)</code> の「接続」を押す。</li>
+            </ol>
+          </div>
+
+          <div class="jc-step-block">
+            <div class="jc-step-head"><span class="jc-step-num">STEP 3</span> ブラウザ（Chrome / Edge）から接続を許可</div>
+            <p class="jc-step-text">WebHID は <code>http://localhost</code> または <code>https://</code>（GitHub Pages 等）でのみ動作します。下のボタンからダイアログを開き、Joy-Con を選んで接続してください。</p>
+            <div class="jc-connect-bar">
+              <button type="button" class="btn-joycon-connect" onclick="connectJoyConFromSettings()">今すぐ Joy-Con を接続</button>
+              <span id="jc-guide-conn-status" class="jc-guide-conn-status">未接続</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 2: Interactive Horizontal Mapping -->
+        <div id="jc-panel-mapping" class="jc-guide-panel is-hidden">
+          <div class="jc-map-top">
+            <span class="jc-step-text">図のボタン・下のボタン一覧をクリック（または実機ボタンを押す）と操作内容が表示されます。</span>
+            <div class="jc-mini-seg">
+              <button type="button" class="jc-side-btn is-active" data-jcside="R" onclick="switchJoyConGuideSide('R')">Joy-Con (R)</button>
+              <button type="button" class="jc-side-btn" data-jcside="L" onclick="switchJoyConGuideSide('L')">Joy-Con (L)</button>
+            </div>
+          </div>
+
+          <div class="jc-svg-wrap">
+            <svg viewBox="0 0 420 206" class="jc-svg-ctrl" role="img" aria-label="Joy-Con横持ちボタン図解">
+              <g class="jc-hs" data-jckey="imu" onclick="selectJoyConGuideKey('imu')">
+                <rect class="jc-imu-ring" x="16" y="10" width="388" height="184" rx="50" stroke-width="2" stroke-dasharray="6 5" />
+                <text x="210" y="186" text-anchor="middle" font-size="11.5" font-weight="800" fill="#475569">カタッと奥に倒す（傾きセンサー — クリック可）</text>
+              </g>
+              <g class="jc-hs" data-jckey="sl" onclick="selectJoyConGuideKey('sl')">
+                <rect class="jc-shape" x="88" y="28" width="66" height="22" rx="7" stroke-width="2.5" />
+                <text class="jc-lbl" x="121" y="43" text-anchor="middle" font-size="12" font-weight="900">SL</text>
+              </g>
+              <g class="jc-hs" data-jckey="sr" onclick="selectJoyConGuideKey('sr')">
+                <rect class="jc-shape" x="266" y="28" width="66" height="22" rx="7" stroke-width="2.5" />
+                <text class="jc-lbl" x="299" y="43" text-anchor="middle" font-size="12" font-weight="900">SR</text>
+              </g>
+              <path d="M74,46 L346,46 Q364,46 364,64 L364,116 Q364,164 316,164 L104,164 Q56,164 56,116 L56,64 Q56,46 74,46 Z" fill="#ffffff" stroke="#111827" stroke-width="3" />
+              <g class="jc-hs" data-jckey="subLeft" onclick="selectJoyConGuideKey('subLeft')">
+                <circle class="jc-shape" cx="96" cy="68" r="10.5" stroke-width="2" />
+                <text id="jcg-lbl-subLeft" class="jc-lbl" x="96" y="72" text-anchor="middle" font-size="11.5" font-weight="900">H</text>
+              </g>
+              <g class="jc-hs" data-jckey="subRight" onclick="selectJoyConGuideKey('subRight')">
+                <rect class="jc-shape" x="313" y="57" width="21" height="21" rx="4" stroke-width="2" />
+                <text id="jcg-lbl-subRight" class="jc-lbl" x="323.5" y="72" text-anchor="middle" font-size="12" font-weight="900">+</text>
+              </g>
+              <g class="jc-hs" data-jckey="stick" onclick="selectJoyConGuideKey('stick')">
+                <circle class="jc-shape" cx="136" cy="110" r="27" stroke-width="2.5" />
+                <circle cx="136" cy="110" r="16" fill="none" stroke="#475569" stroke-width="1.5" pointer-events="none" />
+                <text class="jc-lbl" x="136" y="114" text-anchor="middle" font-size="12" font-weight="900">Stick</text>
+              </g>
+              <g class="jc-hs" data-jckey="btnTop" onclick="selectJoyConGuideKey('btnTop')">
+                <circle class="jc-shape" cx="284" cy="80" r="13.5" stroke-width="2.5" />
+                <text id="jcg-lbl-btnTop" class="jc-lbl" x="284" y="84" text-anchor="middle" font-size="12" font-weight="900">Y</text>
+              </g>
+              <g class="jc-hs is-selected" data-jckey="btnRight" onclick="selectJoyConGuideKey('btnRight')">
+                <circle class="jc-shape" cx="314" cy="108" r="13.5" stroke-width="2.5" />
+                <text id="jcg-lbl-btnRight" class="jc-lbl" x="314" y="112" text-anchor="middle" font-size="12" font-weight="900">X</text>
+              </g>
+              <g class="jc-hs" data-jckey="btnBottom" onclick="selectJoyConGuideKey('btnBottom')">
+                <circle class="jc-shape" cx="284" cy="136" r="13.5" stroke-width="2.5" />
+                <text id="jcg-lbl-btnBottom" class="jc-lbl" x="284" y="140" text-anchor="middle" font-size="12" font-weight="900">A</text>
+              </g>
+              <g class="jc-hs" data-jckey="btnLeft" onclick="selectJoyConGuideKey('btnLeft')">
+                <circle class="jc-shape" cx="254" cy="108" r="13.5" stroke-width="2.5" />
+                <text id="jcg-lbl-btnLeft" class="jc-lbl" x="254" y="112" text-anchor="middle" font-size="12" font-weight="900">B</text>
+              </g>
+            </svg>
+
+            <div id="jc-quick-row" class="jc-quick-row"></div>
+          </div>
+
+          <div class="jc-detail-box">
+            <div class="jc-detail-head">
+              <span id="jcg-title" class="jc-detail-title">右ボタン（X）</span>
+              <span id="jcg-action" class="jc-detail-action">官能基をおく / 決定</span>
+            </div>
+            <p id="jcg-desc" class="jc-detail-desc">選択中のベンゼン環頂点に官能基を配置します（タイトルではゲーム開始、結果画面ではリトライ）。配置時に軽い HD 振動が返ります。</p>
+          </div>
+        </div>
+
+        <!-- Tab 3: Troubleshooting -->
+        <div id="jc-panel-trouble" class="jc-guide-panel is-hidden">
+          <div class="jc-faq-list">
+            <div class="jc-faq-item">
+              <div class="jc-faq-q">「file:// では動作しません」と出る</div>
+              <div class="jc-faq-a">HTML を直接ダブルクリックすると WebHID がブロックされます。VS Code の Live Server または GitHub Pages（HTTPS）から Chrome / Edge で開いてください。</div>
+            </div>
+            <div class="jc-faq-item">
+              <div class="jc-faq-q">接続ダイアログに Joy-Con が表示されない</div>
+              <div class="jc-faq-a">先に PC の Bluetooth 設定で「接続済み」になっているか確認してください。「ペアリング済み」のままの場合は Joy-Con のいずれかのボタンを押して起こします。</div>
+            </div>
+            <div class="jc-faq-item">
+              <div class="jc-faq-q">しばらく放置すると反応しない</div>
+              <div class="jc-faq-a">省電力スリープに入っています。いずれかのボタンを押して数秒待つか、設定から「切断」→「Joy-Con を接続」を押してください。</div>
+            </div>
+            <div class="jc-faq-item">
+              <div class="jc-faq-q">Switch 本体に戻したいとき</div>
+              <div class="jc-faq-a">Nintendo Switch 本体の左右レールに差し込むだけで自動的に再ペアリングされます。</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script src="js/data-chemistry.js"></script>
   <script src="js/data-finisher-themes.js"></script>
   <script src="js/engine-sound.js"></script>
   <script src="js/engine-fx.js"></script>
   <script src="js/engine-fx-finishers.js"></script>
   <script src="js/engine-mol3d.js"></script>
+  <script src="js/engine-joycon.js"></script>
   <script src="js/game-storage.js"></script>
   <script src="js/game-state.js"></script>
   <script src="js/game-tutorial.js"></script>
@@ -712,6 +894,8 @@
   <script src="js/ui-modals.js"></script>
   <script src="js/ui-title.js"></script>
   <script src="js/ui-settings.js"></script>
+  <script src="js/ui-input-guide.js"></script>
+  <script src="js/ui-focus-nav.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>

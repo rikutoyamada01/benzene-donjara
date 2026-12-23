@@ -6,7 +6,8 @@ let isTransitioning = false;
 
 function setTitleHelp(text) {
   const el = document.getElementById('title-help-text');
-  if (el) el.textContent = text || DEFAULT_TITLE_HELP;
+  const fallback = (window.inputGuide && window.inputGuide.getTitleDefaultHelp()) || DEFAULT_TITLE_HELP;
+  if (el) el.textContent = text || fallback;
 }
 
 function updateTitleRuleSummary() {

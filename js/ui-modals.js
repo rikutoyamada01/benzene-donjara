@@ -22,17 +22,19 @@ const RANK_HELP = {
 
 function setRecipeHelp(text) {
   const el = document.getElementById('recipe-help-text');
-  const fallback = recipeUi.mode === 'detail' ? DETAIL_DEFAULT_HELP : RECIPE_DEFAULT_HELP;
-  if (el) el.textContent = text || fallback;
+  const defaultHelp = (window.inputGuide && window.inputGuide.getRecipeDefaultHelp())
+    || (recipeUi.mode === 'detail' ? DETAIL_DEFAULT_HELP : RECIPE_DEFAULT_HELP);
+  if (el) el.textContent = text || defaultHelp;
 }
 
 function setDetailHelp(text) {
-  setRecipeHelp(text || DETAIL_DEFAULT_HELP);
+  setRecipeHelp(text);
 }
 
 function setGuideHelp(text) {
   const el = document.getElementById('guide-help-text');
-  if (el) el.textContent = text || GUIDE_DEFAULT_HELP;
+  const defaultHelp = (window.inputGuide && window.inputGuide.getGuideDefaultHelp()) || GUIDE_DEFAULT_HELP;
+  if (el) el.textContent = text || defaultHelp;
 }
 
 function setRecipeViewMode(mode) {
@@ -54,6 +56,14 @@ function openModal(id) {
   if (id === 'guide-modal') setGuideHelp();
   document.getElementById(id).classList.add('open');
   SFX.cursor();
+  const hasJoyCon = Boolean(
+    window.JoyConBridge &&
+    typeof window.JoyConBridge.getConnectedDevices === 'function' &&
+    window.JoyConBridge.getConnectedDevices().length > 0
+  );
+  if (window.FocusNav && (hasJoyCon || document.body.classList.contains('focus-nav-active'))) {
+    requestAnimationFrame(() => window.FocusNav.focusFirst());
+  }
 }
 
 let rankingResetArmed = false;
@@ -245,6 +255,21 @@ function renderRecipeModal() {
     return;
   }
 
+  function buildRecipeSubsHtml(pattern) {
+    const posByGroup = new Map();
+    pattern.forEach((gKey, i) => {
+      if (gKey === 'H') return;
+      if (!posByGroup.has(gKey)) posByGroup.set(gKey, []);
+      posByGroup.get(gKey).push(i + 1);
+    });
+    return Array.from(posByGroup.entries())
+      .map(([gKey, positions]) => {
+        const g = GROUPS[gKey];
+        return `<span class="recipe-sub-tag"><span class="recipe-sub-pos">${positions.join(',')}位</span>:${g.html}</span>`;
+      })
+      .join('');
+  }
+
   list.forEach((c, idx) => {
     const card = document.createElement('button');
     card.type = 'button';
@@ -261,18 +286,12 @@ function renderRecipeModal() {
       ${buildMiniRingSvg(c.pattern)}
       <div class="recipe-card-body">
         <div class="recipe-card-top">
-          <span class="recipe-rank-pill rank-${c.rank}">RANK ${c.rank}</span>
+          <div class="recipe-card-name">${c.name}</div>
           <span class="recipe-card-pt">${c.score.toLocaleString()} pt</span>
         </div>
-        <div class="recipe-card-name">${c.name}</div>
+        <div class="recipe-card-subs">${buildRecipeSubsHtml(c.pattern)}</div>
       </div>
     `;
-
-    const rankEl = card.querySelector('.recipe-rank-pill');
-    if (rankEl) {
-      rankEl.onmouseenter = (ev) => { ev.stopPropagation(); setRecipeHelp(RANK_HELP[c.rank]); };
-      rankEl.onmouseleave = () => setRecipeHelp(cardHelp);
-    }
 
     grid.appendChild(card);
   });

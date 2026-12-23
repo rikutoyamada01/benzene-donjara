@@ -12,6 +12,7 @@ const state = {
   selectedDraftIdx: 0,
   gameOver: false,
   inCutin: false,
+  cutinReadyToProceed: false,
   isBusy: false,
   lastMatchedKey: null,
   placedCount: 0,
@@ -70,6 +71,7 @@ function resetGame() {
   state.turnsLeft = state.maxTurns;
   state.gameOver = false;
   state.inCutin = false;
+  state.cutinReadyToProceed = false;
   state.isBusy = false;
   state.lastMatchedKey = null;
   state.placedCount = 0;
@@ -163,4 +165,20 @@ function selectDraft(i) {
   state.selectedDraftIdx = (i + state.drawnOptions.length) % state.drawnOptions.length;
   SFX.cursor();
   renderDrawnTiles();
+}
+
+function selectReachTarget(posIndex, needGroup) {
+  if (state.gameOver || state.isBusy) return;
+  state.selectedVertex = (posIndex + 6) % 6;
+  if (state.drawMode === 'draft' && needGroup && needGroup !== 'H') {
+    const draftIdx = state.drawnOptions.indexOf(needGroup);
+    if (draftIdx !== -1) {
+      state.selectedDraftIdx = draftIdx;
+    }
+  }
+  SFX.cursor();
+  renderRing();
+  renderDrawnTiles();
+  renderBottomControls();
+  if (typeof renderTutorialHud === 'function') renderTutorialHud();
 }

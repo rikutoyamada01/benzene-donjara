@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Joy-Con WebHID 接続テスト — ベンジャラ</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --ink: #111827;
+      --muted: #475569;
+      --border: #111827;
+      --accent: #0284c7;
+      --accent-red: #ef4444;
+      --accent-yellow: #fde047;
+      --ok: #16a34a;
+      --warn: #d97706;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", "Hiragino Sans", "Noto Sans JP", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      padding: 20px;
+      line-height: 1.5;
+    }
+    .wrap {
+      max-width: 820px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .card {
+      background: var(--card);
+      border: 3px solid var(--border);
+      border-radius: 14px;
+      box-shadow: 5px 5px 0 var(--border);
+      padding: 16px 18px;
+    }
+    h1 { margin: 0 0 6px; font-size: 22px; }
+    h2 { margin: 0 0 10px; font-size: 16px; }
+    .muted { color: var(--muted); font-size: 13px; margin: 0; }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    button {
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 800;
+      padding: 10px 16px;
+      border-radius: 10px;
+      border: 3px solid var(--border);
+      box-shadow: 0 3px 0 var(--border);
+      cursor: pointer;
+      background: #ffffff;
+      color: var(--ink);
+    }
+    button:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--border); }
+    .btn-primary { background: var(--accent-yellow); }
+    .btn-danger { background: var(--accent-red); color: #ffffff; }
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      border: 2px solid var(--border);
+      background: #e2e8f0;
+    }
+    .badge.ok { background: #dcfce7; color: #166534; border-color: #16a34a; }
+    .badge.warn { background: #fef3c7; color: #92400e; border-color: #d97706; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+    .stat-box {
+      background: #f1f5f9;
+      border: 2px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .stat-label { font-size: 12px; font-weight: 700; color: var(--muted); }
+    .stat-val { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 15px; font-weight: 800; margin-top: 4px; }
+    #log {
+      background: #0f172a;
+      color: #e2e8f0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      padding: 12px;
+      border-radius: 10px;
+      height: 180px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1>Joy-Con WebHID 接続テスト</h1>
+      <p class="muted">
+        ベンジャラに導入した <code>vendor/joy-con-webhid.es.js</code> と <code>js/engine-joycon.js</code> の動作確認ページです。
+        必ず <strong>http://localhost</strong>（VS Code Live Server 等）または <strong>HTTPS</strong> 経由の Chrome / Edge で開いてください。
+      </p>
+      <div class="row" style="margin-top: 12px;">
+        <span id="env-badge" class="badge">環境チェック中...</span>
+        <span id="conn-badge" class="badge">未接続</span>
+      </div>
+      <div class="row" style="margin-top: 12px;">
+        <button id="btn-connect" class="btn-primary">Joy-Con を接続</button>
+        <button id="btn-rumble">振動テスト（Rumble）</button>
+        <button id="btn-disconnect" class="btn-danger">すべて切断</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>リアルタイムセンサー状態</h2>
+      <div class="grid">
+        <div class="stat-box">
+          <div class="stat-label">接続デバイス</div>
+          <div id="val-devices" class="stat-val">なし</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">最後に押したボタン</div>
+          <div id="val-button" class="stat-val">-</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">奥への傾き角度 / 構え状態</div>
+          <div id="val-tilt" class="stat-val">0.0°（構え待ち）</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">奥倒し検出（「ベン！！」用）</div>
+          <div id="val-shake" class="stat-val">待機中</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">スティック（生値 → 横持ち変換）</div>
+          <div id="val-stick" class="stat-val">-</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>イベントログ</h2>
+      <div id="log">起動しました。まずPCのBluetooth設定でJoy-Conをペアリングしてから「Joy-Con を接続」を押してください。</div>
+    </div>
+  </div>
+
+  <script src="../js/engine-joycon.js"></script>
+  <script>
+    const envBadge = document.getElementById('env-badge');
+    const connBadge = document.getElementById('conn-badge');
+    const valDevices = document.getElementById('val-devices');
+    const valButton = document.getElementById('val-button');
+    const valTilt = document.getElementById('val-tilt');
+    const valShake = document.getElementById('val-shake');
+    const valStick = document.getElementById('val-stick');
+    const logEl = document.getElementById('log');
+
+    function appendLog(msg) {
+      const t = new Date().toLocaleTimeString('ja-JP');
+      logEl.textContent = `[${t}] ${msg}\n` + logEl.textContent;
+    }
+
+    function refreshStatus() {
+      const env = window.JoyConBridge.getEnvironmentStatus();
+      envBadge.textContent = env.supported ? 'WebHID 利用可能' : env.message;
+      envBadge.className = 'badge ' + (env.supported ? 'ok' : 'warn');
+
+      const list = window.JoyConBridge.getConnectedDevices();
+      if (list.length === 0) {
+        connBadge.textContent = '未接続';
+        connBadge.className = 'badge';
+        valDevices.textContent = 'なし';
+      } else {
+        connBadge.textContent = `${list.length}台 接続中`;
+        connBadge.className = 'badge ok';
+        valDevices.textContent = list.map((d) => `${d.productName} (${d.side})`).join(', ');
+      }
+    }
+
+    window.JoyConBridge.on('connect', ({ side, productName }) => {
+      appendLog(`接続完了: ${productName} [${side}]`);
+      refreshStatus();
+    });
+
+    window.JoyConBridge.on('disconnect', ({ side, productName }) => {
+      appendLog(`切断: ${productName} [${side}]`);
+      refreshStatus();
+    });
+
+    window.JoyConBridge.on('buttondown', ({ side, button }) => {
+      valButton.textContent = `[${side}] ${button}`;
+      appendLog(`ボタン押下: [${side}] ${button}`);
+    });
+
+    window.JoyConBridge.on('input', ({ side, detail }) => {
+      const raw = side === 'L' ? detail.analogStickLeft : detail.analogStickRight;
+      if (!raw) return;
+      const rx = Number(raw.horizontal);
+      const ry = Number(raw.vertical);
+      if (!Number.isFinite(rx) || !Number.isFinite(ry)) return;
+      const { hx, hy } = window.JoyConBridge.mapSidewaysStick(side, rx, ry);
+      valStick.textContent = `[${side}] raw(${rx.toFixed(1)}, ${ry.toFixed(1)}) → (${hx.toFixed(1)}, ${hy.toFixed(1)})`;
+    });
+
+    window.JoyConBridge.on('tilt', ({ forwardDeg, armed }) => {
+      valTilt.textContent = `${forwardDeg.toFixed(1)}°（${armed ? '構えOK' : '水平に戻して構え'}）`;
+    });
+
+    window.JoyConBridge.on('benflip', ({ side, forwardDeg, holdingBothShoulders }) => {
+      valShake.textContent = `ベン！！検出 [${side}] ${forwardDeg.toFixed(1)}°`;
+      appendLog(`奥倒し検出（ベン！！）: [${side}] ${forwardDeg.toFixed(1)}° / SL+SR両方押下=${holdingBothShoulders}`);
+      window.JoyConBridge.playBenRumble(holdingBothShoulders ? 'SS' : 'NONE');
+    });
+
+    document.getElementById('btn-connect').addEventListener('click', async () => {
+      try {
+        await window.JoyConBridge.connect();
+        refreshStatus();
+      } catch (err) {
+        appendLog(`接続エラー: ${err.message}`);
+      }
+    });
+
+    document.getElementById('btn-rumble').addEventListener('click', async () => {
+      await window.JoyConBridge.rumble(320, 600, 0.45, 160);
+      appendLog('振動テストを送信しました');
+    });
+
+    document.getElementById('btn-disconnect').addEventListener('click', async () => {
+      await window.JoyConBridge.disconnectAll();
+      refreshStatus();
+    });
+
+    refreshStatus();
+  </script>
+</body>
+</html>

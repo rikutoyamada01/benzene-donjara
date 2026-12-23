@@ -60,19 +60,27 @@ function nudgeTutorial(msg) {
   }, 2600);
 }
 
+function getTutorialPrompt(kind, params, fallback) {
+  if (window.inputGuide && typeof window.inputGuide.getTutorialHint === 'function') {
+    const msg = window.inputGuide.getTutorialHint(kind, params);
+    if (msg) return msg;
+  }
+  return fallback;
+}
+
 function canTutorialPerform(action, vertexIdx) {
   if (!tutorialState.active) return true;
   const s = tutorialState.step;
 
   if (s === 0) {
     if (action === 'place') return true;
-    nudgeTutorial('まずは「おく！」（または頂点をダブルクリック）で OH をおいてみよう！');
+    nudgeTutorial(getTutorialPrompt('nudge_place_first', {}, 'まずは「おく！」で OH をおいてみよう！'));
     return false;
   }
 
   if (s === 1) {
     if (action === 'pass') return true;
-    nudgeTutorial('ここでは「パス」を押して Cl をやり過ごしてみよう！');
+    nudgeTutorial(getTutorialPrompt('nudge_pass', {}, 'ここでは「パス」を押して Cl をやり過ごしてみよう！'));
     return false;
   }
 
@@ -111,7 +119,7 @@ function canTutorialPerform(action, vertexIdx) {
 
   if (s === 5) {
     if (action === 'ben') return true;
-    nudgeTutorial('右下の黄色い「ベン！！」を押してアガってみよう！');
+    nudgeTutorial(getTutorialPrompt('nudge_ben', {}, '右下の黄色い「ベン！！」を押してアガってみよう！'));
     return false;
   }
 
@@ -189,12 +197,12 @@ function renderTutorialHud() {
   if (s === 0) {
     title = 'まずは1枚おいてみよう！';
     body = 'すきな場所（<strong>1〜6位どこでもOK</strong>）をえらんで、<strong>OH</strong> を配置しよう。';
-    hint = '「おく！」を押す（頂点ダブルクリックでもOK）';
+    hint = getTutorialPrompt('place_first', {}, '「おく！」を押す');
     if (btnPlace) btnPlace.classList.add('tut-spotlight');
   } else if (s === 1) {
     title = '1個で完成！いらない牌はパス';
     body = '上のバナーに注目！いま早上がり <span class="tut-em">+25%</span>。役が崩れる <strong>Cl</strong> は<strong>パス</strong>しよう。';
-    hint = '「パス」を押す → ボーナスの変化に注目！';
+    hint = getTutorialPrompt('pass', {}, '「パス」を押す → ボーナスの変化に注目！');
     if (btnPass) btnPass.classList.add('tut-spotlight');
     if (yakuBanner) yakuBanner.classList.add('tut-spotlight');
   } else if (s === 2) {
@@ -203,8 +211,8 @@ function renderTutorialHud() {
     body = '<span class="tut-em">+25% → +20%</span> に減ったね。でも2個そろえると大幅UP！向かい側に <strong>NO2</strong> をおこう。';
     const isTargetSel = state.selectedVertex === para;
     hint = isTargetSel
-      ? `「${para + 1}位 におく！」を押そう！`
-      : `「ここ！」の ${para + 1}位（または右のリーチ）をクリック`;
+      ? getTutorialPrompt('place_selected', { pos: para + 1 }, `「${para + 1}位 におく！」を押そう！`)
+      : getTutorialPrompt('select_pos', { label: `${para + 1}位` }, `「ここ！」の ${para + 1}位 をえらぼう`);
     const vEl = document.getElementById(`vslot-${para}`);
     if (vEl) vEl.classList.add('tut-target');
     if (reachCallout && reachCallout.classList.contains('visible')) {
@@ -214,11 +222,11 @@ function renderTutorialHud() {
   } else if (s === 3) {
     const [adj1, adj2] = getTutorialOrthoCandidates();
     title = '伝説の大役「ピクリン酸」に挑戦！';
-    body = `回転しても同じ役！OH の隣（<strong>${adj1 + 1}位</strong> か <strong>${adj2 + 1}位</strong>）に <strong>NO2</strong> をおいて大役リーチ！`;
+    body = `回転しても同じ役！OH の隣（<strong>${adj1 + 1}位</strong> か <strong>${adj2 + 1}位</strong>）に <strong>NO2</strong> をおいて大役まであと1手！`;
     const isAdjSel = state.selectedVertex === adj1 || state.selectedVertex === adj2;
     hint = isAdjSel
-      ? `「${state.selectedVertex + 1}位 におく！」を押そう！`
-      : `「ここ！」の ${adj1 + 1}位 か ${adj2 + 1}位 をクリック`;
+      ? getTutorialPrompt('place_selected', { pos: state.selectedVertex + 1 }, `「${state.selectedVertex + 1}位 におく！」を押そう！`)
+      : getTutorialPrompt('select_pos', { label: `${adj1 + 1}位 か ${adj2 + 1}位` }, `「ここ！」の ${adj1 + 1}位 か ${adj2 + 1}位 をえらぼう`);
     [adj1, adj2].forEach(idx => {
       const vEl = document.getElementById(`vslot-${idx}`);
       if (vEl) vEl.classList.add('tut-target');
@@ -227,18 +235,18 @@ function renderTutorialHud() {
   } else if (s === 4) {
     const target = tutorialState.orthoPos;
     title = 'ピンチ！「Hにもどす」で安全撤退';
-    body = `いまは <span class="tut-em">役なし 0 pt</span>！引きが足りないので <strong>${target + 1}位</strong> を消して安全に戻そう。`;
+    body = `いまは <span class="tut-em">役なし 0 pt</span>！必要な <strong>NO2</strong> が来なかったので、<strong>${target + 1}位</strong> を消して安全に戻そう。`;
     const isTargetSel = state.selectedVertex === target;
     hint = isTargetSel
-      ? '「Hにもどす」を押そう！'
-      : `「ここ！」の ${target + 1}位（または右のリーチ）をクリック`;
+      ? getTutorialPrompt('remove_selected', {}, '「Hにもどす」を押そう！')
+      : getTutorialPrompt('select_pos', { label: `${target + 1}位` }, `「ここ！」の ${target + 1}位 をえらぼう`);
     const vEl = document.getElementById(`vslot-${target}`);
     if (vEl) vEl.classList.add('tut-target');
     if (isTargetSel && btnRemove) btnRemove.classList.add('tut-spotlight');
   } else if (s === 5) {
     title = '「ベン！！」で早上がりフィニッシュ！';
     body = '役が復活！のこり1ターンで <span class="tut-em">+5%</span> つきます。<strong>「ベン！！」</strong>でアガろう！';
-    hint = '右下の黄色い「ベン！！」を押す！';
+    hint = getTutorialPrompt('ben', {}, '右下の黄色い「ベン！！」を押す！');
     if (btnBen) btnBen.classList.add('tut-spotlight');
   }
 
